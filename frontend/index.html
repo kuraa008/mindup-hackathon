@@ -137,6 +137,15 @@
     .delta.up { color: var(--ok); } .delta.down { color: #a63a28; } .delta.same { color: var(--muted); font-weight: 600; }
     .totals { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .8fr); gap: 18px; padding: 16px 0 0; border-top: 2px solid var(--ink); font-weight: 800; font-size: 18px; }
     .why { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; margin-top: 18px; }
+    .why .ai-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .ai-btn { min-height: 46px; padding: 0 18px; border: 0; border-radius: 13px; background: var(--violet); color: #fff; font-weight: 800; font-size: 15px; cursor: pointer; transition: transform .5s var(--ease), opacity .3s ease; }
+    .ai-btn:hover { transform: translateY(-2px) scale(1.04); }
+    .ai-btn:disabled { opacity: .6; cursor: wait; transform: none; }
+    .ai-tag { padding: 4px 10px; border-radius: 999px; background: var(--paper); color: var(--muted); font-size: 13px; font-weight: 700; }
+    .ai-tag.ai { background: var(--violet); color: #fff; }
+    .ai-note { width: 100%; color: var(--muted); font-size: 13px; }
+    .why p.loading { color: var(--muted); animation: pulse 1.4s ease-in-out infinite; }
+    @keyframes pulse { 50% { opacity: .45; } }
     .why h3 { margin: 0 0 8px; font-size: 21px; }
     .why p { margin: 0; font-size: 17px; }
     .ev { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -404,7 +413,8 @@
             '<div class="delta ' + (d > 0 ? 'up' : d < 0 ? 'down' : 'same') + '">' + (d > 0 ? '▲ +' + d + ' ч' : d < 0 ? '▼ −' + (-d) + ' ч' : 'без изменений') + '</div></div>';
         }).join('') +
         '</div><div class="totals"><span>Итого часов повторения</span><span>' + esc(sumB) + ' ч</span><span>' + esc(sumA) + ' ч</span><span class="delta same">' + (sumA === sumB ? 'не меняется' : sgn(sumA - sumB) + ' ч') + '</span></div></div>';
-      h += '<div class="why"><div class="card reveal"><h3>Почему</h3><p>' + esc(p.reason) + '</p></div><div class="ev reveal">' +
+      h += '<div class="why"><div class="card reveal"><h3>Почему</h3><p id="why-text">' + esc(p.reason) + '</p>' +
+        '<div class="ai-row"><button class="ai-btn" id="ai-btn" type="button">✦ Объяснить решение</button><span class="ai-tag" id="ai-tag">Шаблон по данным</span><span class="ai-note" id="ai-note"></span></div></div><div class="ev reveal">' +
         (ev.from_mastery_share != null ? '<div class="from"><b>' + esc(pct(ev.from_mastery_share)) + '</b><span>освоили «' + esc(from ? from.title : '') + '», n = ' + esc(ev.from_n) + '</span></div>' : '') +
         (ev.to_mastery_share != null ? '<div class="to"><b>' + esc(pct(ev.to_mastery_share)) + '</b><span>освоили «' + esc(to ? to.title : '') + '», n = ' + esc(ev.to_n) + '</span></div>' : '') +
         (ev.to_gain_per_hour != null ? '<div><b>' + esc(sgn(ev.to_gain_per_hour)) + '</b><span>балла в среднем за 1 час по этой теме</span></div>' : '') +
@@ -413,6 +423,31 @@
       body.innerHTML = h;
       observe(body.querySelectorAll('.reveal'));
       flyHour();
+      $('ai-btn').addEventListener('click', explain);
+    };
+    // ИИ-обоснование: POST /api/explain. Модель видит только числа плана и сравнения;
+    // сервер сам откатывается на шаблон, если ключа нет или ИИ назвал число не из данных.
+    const explain = async () => {
+      const btn = $('ai-btn'), out = $('why-text'), tag = $('ai-tag'), note = $('ai-note');
+      btn.disabled = true; btn.textContent = 'Готовим объяснение…';
+      out.classList.add('loading'); note.textContent = '';
+      let r = null;
+      try {
+        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 40000);
+        const res = await fetch(API + '/api/explain', { method: 'POST', signal: ctl.signal });
+        clearTimeout(t);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        r = await res.json();
+      } catch (e) {
+        r = { text: state.plan.reason, source: 'template', note: 'ИИ-обоснование пока недоступно на сервере — показан шаблонный текст' };
+      }
+      out.classList.remove('loading');
+      out.textContent = r.text || state.plan.reason;
+      const isAI = r.source === 'ai';
+      tag.className = 'ai-tag' + (isAI ? ' ai' : '');
+      tag.textContent = isAI ? 'Текст ИИ' + (r.model ? ' · ' + r.model : '') + ' · числа сверены с данными' : 'Шаблон по данным';
+      note.textContent = r.note || (isAI ? 'Модель только пересказывает готовые цифры. Данные синтетические.' : '');
+      btn.disabled = false; btn.textContent = '↻ Объяснить ещё раз';
     };
     // «летящий» час: из строки-донора в строку трудной темы
     const flyHour = () => {
