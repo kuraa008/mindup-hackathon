@@ -528,6 +528,90 @@
     .toast { position: absolute; left: 50%; bottom: 84px; z-index: 5; padding: 10px 16px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 700; translate: -50% 0; pointer-events: none; }
     body > .toast { position: fixed; bottom: 28px; z-index: 80; }
 
+
+    /* ---------- создать график ---------- */
+    .nav .nl-short { display: none; }
+    @media (max-width: 640px) {
+      .nav .nl-long { display: none; } .nav .nl-short { display: inline; }
+      .bar .nav { width: 100%; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+      .bar .nav::-webkit-scrollbar { display: none; }
+      .bar .nav a { flex: 1 0 auto; padding: 8px 5px; font-size: 13px; text-align: center; white-space: nowrap; }
+    }
+    .cg-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; counter-reset: cg; }
+    .cg-steps button { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 14px 0 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--muted); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .3s ease, color .3s ease, border-color .3s ease; }
+    .cg-steps button::before { counter-increment: cg; content: counter(cg); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 9px; background: var(--bg); color: var(--ink); font-size: 13px; font-weight: 800; }
+    .cg-steps button[aria-current="step"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .cg-steps button[aria-current="step"]::before { background: var(--sun); }
+    .cg-steps button.done { color: var(--ink); }
+    .cg-steps button.done::before { background: var(--violet-soft); color: var(--violet); }
+    .cg-steps button:disabled { opacity: .45; cursor: default; }
+    .cg-steps button:focus-visible, .cg-pick:focus-visible, .cg-choice:focus-visible, .cg-cls button:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+    .cg-card { padding: clamp(18px, 2.6vw, 28px); border-radius: 24px; background: var(--card); box-shadow: 0 1px 0 var(--line), 0 14px 34px rgba(32,26,56,.06); }
+    .cg-card h2 { font-size: clamp(22px, 2.4vw, 28px); line-height: 1.15; font-weight: 800; letter-spacing: -.03em; margin: 0 0 6px; }
+    .cg-card > .sub { color: var(--muted); margin: 0 0 18px; max-width: 760px; }
+    .cg-who { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 14px; }
+    .cg-pick { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 2px 12px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: border-color .3s ease, background .3s ease, scale .4s var(--ease); }
+    .cg-pick:hover { border-color: var(--violet); }
+    .cg-pick[aria-pressed="true"] { border-color: var(--ink); background: var(--violet-soft); }
+    .cg-pick .yr-ava { grid-row: 1 / 3; width: 44px; height: 44px; font-size: 15px; }
+    .cg-pick b { font-size: 15px; } .cg-pick small { color: var(--muted); font-size: 13px; }
+    .cg-cls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .cg-cls button { min-height: 44px; min-width: 64px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font: inherit; font-weight: 800; cursor: pointer; }
+    .cg-cls button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .cg-sel { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .cg-sel h3 { font-size: 17px; margin: 0; }
+    .cg-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .cg-choice { display: grid; gap: 6px; padding: 18px; border: 2px solid var(--line); border-radius: 18px; background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: border-color .3s ease, background .3s ease; }
+    .cg-choice b { font-size: 17px; } .cg-choice small { color: var(--muted); font-size: 14px; }
+    .cg-choice:hover { border-color: var(--violet); }
+    .cg-choice[aria-pressed="true"] { border-color: var(--ink); background: var(--violet-soft); }
+    .cg-list { display: grid; margin-top: 16px; }
+    .cg-check { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px 4px; border-top: 1px solid var(--line); cursor: pointer; }
+    .cg-check input { width: 20px; height: 20px; accent-color: var(--violet); }
+    .cg-check code, .cg-row code { color: var(--muted); font-size: 12px; }
+    .cg-bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; margin-top: 14px; }
+    .cg-rate { display: grid; grid-template-columns: auto auto; gap: 2px 8px; align-items: center; justify-content: start; min-width: 132px; }
+    .cg-rate .bars { display: flex; gap: 3px; }
+    .cg-rate .bars i { width: 9px; height: 18px; border-radius: 3px; background: #e7e3ee; }
+    .cg-rate b { font-size: 15px; }
+    .cg-rate small { grid-column: 1 / -1; font-size: 12px; font-weight: 800; }
+    .cg-rate.lv-hard .bars i.on { background: var(--coral); } .cg-rate.lv-hard small { color: var(--coral); }
+    .cg-rate.lv-mid .bars i.on { background: #e9a92c; } .cg-rate.lv-mid small { color: #9a6a00; }
+    .cg-rate.lv-easy .bars i.on { background: var(--ok); } .cg-rate.lv-easy small { color: var(--ok); }
+    .cg-row { display: grid; grid-template-columns: 140px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+    .cg-row .nm small { display: block; }
+    .cg-flag { padding: 3px 8px; border-radius: 8px; background: var(--sun-soft); color: #7a5600; font-size: 12px; font-weight: 800; white-space: nowrap; }
+    .cg-kpis { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+    .cg-kpis span { padding: 6px 12px; border-radius: 10px; background: var(--bg); font-size: 14px; font-weight: 700; }
+    .cg-kpis .lv-hard { background: var(--coral-soft); } .cg-kpis .lv-easy { background: var(--ok-soft); } .cg-kpis .lv-mid { background: var(--sun-soft); }
+    .cg-plan .hp .nm, .cg-plan .sl .nm { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; align-items: center; }
+    .cg-plan .nm .cg-lv { grid-row: 1 / 3; }
+    .cg-lv { display: inline-block; width: 10px; height: 34px; border-radius: 4px; }
+    .cg-lv.lv-hard { background: var(--coral); } .cg-lv.lv-mid { background: #e9a92c; } .cg-lv.lv-easy { background: var(--ok); } .cg-lv.lv-none { background: #cfcad8; }
+    .cg-total-in { width: 76px; min-height: 34px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; font-size: 18px; font-weight: 800; text-align: center; }
+    .cg-total-in:focus-visible { outline: 3px solid var(--violet); outline-offset: 1px; }
+    .cg-plan .sbar > i { min-width: 0; }
+    .cg-plan .sbar em { font-size: 12px; }
+    .cg-nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-top: 18px; }
+    .cg-nav .hint { color: var(--muted); font-size: 14px; font-weight: 600; }
+    .cg-nav .right { display: flex; gap: 10px; margin-left: auto; }
+    .cg-msg { margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: var(--ok-soft); color: var(--ok); font-weight: 700; }
+    .cg-msg.bad { background: var(--coral-soft); color: #a83a28; }
+    .cg-msg a { color: inherit; }
+    .cg-prev .yr-mrow { cursor: default; } .cg-prev .yr-mrow .go { display: none; }
+    .cg-tt { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+    .cg-tt th, .cg-tt td { padding: 8px 6px; border-top: 1px solid var(--line); text-align: left; vertical-align: middle; }
+    .cg-tt th { color: var(--muted); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+    .cg-tt .n { text-align: right; white-space: nowrap; }
+    .cg-save { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; padding-top: 18px; border-top: 2px solid var(--ink); }
+    .cg-err { padding: 18px; border-radius: 16px; background: var(--coral-soft); }
+    @media (max-width: 640px) {
+      .cg-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+      .cg-row .cg-flag { justify-self: start; }
+      .cg-nav .right { width: 100%; } .cg-nav .right .btn { flex: 1; }
+      .cg-tt .hide-s { display: none; }
+    }
+
     /* ---------- график учителей ---------- */
     .yr-start { min-height: min(64vh, 580px); display: grid; place-items: center; text-align: center; padding: clamp(28px, 5vw, 60px) 0; }
     .yr-start h1 { font-size: clamp(40px, 5.6vw, 68px); line-height: 1.02; font-weight: 800; letter-spacing: -.045em; }
@@ -710,7 +794,7 @@
     <div class="wrap">
       <div class="brand"><span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 17.5 9.1 12l3.5 3.3L20 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.8 7H20v4.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <span>Учебная аналитика<small>Дашборд методиста, математика 5 класс</small></span></div>
-      <nav class="nav" id="nav" aria-label="Разделы сайта"><i class="pill" aria-hidden="true"></i><a href="#/" data-nav="home">Главная</a><a href="#/topics" data-nav="topics">Темы</a><a href="#/analysis" data-nav="analysis">Анализ</a><a href="#/schedule" data-nav="schedule">График</a><a href="./schedule.html" data-nav="calendar" id="nav-cal" hidden>Календарь</a></nav>
+      <nav class="nav" id="nav" aria-label="Разделы сайта"><i class="pill" aria-hidden="true"></i><a href="#/" data-nav="home">Главная</a><a href="#/topics" data-nav="topics">Темы</a><a href="#/analysis" data-nav="analysis">Анализ</a><a href="#/schedule" data-nav="schedule">График</a><a href="#/build" data-nav="build" aria-label="Создать график"><span class="nl-long">Создать график</span><span class="nl-short" aria-hidden="true">Создать</span></a><a href="./schedule.html" data-nav="calendar" id="nav-cal" hidden>Календарь</a></nav>
       <div class="bar-r">
         <span class="src" id="src"><i></i><span id="src-t">Загружаем данные…</span></span>
         <button class="qbtn" id="help-btn" type="button" aria-haspopup="dialog" aria-label="Что означают обозначения на сайте" title="Что означают обозначения">?</button>
@@ -763,8 +847,8 @@
         <dd>Если темы нет в данных, её можно добавить через поиск. Чисел по ней нет и мы их не придумываем: такую тему можно включить в график повторения, в сравнении она показана пустой карточкой.</dd>
         <dt>ИИ: объяснить</dt>
         <dd>Языковая модель получает с сервера только числа из API и пишет короткое объяснение для методиста. Если сервер ИИ недоступен, сайт показывает объяснение по правилам и честно об этом пишет.</dd>
-        <dt>Собрать график</dt>
-        <dd>Выберите темы, период (месяц или учебный год) и общее число часов. Часы делятся по трудности: чем меньше доля освоивших, тем больше часов, минимум 1 ч на тему. Затем график можно поправить и скачать в Excel, Word или PDF.</dd>
+        <dt>Создать график</dt>
+        <dd>Отдельная вкладка: учитель и класс → темы (все темы класса или выбрать вручную) → сложность каждой темы → сколько часов за год и как их распределить (автоматически по сложности или вручную) → готовый график, скачивание в Excel, Word, PDF и сохранение в профиль учителя.</dd>
         <dt>Синтетические данные</dt>
         <dd>Данные созданы по формату кейса и не являются результатами реальных учеников. Выводы — для обсуждения, а не доказательство влияния учебника.</dd>
       </dl>
@@ -811,7 +895,7 @@
    <div class="view" id="v-topics" hidden>
     <div class="page-h"><h1>Темы</h1>
       <p class="lead">Здесь только ваши темы. Всего в данных 140 тем математики с 5 по 11 класс: найдите нужную в поиске и нажмите «Включить» — она появится в списке. По каждой теме видно, сколько учеников её освоили, какой прирост дают издания A и B и сколько часов повторения отведено. Часы повторения пока распределены между четырьмя основными темами 5 класса, остальные темы добавлены для сравнения (данные синтетические, коды целей условные).</p></div>
-    <div class="tbar"><label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="t-q" type="search" placeholder="Поиск темы: название или код" autocomplete="off" aria-label="Поиск темы"></label><div class="sortbar" id="t-sort"></div><span class="muted" id="t-count" aria-live="polite"></span><button class="btn dark" id="t-sched" type="button">Собрать график</button></div>
+    <div class="tbar"><label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="t-q" type="search" placeholder="Поиск темы: название или код" autocomplete="off" aria-label="Поиск темы"></label><div class="sortbar" id="t-sort"></div><span class="muted" id="t-count" aria-live="polite"></span></div>
     <div class="grades" id="grades" role="group" aria-label="Класс"></div>
     <div class="tlist" id="topics-list"><div class="sk" style="height:240px"></div><div class="sk" style="height:240px"></div></div>
     <section class="block" id="compare">
@@ -826,12 +910,14 @@
 
    <div class="view" id="v-schedule" hidden></div>
 
+   <div class="view" id="v-build" hidden></div>
+
    <div class="view" id="v-analysis" hidden>
     <div class="page-h"><h1>Анализ</h1>
       <p class="lead">Выберите темы и издания учебника. Кнопка «+» добавляет ещё одну тему в сравнение, «Все темы» — сразу все. Ниже — общий результат, объяснение ИИ, совет и план часов повторения.</p></div>
     <div class="an-tools">
       <label class="search" id="an-sw"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="an-q" type="search" placeholder="Найти тему и добавить в сравнение" autocomplete="off" aria-label="Найти тему и добавить в сравнение" aria-haspopup="listbox"></label>
-      <div class="an-btns"><button class="btn" id="an-all" type="button">Все темы</button><button class="btn ai-b" id="an-ai-btn" type="button"><i class="spark">✦</i>ИИ: объяснить</button><button class="btn dark" id="an-sched" type="button">Собрать график</button></div>
+      <div class="an-btns"><button class="btn" id="an-all" type="button">Все темы</button><button class="btn ai-b" id="an-ai-btn" type="button"><i class="spark">✦</i>ИИ: объяснить</button></div>
     </div>
     <div class="an-grid" id="an-grid"></div>
     <div class="card an-sum" id="an-sum"></div>
@@ -1271,10 +1357,6 @@
       } else tFilter();
       toast(on ? 'Тема включена в «Мои темы»' : 'Тема убрана из «Моих тем»');
     };
-    $('t-sched').addEventListener('click', (e) => {
-      const mine = [...$('topics-list').querySelectorAll('.tcard.mine')].map((c) => c.dataset.code).filter((c) => topicGrade === 'all' || isCustom(c) || gradeOf(c) === topicGrade);
-      openSched(e.currentTarget, mine.length ? mine : (state.goals || []).filter((x) => gradeOf(x.goal_code) === (topicGrade === 'all' ? '5' : topicGrade)).map((x) => x.goal_code));
-    });
 
     // ---------- страница одной темы ----------
     const LANG_S = { ru: 'рус.', kz: 'каз.' };
@@ -1651,7 +1733,6 @@
       q.addEventListener('keydown', (e) => { if (pop.hidden && e.key === 'ArrowDown') openQ(); popKeys(e); });
       $('an-all').addEventListener('click', selectAll);
       $('an-ai-btn').addEventListener('click', () => runAI());
-      $('an-sched').addEventListener('click', (e) => openSched(e.currentTarget, AN.pick.map((p) => p.goal)));
     };
     const renderAnalysis = () => {
       if (!state.goals || !state.plan) return;
@@ -1906,6 +1987,9 @@
     const yrLoad = async (id) => {
       if (YR.cache[id]) return YR.cache[id];
       const d = await fetchBoth('/api/year/schedule?teacher_id=' + encodeURIComponent(id), 'year_schedule_' + id + '.json');
+      return (YR.cache[id] = yrPrep(d));
+    };
+    const yrPrep = (d) => {
       const f = d.lesson_fields || ['date', 'slot', 'class', 'goal_code', 'kind'];
       d.list = d.lessons.map((a) => { const o = {}; f.forEach((k, i) => { o[k] = a[i]; }); o.time = d.slot_times[o.slot]; o.title = o.goal_code ? (d.titles[o.goal_code] || '') : d.kinds.final; return o; });
       d.byDate = {}; d.mt = {};
@@ -1916,7 +2000,7 @@
         const key = (l.goal_code || '') + '|' + l.kind, hit = arr.find((x) => x.key === key);
         if (hit) hit.n++; else arr.push({ key, code: l.goal_code, title: l.title, kind: l.kind, n: 1 });
       });
-      return (YR.cache[id] = d);
+      return d;
     };
     const yrBreak = (d, iso) => { const b = d.breaks.find((x) => x.start <= iso && iso <= x.end); return b ? b.label : null; };
     const topicsOf = (d, cls, mk, full) => {
@@ -2094,8 +2178,300 @@
     $('v-schedule').addEventListener('keydown', (e) => { const r = e.target.closest('[data-open-month]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); r.click(); } });
     window.addEventListener('resize', () => yrSeg(true));
 
+
+    // ---------- Создать график: учитель и класс → темы → сложность → часы за год → график → профиль учителя ----------
+    // Сервер: /api/build/* (backend/builder.py). Дни и номера уроков — из расписания учителя, меняются только темы.
+    const CG = { step: 0, max: 0, q: '', teacher: null, cls: null, info: null, mode: null, sel: new Set(), order: 'prog',
+                 total: 0, draft: {}, variant: 0, prev: null, saved: null, msg: null };
+    const CG_STEPS = ['Для кого', 'Темы', 'Сложность', 'Время', 'График'];
+    const CG_COL = ['#5b4bd6', '#e2604c', '#e9a92c', '#2f9e6e', '#3b82c4', '#b5509a', '#8a6d3b', '#1f9aa5', '#d9822b', '#6c5fa8'];
+    const cgPost = async (path, body) => {
+      const c = new AbortController(), t = setTimeout(() => c.abort(), 30000);
+      try {
+        const r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: c.signal });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'Сервер ответил ошибкой ' + r.status);
+        return j;
+      } catch (e) { throw e.name === 'AbortError' ? new Error('Сервер не ответил вовремя') : e; }
+      finally { clearTimeout(t); }
+    };
+    const cgBody = (extra) => Object.assign({ teacher_id: CG.teacher.id, class_name: CG.cls }, extra);
+    const cgSel = () => (CG.info ? CG.info.topics.filter((t) => CG.sel.has(t.goal_code)) : []);
+    const cgUsed = () => cgSel().reduce((a, t) => a + (CG.draft[t.goal_code] || 0), 0);
+    const cgMinTotal = () => Math.max(1, CG.sel.size);
+    const cgRate = (t) => {
+      const lv = t.level || 'none';
+      return '<span class="cg-rate lv-' + lv + '" aria-label="Сложность: ' + esc(t.level_label) + ', освоили ' + esc(pct(t.mastery_share)) + '"><span class="bars" aria-hidden="true">' +
+        [1, 2, 3, 4, 5].map((k) => '<i' + (k <= t.score ? ' class="on"' : '') + '></i>').join('') + '</span><b>' + esc(t.mastery_share == null ? '—' : pct(t.mastery_share)) + '</b><small>' + esc(t.level_label) + '</small></span>';
+    };
+    const cgCanGo = (i) => {
+      if (i <= 1) return true;
+      if (!(CG.teacher && CG.cls && CG.info)) return false;
+      if (i >= 3 && !CG.sel.size) return false;
+      if (i >= 5 && (!CG.total || cgUsed() !== CG.total)) return false;
+      return true;
+    };
+    const cgHint = () => [
+      !CG.teacher ? 'Выберите учителя' : !CG.cls ? 'Выберите класс' : !CG.info ? 'Загружаем темы класса…' : '',
+      !CG.mode ? 'Выберите, как отобрать темы' : !CG.sel.size ? 'Отметьте хотя бы одну тему' : 'Выбрано: ' + CG.sel.size + ' ' + plural(CG.sel.size, 'тема', 'темы', 'тем'),
+      '',
+      CG.total - cgUsed() > 0 ? 'Свободно ' + (CG.total - cgUsed()) + ' ч: распределите их, чтобы продолжить' : '',
+      ''][CG.step - 1] || '';
+
+    const renderBuild = () => {
+      const v = $('v-build');
+      if (!CG.step) {
+        v.innerHTML = '<div class="yr-start"><div><h1>Создать график</h1>' +
+          '<p class="lead">Годовой график математики для учителя и класса: выберите темы, посмотрите, какие из них сложные, распределите часы — и сохраните график в профиль учителя.</p>' +
+          '<button class="yr-find" type="button" data-cg="start">Создать график</button></div></div>';
+        return;
+      }
+      v.innerHTML = '<div class="page-h"><h1>Создать график</h1><p class="lead">' + (CG.teacher && CG.cls ? esc(CG.teacher.name) + ' · класс ' + esc(CG.cls) + (CG.info ? ' · ' + esc(lessonsW(CG.info.total_lessons)) + ' в расписании за год' : '') : 'Учитель, класс, темы и часы — по шагам.') + '</p></div>' +
+        '<ol class="cg-steps" aria-label="Шаги">' + CG_STEPS.map((t, k) => '<li><button type="button" data-cgstep="' + (k + 1) + '"' + (k + 1 === CG.step ? ' aria-current="step"' : '') +
+          (k + 1 < CG.step ? ' class="done"' : '') + (k + 1 <= Math.max(CG.max, CG.step + 1) && cgCanGo(k + 1) ? '' : ' disabled') + '>' + t + '</button></li>').join('') + '</ol>' +
+        '<div id="cg-body"></div>';
+      cgStep(0);
+    };
+    const cgStep = (dir) => {
+      const body = $('cg-body'); if (!body) return;
+      body.innerHTML = '<div class="cg-card">' + [cgWho, cgTopicsHTML, cgDiffHTML, cgTimeHTML, cgPrevHTML][CG.step - 1]() + '</div>' + cgNav();
+      if (CG.step === 4) cgUpdate();
+      if (dir) body.animate([{ opacity: 0, transform: 'translateX(' + (dir * 36) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.16,1,.3,1)' });
+    };
+    const cgNav = () => '<div class="cg-nav"><span class="hint" aria-live="polite">' + esc(cgHint()) + '</span><div class="right">' +
+      (CG.step > 1 ? '<button class="btn" type="button" data-cggo="' + (CG.step - 1) + '">← Назад</button>' : '') +
+      (CG.step < 5 ? '<button class="btn dark" type="button" data-cggo="' + (CG.step + 1) + '"' + (cgCanGo(CG.step + 1) ? '' : ' disabled') + '>' + (CG.step === 4 ? 'Построить график →' : 'Дальше →') + '</button>' : '') + '</div></div>';
+    const cgRefreshNav = () => {
+      const body = $('cg-body'), old = body && body.querySelector(':scope > .cg-nav'); if (old) old.outerHTML = cgNav();
+      document.querySelectorAll('.cg-steps button').forEach((b) => { const k = +b.dataset.cgstep; b.disabled = !(k <= Math.max(CG.max, CG.step + 1) && cgCanGo(k)); });
+    };
+    const cgGo = async (k) => {
+      if (k === CG.step || !cgCanGo(k)) return;
+      const dir = Math.sign(k - CG.step);
+      if (k === 4 && !CG.total) cgReset();
+      CG.step = k; CG.max = Math.max(CG.max, k);
+      if (k === 5) { CG.prev = null; CG.saved = null; CG.msg = null; }
+      renderBuild(); $('cg-body').animate([{ opacity: 0, transform: 'translateX(' + (dir * 36) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.16,1,.3,1)' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (k === 5) cgPreview();
+    };
+
+    // шаг 1: учитель и класс
+    const cgWho = () => {
+      if (!YR.teachers) { yrTeachers().then(() => { setSource(); if (CG.step === 1) cgStep(0); }).catch(() => { const b = $('cg-body'); if (b && CG.step === 1) b.querySelector('.cg-card').innerHTML = '<div class="cg-err"><b>Не удалось загрузить учителей.</b> <button class="btn" type="button" data-cgretry="1">Попробовать ещё раз</button></div>'; }); return '<h2>Для кого график</h2><div class="sk" style="height:220px;margin-top:14px"></div>'; }
+      const k = norm(CG.q), list = YR.teachers.filter((t) => t.classes.length && (!k || norm(t.name + ' ' + t.classes.join(' ')).includes(k)));
+      return '<h2>Для кого график</h2><p class="sub">Выберите учителя, затем класс, для которого строим график.</p>' +
+        '<label class="search">' + SEARCH_SVG + '<input id="cg-q" type="search" placeholder="Найти учителя или класс" autocomplete="off" aria-label="Найти учителя или класс" value="' + esc(CG.q) + '"></label>' +
+        '<div class="cg-who" id="cg-who">' + cgWhoCards(list) + '</div>' +
+        (CG.teacher ? '<div class="cg-sel"><h3>Класс учителя ' + esc(CG.teacher.name) + '</h3><div class="cg-cls" role="group" aria-label="Класс">' +
+          CG.teacher.classes.map((c) => '<button type="button" data-cgcls="' + esc(c) + '" aria-pressed="' + (c === CG.cls) + '">' + esc(c) + '</button>').join('') + '</div></div>' : '');
+    };
+    const cgWhoCards = (list) => list.map((t) => '<button type="button" class="cg-pick" data-cgt="' + t.id + '" aria-pressed="' + (CG.teacher && CG.teacher.id === t.id) + '"><span class="yr-ava" aria-hidden="true">' + esc(initials(t.name)) + '</span><b>' + esc(t.name) + '</b><small>' + esc(t.classes.join(', ')) + '</small></button>').join('') ||
+      '<p class="muted">Учитель не найден. Попробуйте имя или класс, например «7A».</p>';
+    const cgPickClass = async (c) => {
+      CG.cls = c; CG.info = null; CG.mode = null; CG.sel = new Set(); CG.total = 0; CG.draft = {}; CG.prev = null; CG.max = 1;
+      cgStep(0);
+      try {
+        const info = await getJSON(API + '/api/build/topics?teacher_id=' + CG.teacher.id + '&class_name=' + encodeURIComponent(c), 25000);
+        if (CG.cls !== c) return;
+        CG.info = info; renderBuild();
+      } catch (e) {
+        if (CG.cls !== c) return;
+        const card = $('cg-body').querySelector('.cg-card');
+        card.insertAdjacentHTML('beforeend', '<div class="cg-msg bad">Не удалось загрузить темы класса. <button class="btn" type="button" data-cgcls="' + esc(c) + '">Попробовать ещё раз</button></div>');
+      }
+    };
+
+    // шаг 2: темы
+    const cgTopicsHTML = () => {
+      const all = CG.info.topics;
+      return '<h2>Темы</h2><p class="sub">Темы ' + esc(CG.info.grade) + ' класса по программе (' + all.length + '). Возьмите все или отметьте нужные.</p>' +
+        '<div class="cg-choices" role="group" aria-label="Выбор тем">' +
+        '<button type="button" class="cg-choice" data-cgmode="auto" aria-pressed="' + (CG.mode === 'auto') + '"><b>Автоматический выбор тем</b><small>Все ' + all.length + ' тем ' + esc(CG.info.grade) + ' класса по порядку программы</small></button>' +
+        '<button type="button" class="cg-choice" data-cgmode="manual" aria-pressed="' + (CG.mode === 'manual') + '"><b>Ручной выбор тем</b><small>Отметьте темы сами</small></button></div>' +
+        (CG.mode === 'manual' ? '<div class="cg-bar"><span class="muted" id="cg-count">Выбрано: ' + CG.sel.size + ' из ' + all.length + '</span><span><button class="btn" type="button" data-cgall="1">Отметить все</button> <button class="btn" type="button" data-cgall="0">Снять все</button></span></div>' +
+          '<div class="cg-list">' + all.map((t) => '<label class="cg-check"><input type="checkbox" data-cgtopic="' + esc(t.goal_code) + '"' + (CG.sel.has(t.goal_code) ? ' checked' : '') + '><span><b>' + esc(t.title) + '</b> <code>' + esc(t.goal_code) + '</code></span><small class="muted">' + esc(t.before ? 'сейчас ' + t.before + ' ч' : 'сейчас нет') + '</small></label>').join('') + '</div>'
+          : CG.mode === 'auto' ? '<p class="cg-msg">Выбраны все ' + all.length + ' тем ' + esc(CG.info.grade) + ' класса.</p>' : '');
+    };
+    const cgSetSel = (codes) => { CG.sel = new Set(codes); CG.total = 0; CG.draft = {}; CG.prev = null; CG.max = Math.min(CG.max, 2); };
+
+    // шаг 3: сложность
+    const cgDiffHTML = () => {
+      const list = [...cgSel()]; if (CG.order === 'hard') list.sort((a, b) => (a.mastery_share ?? 1) - (b.mastery_share ?? 1));
+      const cnt = (lv) => list.filter((t) => t.level === lv).length, r = CG.info.rules;
+      return '<h2>Насколько сложна каждая тема</h2><p class="sub">Слева — рейтинг: доля учеников, освоивших тему (60 баллов и выше), и шкала сложности. Сложная — освоили меньше ' + Math.round(r.hard_below * 100) + ' %, лёгкая — ' + Math.round(r.easy_from * 100) + ' % и больше.</p>' +
+        '<div class="cg-kpis"><span class="lv-hard">Сложных: ' + cnt('hard') + '</span><span class="lv-mid">Средних: ' + cnt('mid') + '</span><span class="lv-easy">Лёгких: ' + cnt('easy') + '</span></div>' +
+        '<div class="pv-tabs" role="group" aria-label="Порядок тем"><button type="button" data-cgorder="prog" aria-pressed="' + (CG.order === 'prog') + '">По программе</button><button type="button" data-cgorder="hard" aria-pressed="' + (CG.order === 'hard') + '">Сначала сложные</button></div>' +
+        '<div>' + list.map((t) => '<div class="cg-row">' + cgRate(t) + '<div class="nm"><b>' + esc(t.title) + '</b><small><code>' + esc(t.goal_code) + '</code> · освоили ' + esc(t.mastery_share == null ? '—' : Math.round(t.mastery_share * t.n) + ' из ' + t.n) + '</small></div>' +
+          (t.small_sample ? '<span class="cg-flag">мало данных (n &lt; ' + r.small_sample + ')</span>' : '<span></span>') + '</div>').join('') + '</div>';
+    };
+
+    // шаг 4: часы за год и распределение (как блок «Куда сколько часов повторения» в «Анализе»)
+    const cgReset = () => {
+      CG.total = CG.info.total_lessons;
+      CG.draft = Object.fromEntries(cgSel().map((t) => [t.goal_code, Math.max(1, t.before)]));
+      cgTrim(CG.total);
+    };
+    // меньше часов: лишний час снимаем с самой лёгкой темы, где больше 1 ч
+    const cgTrim = (total) => {
+      const rows = cgSel().sort((a, b) => (b.mastery_share ?? 0) - (a.mastery_share ?? 0));
+      let used = cgUsed();
+      while (used > total) {
+        const max = Math.max(...rows.map((x) => CG.draft[x.goal_code]));
+        const r = rows.find((x) => CG.draft[x.goal_code] > 1 && CG.draft[x.goal_code] >= max - 2) || rows.find((x) => CG.draft[x.goal_code] > 1);
+        if (!r) break; CG.draft[r.goal_code]--; used--;
+      }
+    };
+    const cgName = (t) => '<div class="nm"><i class="cg-lv lv-' + esc(t.level) + '" title="' + esc(t.level_label) + '"></i><b>' + esc(t.title) + '</b><small>' + esc(t.level_label) + ' · освоили ' + esc(t.mastery_share == null ? '—' : pct(t.mastery_share)) + ', было ' + esc(t.before) + ' ч</small></div>';
+    const cgTimeHTML = () => {
+      const rows = cgSel(), info = CG.info, beforeSum = rows.reduce((a, t) => a + t.before, 0);
+      const bar = () => rows.map((t, k) => '<i data-code="' + esc(t.goal_code) + '" style="background:' + CG_COL[k % CG_COL.length] + '"><em></em></i>').join('');
+      return '<div class="cg-plan"><h2>Сколько часов и куда</h2><p class="sub">Сначала задайте, сколько часов математики у класса за год, потом распределите их между темами: автоматически по сложности или вручную кнопками − и +. У каждой темы минимум 1 ч.</p>' +
+        '<div class="total"><div><b>Сколько часов за год</b><small class="total-note"></small></div><div class="step" data-code="__total"><button type="button" data-d="-1" aria-label="Убрать час из года">−</button>' +
+          '<input class="cg-total-in" id="cg-total" type="number" inputmode="numeric" min="' + cgMinTotal() + '" max="' + info.total_lessons + '" value="' + CG.total + '" aria-label="Часов за год"><button type="button" data-d="1" aria-label="Добавить час в год">+</button></div></div>' +
+        '<div class="pv-tabs" role="group" aria-label="Вид">' + PV.map((t, k) => '<button type="button" data-cgv="' + k + '" aria-pressed="' + (CG.variant === k) + '">' + t + '</button>').join('') + '</div>' +
+        '<div class="pv" data-v="' + CG.variant + '">' + (CG.variant === 1
+          ? '<div class="stack"><div class="srow"><span>Было<small>' + beforeSum + ' ч</small></span><div class="sbar was">' + bar() + '</div></div><div class="srow"><span>Станет<small class="sum-now"></small></span><div class="sbar now">' + bar() + '<i class="free"><em></em></i></div></div><p class="free-note"></p></div>' +
+            '<div class="slegend">' + rows.map((t, k) => '<div class="sl"><i class="dot" style="background:' + CG_COL[k % CG_COL.length] + '"></i>' + cgName(t) + stepper(t.goal_code, t.title) + '</div>').join('') + '</div>'
+          : rows.map((t) => '<div class="hp" data-code="' + esc(t.goal_code) + '">' + cgName(t) + stepper(t.goal_code, t.title) + '<div class="track"><i class="seg base"></i></div></div>').join('')) + '</div>' +
+        '<div class="hp-foot"><span class="pool"></span><div class="hp-btns"><button class="btn dark" type="button" data-cgset="auto">Автораспределение</button><button class="btn" type="button" data-cgset="before">Как было</button></div></div>' +
+        '<p class="muted" style="margin:10px 0 0;font-size:14px">Автораспределение: у каждой темы 1 ч, остальные часы — пропорционально трудности (1 − доля освоивших). Сложные темы получают больше часов.</p></div>';
+    };
+    const cgUpdate = () => {
+      const box = $('cg-body'), pv = box && box.querySelector('.pv'); if (!pv) return;
+      const rows = cgSel(), d = CG.draft, T = CG.total, used = cgUsed(), pool = T - used, info = CG.info;
+      const sc = Math.max(4, ...rows.map((t) => Math.max(d[t.goal_code], t.before))) + .2;
+      box.querySelectorAll('.step').forEach((st) => {
+        const isT = st.dataset.code === '__total';
+        if (isT) { const inp = $('cg-total'); if (document.activeElement !== inp) inp.value = T; }
+        else st.querySelector('output').textContent = d[st.dataset.code] + ' ч';
+        st.querySelector('[data-d="-1"]').disabled = isT ? T <= cgMinTotal() : d[st.dataset.code] <= 1;
+        st.querySelector('[data-d="1"]').disabled = isT ? T >= info.total_lessons : pool <= 0;
+      });
+      const diff = info.total_lessons - T;
+      box.querySelector('.total-note').textContent = !diff ? 'как в расписании: все ' + lessonsW(T) + ' класса за год' : 'на ' + diff + ' ч меньше расписания; оставшиеся уроки в конце года — итоговое повторение';
+      const v = +pv.dataset.v, maxT = Math.max(T, rows.reduce((a, t) => a + t.before, 0), 1);
+      rows.forEach((t) => {
+        const h = d[t.goal_code], q = CSS.escape(t.goal_code);
+        if (v === 0) { const sg = pv.querySelector('.hp[data-code="' + q + '"] .seg'); sg.style.width = 'calc(' + (h / sc * 100) + '% - 3px)'; }
+        else pv.querySelectorAll('.sbar [data-code="' + q + '"]').forEach((sg) => {
+          const x = sg.parentElement.classList.contains('was') ? t.before : h;
+          sg.style.flexGrow = x; sg.style.borderRightWidth = x > 0 ? '3px' : '0px'; sg.querySelector('em').textContent = x / maxT > .025 ? x + ' ч' : '';
+          sg.title = t.title + ': ' + x + ' ч';
+        });
+      });
+      if (v === 1) {
+        const fr = pv.querySelector('.free'); fr.style.flexGrow = pool; fr.style.opacity = pool > 0 ? 1 : 0; fr.querySelector('em').textContent = pool > 0 ? 'свободно ' + pool + ' ч' : '';
+        pv.querySelector('.sum-now').textContent = T + ' ч';
+        pv.querySelector('.free-note').textContent = pool > 0 ? 'Серая штриховка — ' + pool + ' ч, которые ещё не отданы ни одной теме. Добавьте их кнопкой «+» у нужной темы.' : '';
+        pv.querySelector('.sbar.was').style.width = (rows.reduce((a, t) => a + t.before, 0) / maxT * 100) + '%';
+        pv.querySelector('.sbar.now').style.width = (T / maxT * 100) + '%';
+      }
+      const pl = box.querySelector('.pool'); pl.textContent = pool > 0 ? 'Свободно ' + pool + ' ч: добавьте их к теме' : 'Распределены все ' + T + ' ч'; pl.classList.toggle('free', pool > 0);
+      cgRefreshNav();
+    };
+    const cgAuto = async (btn) => {
+      btn.disabled = true; const t = btn.textContent; btn.textContent = 'Считаем…';
+      try {
+        const j = await cgPost('/api/build/distribute', cgBody({ goal_codes: cgSel().map((x) => x.goal_code), year_hours: CG.total }));
+        CG.draft = j.hours; toast('Часы распределены по сложности тем');
+      } catch (e) { toast(e.message); }
+      btn.disabled = false; btn.textContent = t;
+      cgUpdate();
+    };
+
+    // шаг 5: готовый график, скачивание, сохранение в профиль
+    const cgPrevHTML = () => {
+      const head = '<h2>Готовый график</h2><p class="sub">' + esc(CG.teacher.name) + ', класс ' + esc(CG.cls) + ', ' + (CG.prev ? esc(CG.prev.year) + ' учебный год' : '') + '. Темы идут по порядку, каждая занимает свои часы подряд; дни и номера уроков — из расписания учителя, каникулы пропускаются.</p>';
+      if (!CG.prev) return head + (CG.msg ? '<div class="cg-msg bad">' + esc(CG.msg) + ' <button class="btn" type="button" data-cgprev="1">Попробовать ещё раз</button></div>' : '<div class="sk" style="height:300px"></div>');
+      const d = CG.prev, c = d.classes[0], by = Object.fromEntries(cgSel().map((t) => [t.goal_code, t]));
+      return head + '<div class="cg-kpis"><span>' + esc(lessonsW(c.total)) + ' за год</span><span>Изучение тем: ' + c.study + ' ч</span><span>Тем: ' + c.topics.length + '</span>' + (c.final ? '<span>Итоговое повторение: ' + c.final + ' ч</span>' : '') + '</div>' +
+        '<div class="yr-exp"><div><b>Скачать график</b><small>Темы по месяцам с часами и сложностью</small></div><button class="btn" type="button" data-cgexp="xlsx">Excel</button><button class="btn" type="button" data-cgexp="docx">Word</button><button class="btn" type="button" data-cgexp="pdf">PDF</button></div>' +
+        '<table class="cg-tt"><thead><tr><th>Сложность</th><th>Тема</th><th class="n">Часов</th><th class="n hide-s">Когда</th></tr></thead><tbody>' +
+        c.topics.map((x) => '<tr><td>' + (by[x.goal_code] ? cgRate(by[x.goal_code]) : '') + '</td><td><b>' + esc(x.title) + '</b> <code class="muted">' + esc(x.goal_code) + '</code></td><td class="n"><b>' + x.study + ' ч</b></td><td class="n hide-s">' + fmtD(x.first) + '–' + fmtD(x.last) + '</td></tr>').join('') +
+        '</tbody></table><h3 style="margin:22px 0 4px">По месяцам</h3><div class="cg-prev">' + yrMonthsHTML(d) + '</div>' +
+        '<div class="cg-save"><button class="btn dark" type="button" data-cgsave="1"' + (CG.saved ? ' disabled' : '') + '>' + (CG.saved ? 'Сохранено в профиль' : 'Сохранить в профиль учителя') + '</button>' +
+          (CG.saved ? '<button class="btn" type="button" data-cgundo="1">Отменить</button>' : '') + '<a class="btn" href="#/schedule/' + CG.teacher.id + '">Открыть профиль учителя</a></div>' +
+        (CG.saved ? '<div class="cg-msg" role="status">' + esc(CG.saved) + '</div>' : '') + '<p class="yr-note">' + esc(d.note) + '</p>';
+    };
+    const cgPreview = async () => {
+      CG.msg = null;
+      try {
+        const d = await cgPost('/api/build/preview', cgBody({ goal_codes: cgSel().map((x) => x.goal_code), hours: CG.draft }));
+        if (CG.step !== 5) return;
+        CG.prev = yrPrep(d);
+      } catch (e) { CG.msg = 'График не построился: ' + e.message + '.'; }
+      if (CG.step === 5) cgStep(0);
+    };
+    const cgP = () => {
+      const d = CG.prev, c = d.classes[0], by = Object.fromEntries(cgSel().map((t) => [t.goal_code, t]));
+      const cnt = {}; d.list.forEach((l) => { const k = l.goal_code || '__final', m = l.date.slice(0, 7); (cnt[k] = cnt[k] || {})[m] = (cnt[k][m] || 0) + 1; });
+      const row = (k, title, note) => ({ title, hours: d.months.map((m) => (cnt[k] || {})[m.key] || 0), note });
+      return {
+        title: 'График ' + CG.cls + ' — ' + CG.teacher.name, sheet: 'График ' + CG.cls,
+        meta: ['Математика', d.year + ' учебный год', 'класс ' + CG.cls, 'учитель ' + CG.teacher.name, lessonsW(c.total) + ' за год'].join(' · '),
+        rowHead: 'Тема', noteHead: 'Сложность', unit: 'ч',
+        buckets: d.months.map((m) => ({ label: m.name, sub: m.key.slice(0, 4) })),
+        rows: c.topics.map((x) => { const t = by[x.goal_code] || {}; return row(x.goal_code, x.goal_code + ' ' + x.title, (t.level_label || '') + (t.mastery_share != null ? ', освоили ' + pct(t.mastery_share) : '')); })
+          .concat(c.final ? [row('__final', 'Итоговое повторение за год', 'оставшиеся уроки')] : []),
+        note: 'Часы распределены методистом в разделе «Создать график». Сложность: доля учеников, освоивших тему (60 баллов и выше); сложная — меньше 50 %, лёгкая — 80 % и больше. ' + d.note,
+        sections: [{ h: 'Темы по месяцам', lines: d.months.map((m) => { const t = topicsOf(d, CG.cls, m.key, true); return t ? m.label + ': ' + t : ''; }).filter(Boolean) }]
+      };
+    };
+    const cgSave = async (btn) => {
+      btn.disabled = true; btn.textContent = 'Сохраняем…';
+      try {
+        const j = await cgPost('/api/build/save', cgBody({ goal_codes: cgSel().map((x) => x.goal_code), hours: CG.draft }));
+        delete YR.cache[CG.teacher.id];
+        CG.saved = 'График сохранён в профиль: ' + CG.teacher.name + ', класс ' + CG.cls + '. Изучение тем — ' + j.study + ' ч' + (j.final ? ', итоговое повторение — ' + j.final + ' ч' : '') + '.';
+      } catch (e) { CG.saved = null; toast('Не сохранилось: ' + e.message); }
+      cgStep(0);
+    };
+    const cgUndo = async (btn) => {
+      btn.disabled = true;
+      try { await cgPost('/api/build/undo', cgBody({})); delete YR.cache[CG.teacher.id]; CG.saved = null; toast('Вернули прежний график класса ' + CG.cls); }
+      catch (e) { toast('Не получилось отменить: ' + e.message); }
+      cgStep(0);
+    };
+
+    $('v-build').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b || b.disabled) return;
+      const ds = b.dataset;
+      if (ds.cg === 'start') { CG.step = 1; CG.max = Math.max(CG.max, 1); renderBuild(); $('cg-body').animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.16,1,.3,1)' }); return; }
+      if (ds.cgstep) return cgGo(+ds.cgstep);
+      if (ds.cggo) return cgGo(+ds.cggo);
+      if (ds.cgretry) return cgStep(0);
+      if (ds.cgt) { const t = YR.teachers.find((x) => x.id === +ds.cgt); if (CG.teacher !== t) { CG.teacher = t; CG.cls = null; CG.info = null; CG.max = 1; cgSetSel([]); CG.mode = null; } if (t.classes.length === 1) return cgPickClass(t.classes[0]); return cgStep(0); }
+      if (ds.cgcls) return cgPickClass(ds.cgcls);
+      if (ds.cgmode) { CG.mode = ds.cgmode; cgSetSel(ds.cgmode === 'auto' ? CG.info.topics.map((t) => t.goal_code) : [...CG.sel]); renderBuild(); return; }
+      if (ds.cgall) { cgSetSel(ds.cgall === '1' ? CG.info.topics.map((t) => t.goal_code) : []); renderBuild(); return; }
+      if (ds.cgorder) { CG.order = ds.cgorder; return cgStep(0); }
+      if (ds.cgv) { CG.variant = +ds.cgv; return cgStep(0); }
+      if (ds.cgset === 'auto') return cgAuto(b);
+      if (ds.cgset === 'before') { cgReset(); CG.total = Math.max(CG.total, cgMinTotal()); return cgUpdate(); }
+      if (ds.cgprev) { CG.prev = null; cgStep(0); return cgPreview(); }
+      if (ds.cgexp && CG.prev) return exportPlan(cgP(), ds.cgexp);
+      if (ds.cgsave) return cgSave(b);
+      if (ds.cgundo) return cgUndo(b);
+      const st = b.closest('.step');
+      if (st && CG.step === 4) {
+        if (st.dataset.code === '__total') { CG.total = Math.min(CG.info.total_lessons, Math.max(cgMinTotal(), CG.total + +ds.d)); cgTrim(CG.total); }
+        else { const c = st.dataset.code; CG.draft[c] = Math.max(1, CG.draft[c] + +ds.d); }
+        cgUpdate();
+      }
+    });
+    $('v-build').addEventListener('input', (e) => {
+      if (e.target.id === 'cg-q') { CG.q = e.target.value; const w = $('cg-who'); const k = norm(CG.q); w.innerHTML = cgWhoCards(YR.teachers.filter((t) => t.classes.length && (!k || norm(t.name + ' ' + t.classes.join(' ')).includes(k)))); }
+      if (e.target.dataset.cgtopic) { const c = e.target.dataset.cgtopic; const s2 = new Set(CG.sel); e.target.checked ? s2.add(c) : s2.delete(c); cgSetSel([...s2]); const n = $('cg-count'); if (n) n.textContent = 'Выбрано: ' + CG.sel.size + ' из ' + CG.info.topics.length; cgRefreshNav(); }
+    });
+    $('v-build').addEventListener('change', (e) => {
+      if (e.target.id !== 'cg-total') return;
+      const n = Math.round(+e.target.value);
+      CG.total = Math.min(CG.info.total_lessons, Math.max(cgMinTotal(), Number.isFinite(n) ? n : CG.total)); cgTrim(CG.total); e.target.value = CG.total; cgUpdate();
+    });
+
     // ---------- переходы между страницами: старая улетает влево, новая въезжает справа ----------
-    const RANK = { home: 0, topics: 1, topic: 2, analysis: 3, schedule: 4 };
+    const RANK = { home: 0, topics: 1, topic: 2, analysis: 3, schedule: 4, build: 5 };
     let route = { name: null };
     const parse = () => {
       const h = location.hash;
@@ -2104,11 +2480,12 @@
       if (h === '#/topics/compare') return { name: 'topics', anchor: 'compare' };
       if (h === '#/analysis') return { name: 'analysis' };
       if (h === '#/schedule') return { name: 'schedule' };
+      if (h === '#/build') return { name: 'build' };
       if (h.startsWith('#/schedule/')) return { name: 'schedule', teacher: +h.slice(11) || null };
       return { name: 'home', anchor: h && !h.startsWith('#/') ? h.slice(1) : null };
     };
     const setNav = (name, instant) => {
-      const key = ['home', 'analysis', 'schedule'].includes(name) ? name : 'topics', nav = $('nav'), pill = nav.querySelector('.pill');
+      const key = ['home', 'analysis', 'schedule', 'build'].includes(name) ? name : 'topics', nav = $('nav'), pill = nav.querySelector('.pill');
       let act = null;
       nav.querySelectorAll('a').forEach((a) => { const on = a.dataset.nav === key; if (on) act = a; on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
       if (!act) return;
@@ -2145,8 +2522,9 @@
       const toEl = $('v-' + r.name);
       if (!old.name) {
         route = r;
-        ['home', 'topics', 'topic', 'analysis', 'schedule'].forEach((n) => { $('v-' + n).hidden = n !== r.name; });
+        ['home', 'topics', 'topic', 'analysis', 'schedule', 'build'].forEach((n) => { $('v-' + n).hidden = n !== r.name; });
         if (r.name === 'schedule') renderYear(r);
+        if (r.name === 'build') renderBuild();
         if (r.name === 'topic') renderTopic(r.code);
         if (r.name === 'analysis') loadAnalysis();
         if (r.anchor && $(r.anchor)) $(r.anchor).scrollIntoView();
@@ -2163,6 +2541,7 @@
       if (r.name === 'topic') renderTopic(r.code);
       if (r.name === 'analysis') loadAnalysis();
       if (r.name === 'schedule') renderYear(r);
+      if (r.name === 'build') renderBuild();
       run();
       if (r.anchor && $(r.anchor)) setTimeout(() => $(r.anchor).scrollIntoView({ behavior: 'smooth' }), 700);
     };
