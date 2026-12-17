@@ -48,14 +48,12 @@
     /* ---------- первый экран ---------- */
     .hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 32px; align-items: center; padding: clamp(36px, 6vw, 72px) 0 clamp(28px, 4vw, 44px); }
     .kicker { color: var(--violet); font-weight: 700; font-size: 15px; }
-    .finding { margin: 12px 0 0; font-size: clamp(34px, 4.6vw, 56px); line-height: 1.04; font-weight: 800; letter-spacing: -.045em; }
-    .finding mark { background: linear-gradient(transparent 62%, var(--sun) 62%); color: inherit; padding: 0 .06em; }
-    .hero .lead { font-size: 18px; }
+    .finding { margin: 0; font-size: clamp(34px, 4.6vw, 56px); line-height: 1.04; font-weight: 800; letter-spacing: -.045em; }
+    .hero .lead { margin-top: 18px; font-size: 18px; }
     .stage { position: relative; display: grid; place-items: center; min-height: 420px; border-radius: 30px; background: linear-gradient(150deg, #e9e5fb, #fbe9e3); overflow: hidden; }
-    .board { width: min(88%, 470px); animation: enter 1s .1s var(--ease) both, float 7s 1.2s ease-in-out infinite, sway 11s 1.2s ease-in-out infinite; padding: 22px; border-radius: 22px; background: var(--card); box-shadow: 0 30px 60px rgba(32,26,56,.14); }
+    .board { width: min(88%, 470px); animation: enter 1s .1s var(--ease) both, float 9s 1.2s ease-in-out infinite; padding: 22px; border-radius: 22px; background: var(--card); box-shadow: 0 30px 60px rgba(32,26,56,.14); }
     @keyframes enter { from { opacity: 0; transform: translateY(30px) scale(.96); } }
-    @keyframes float { 50% { translate: 0 -18px; } }
-    @keyframes sway { 0%, 100% { rotate: -1.6deg; } 50% { rotate: 1.6deg; } }
+    @keyframes float { 0%, 100% { translate: 0 0; rotate: -1deg; } 50% { translate: 0 -10px; rotate: .6deg; } }
     .board h3 { font-size: 17px; letter-spacing: -.01em; }
     .board > p { margin: 2px 0 16px; color: var(--muted); font-size: 13px; }
     .brow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
@@ -70,10 +68,9 @@
     .note { position: absolute; z-index: 2; display: flex; align-items: center; gap: 10px; max-width: 250px; padding: 10px 12px; border-radius: 14px; background: var(--card); box-shadow: 0 14px 34px rgba(32,26,56,.12); font-size: 13px; font-weight: 700; line-height: 1.3; }
     .note small { display: block; color: var(--muted); font-weight: 600; font-size: 12px; }
     .note .ic { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 9px; background: var(--coral-soft); color: #b2432f; font-weight: 800; }
-    .note.n1 { top: 18px; right: 18px; animation: enter .9s 1.2s var(--ease) both, bob 8s 2s ease-in-out infinite; }
-    .note.n2 { bottom: 18px; left: 18px; animation: enter .9s 1.6s var(--ease) both, bob 10s 2.4s ease-in-out infinite reverse; }
+    .note.n1 { top: 18px; right: 18px; animation: enter .9s 1.3s var(--ease) both; }
+    .note.n2 { bottom: 18px; left: 18px; animation: enter .9s 1.6s var(--ease) both; }
     .note.n2 .ic { background: var(--violet-soft); color: var(--violet); }
-    @keyframes bob { 50% { translate: 0 -12px; } }
 
     /* ---------- полоса разделов с ключевыми цифрами ---------- */
     .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -105,6 +102,8 @@
     @keyframes grow { from { transform: scaleX(0); } }
     .gfoot { grid-column: 2; display: flex; gap: 4px 16px; flex-wrap: wrap; color: var(--muted); font-size: 14px; }
     .gfoot b { color: var(--ink); }
+    .cls { display: flex; flex-wrap: wrap; gap: 4px 16px; width: 100%; }
+    .cl em { font-style: normal; margin-left: 5px; color: var(--muted); }
 
     /* ---------- 2. сравнение изданий ---------- */
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -124,6 +123,10 @@
     .bar2 { height: 20px; border-radius: 8px; background: #eeebf2; overflow: hidden; }
     .bar2 i { display: block; height: 100%; border-radius: inherit; background: #b7b1cc; transform-origin: left; animation: grow 1.3s .15s var(--ease) both; }
     .ed.win .bar2 i { background: var(--violet); }
+    .morph .pair { animation: none; }
+    .morph .bar2 i { animation: none; transition: width .8s var(--ease), background .4s ease; }
+    #compare-body { transition: opacity .25s ease; }
+    #compare-body.busy { opacity: .55; }
     .ed small { display: block; margin-top: 7px; color: var(--muted); font-size: 14px; }
     .diff { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px dashed var(--line); }
     .diff b { padding: 4px 10px; border-radius: 10px; background: var(--ok-soft); color: var(--ok); font-size: 18px; }
@@ -156,7 +159,8 @@
     .ai-tag.ai { background: var(--violet-soft); color: var(--violet); }
     .ai-note { width: 100%; color: var(--muted); font-size: 13px; }
     .ev { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .ev div { padding: 16px 18px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); }
+    .ev div { padding: 14px 0 14px 18px; border-left: 2px solid var(--line); }
+    .whyt { padding: 6px 0; max-width: 64ch; }
     .ev b { display: block; font-size: 34px; line-height: 1.05; letter-spacing: -.04em; }
     .ev span { color: var(--muted); font-size: 14px; }
     .ev .from b { color: var(--ok); } .ev .to b { color: var(--coral); }
@@ -201,7 +205,7 @@
   <header class="bar">
     <div class="wrap">
       <div class="brand"><span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 17.5 9.1 12l3.5 3.3L20 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.8 7H20v4.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <span>Учебная аналитика<small>Дашборд методиста · математика 5 класс</small></span></div>
+        <span>Учебная аналитика<small>Дашборд методиста, математика 5 класс</small></span></div>
       <span class="src" id="src"><i></i><span id="src-t">Загружаем данные…</span></span>
     </div>
   </header>
@@ -209,7 +213,6 @@
   <main class="wrap">
     <div class="hero">
       <div>
-        <div class="kicker">Диагностика МОДО · данные синтетические</div>
         <h1 class="finding" id="finding">Считаем, где нужнее час повторения…</h1>
         <p class="lead" id="hero-lead">Трудные темы, сравнение двух изданий учебника и план часов повторения — по результатам входной и итоговой диагностики.</p>
       </div>
@@ -245,7 +248,7 @@
 
   <footer>
     <div class="wrap">
-      <span>Данные: <a href="https://mindup-api.vercel.app/docs" target="_blank" rel="noopener">mindup-api.vercel.app</a> · синтетическая выборка по формату кейса 02 «Data-Driven Curriculum»</span>
+      <span>Данные: <a href="https://mindup-api.vercel.app/docs" target="_blank" rel="noopener">mindup-api.vercel.app</a>, синтетическая выборка по формату кейса 02 «Data-Driven Curriculum»</span>
       <span>Выводы предварительные и не доказывают причинный эффект учебника</span>
     </div>
   </footer>
@@ -263,6 +266,15 @@
     const n1 = (x) => (Math.round(x * 10) / 10).toFixed(1).replace('.', ',').replace(',0', '');
     const sgn = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + n1(Math.abs(x));
     const hrs = (x) => n1(x) + ' ч';
+    // число плавно меняется от прежнего значения к новому, формат текста сохраняется
+    const tween = (el, from) => {
+      const txt = el.textContent, m = txt.match(/[−+-]?\d+(?:,\d+)?/);
+      if (!m || !isFinite(from)) return;
+      const to = parseFloat(m[0].replace('−', '-').replace(',', '.')), dec = m[0].includes(',') ? 1 : 0, t0 = performance.now();
+      const fmt = (v) => txt.replace(m[0], (v > 0 && /^[+]/.test(m[0]) ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(dec).replace('.', ','));
+      const step = (t) => { const k = Math.min(1, (t - t0) / 800), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); else el.textContent = txt; };
+      requestAnimationFrame(step);
+    };
     const cells = (n, cls) => Array.from({ length: n }, () => '<span class="' + cls + '"></span>').join('');
 
     // ---------- загрузка: живой API, запасной вариант — локальные копии ----------
@@ -301,17 +313,17 @@
       const to = p.rows.find((r) => r.goal_code === p.moved.to), from = p.rows.find((r) => r.goal_code === p.moved.from);
       const s = c && c.summary && c.summary.A && c.summary.B ? c.summary : null;
       const w = s ? (s.B.mean_gain >= s.A.mean_gain ? 'B' : 'A') : '', l = w === 'B' ? 'A' : 'B';
-      $('finding').innerHTML = 'Самую трудную тему освоили только <mark>' + esc(pct(hard.mastery_share)) + '</mark>. Переносим туда час повторения.';
+      $('finding').textContent = 'Самую трудную тему освоили только ' + pct(hard.mastery_share) + '. Переносим туда час повторения.';
       $('hero-lead').textContent = '«' + to.title + '» (' + to.goal_code + '). ' + (s
         ? 'В сопоставимых классах издание ' + w + ' даёт по ней прирост ' + sgn(s[w].mean_gain) + ' балла против ' + sgn(s[l].mean_gain) + ' у издания ' + l + '. Час берём у «' + from.title + '»: её освоили ' + pct(from.mastery_share) + '.'
-        : 'Час берём у «' + from.title + '»: её освоили ' + pct(from.mastery_share) + '. Всего часов повторения по-прежнему ' + p.total_hours + '.');
-      const row = (r, isFrom) => '<div class="brow"><b>' + esc(r.title) + '</b><small>освоили ' + esc(pct(r.mastery_share)) + ' · n = ' + esc(r.n) + ' · ' + esc(r.before) + ' → ' + esc(r.after) + ' ч</small>' +
+        : 'Час берём у «' + from.title + '»: её освоили ' + pct(from.mastery_share) + '. Всего часов повторения по-прежнему ' + p.total_hours + '.') + ' Данные синтетические.';
+      const row = (r, isFrom) => '<div class="brow"><b>' + esc(r.title) + '</b><small>освоили ' + esc(pct(r.mastery_share)) + ', n = ' + esc(r.n) + '; было ' + esc(r.before) + ' ч, станет ' + esc(r.after) + ' ч</small>' +
         '<div class="cells">' + (isFrom ? cells(r.after, 'cell') + cells(r.before - r.after, 'cell gap') : cells(r.before, 'cell') + cells(r.after - r.before, 'cell go')) + '</div></div>';
       $('stage').innerHTML =
-        '<div class="board"><h3>Перенос часа повторения</h3><p>Всего часов: ' + esc(p.total_hours) + ' до и ' + esc(p.total_hours) + ' после</p>' +
+        '<div class="board" title="Наведите, чтобы увидеть перенос ещё раз"><h3>Перенос часа повторения</h3><p>Всего часов: ' + esc(p.total_hours) + ' до и ' + esc(p.total_hours) + ' после</p>' +
           row(from, true) + row(to, false) +
           '<div class="verdict"><b>+' + esc(p.moved.hours) + ' ч</b><span>на самую трудную тему; ожидаем около ' + esc(sgn((p.evidence || {}).expected_extra_gain || 0)) + ' балла</span></div></div>' +
-        '<div class="note n1"><span class="ic">!</span><span>Освоили ' + esc(pct(hard.mastery_share)) + '<small>цель ' + esc(hard.goal_code) + ' · n = ' + esc(hard.n) + '</small></span></div>' +
+        '<div class="note n1"><span class="ic">!</span><span>Освоили ' + esc(pct(hard.mastery_share)) + '<small>цель ' + esc(hard.goal_code) + ', n = ' + esc(hard.n) + '</small></span></div>' +
         (s ? '<div class="note n2"><span class="ic">' + w + '</span><span>Издание ' + w + ': ' + esc(sgn(s[w].mean_gain)) + '<small>против ' + esc(sgn(s[l].mean_gain)) + ' у издания ' + l + '</small></span></div>' : '');
       // полоса разделов с ключевыми цифрами
       const sp = $('steps').querySelectorAll('span');
@@ -320,22 +332,23 @@
       sp[2].innerHTML = '<strong>' + esc(p.moved.hours) + ' ч</strong> на самую трудную тему, всего ' + esc(p.total_hours) + ' ч';
       loopHero();
     };
-    // жёлтая клетка в карточке раз в несколько секунд «перелетает» от донора к трудной теме
-    let heroTimer = null;
+    // жёлтая клетка перелетает к трудной теме: один раз после загрузки и по наведению на карточку
+    let heroBusy = false;
+    const flyHero = () => {
+      const st = $('stage'), src = st.querySelector('.cell.gap'), dst = st.querySelector('.cell.go');
+      if (!src || !dst || heroBusy) return;
+      heroBusy = true;
+      const a = src.getBoundingClientRect(), b = dst.getBoundingClientRect();
+      dst.animate([
+        { transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px)' },
+        { transform: 'translate(' + ((a.left - b.left) / 2 + 10) + 'px,' + ((a.top - b.top) / 2) + 'px) scale(1.3)', offset: .5 },
+        { transform: 'none' }
+      ], { duration: 1300, easing: 'cubic-bezier(.45,0,.2,1)' }).onfinish = () => { heroBusy = false; };
+    };
     const loopHero = () => {
-      clearInterval(heroTimer);
-      const fly = () => {
-        const st = $('stage'), src = st.querySelector('.cell.gap'), dst = st.querySelector('.cell.go');
-        if (!src || !dst || document.hidden) return;
-        const a = src.getBoundingClientRect(), b = dst.getBoundingClientRect();
-        dst.animate([
-          { transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px)' },
-          { transform: 'translate(' + ((a.left - b.left) / 2) + 'px,' + ((a.top - b.top) / 2) + 'px) scale(1.3)', offset: .5 },
-          { transform: 'none' }
-        ], { duration: 1400, easing: 'cubic-bezier(.45,0,.2,1)' });
-      };
-      setTimeout(fly, 1600);
-      heroTimer = setInterval(fly, 6500);
+      setTimeout(flyHero, 1500);
+      const board = $('stage').querySelector('.board');
+      if (board) board.addEventListener('pointerenter', flyHero);
     };
 
     // ---------- 1. трудные темы ----------
@@ -344,13 +357,13 @@
       if (!g || !g.length) { list.innerHTML = '<p class="empty">Нет данных по целям.</p>'; return; }
       list.innerHTML = [...g].sort((a, b) => a.mastery_share - b.mastery_share).map((x, i) => {
         const inside = x.mastery_share >= .2;
-        const cls = (x.by_class || []).map((c) => esc(c.class) + ' (изд. ' + esc(c.edition) + ', ' + esc(({ ru: 'рус', kz: 'каз' })[c.language] || c.language) + ') <b>' + esc(pct(c.mastery_share)) + '</b>' + (c.small_sample ? ', мало данных' : '')).join(' · ');
+        const cls = (x.by_class || []).map((c) => '<span class="cl">' + esc(c.class) + ' <b>' + esc(pct(c.mastery_share)) + '</b><em>изд. ' + esc(c.edition) + ', ' + esc(({ ru: 'рус.', kz: 'каз.' })[c.language] || c.language) + (c.small_sample ? ', мало данных' : '') + '</em></span>').join('');
         return '<article class="goal' + (x.is_hardest ? ' hard' : '') + '">' +
           '<div class="gname"><b>' + esc(x.title) + '</b><code>' + esc(x.goal_code) + '</code>' +
             (x.is_hardest ? '<span class="flag hot">самая трудная</span>' : '') + (x.small_sample ? '<span class="flag warn">мало данных</span>' : '') + '</div>' +
           '<div class="meter" role="img" aria-label="' + esc(x.title) + ': освоили ' + esc(pct(x.mastery_share)) + ' из ' + esc(x.n) + ' учеников"><i style="width:' + (x.mastery_share * 100) + '%;animation-delay:' + (.15 + i * .1) + 's"></i>' +
             '<span style="' + (inside ? 'color:#fff;left:14px' : 'left:calc(' + (x.mastery_share * 100) + '% + 12px)') + '">' + esc(pct(x.mastery_share)) + '</span></div>' +
-          '<div class="gfoot"><span>Освоили <b>' + esc(x.mastered ?? Math.round(x.mastery_share * x.n)) + ' из ' + esc(x.n) + '</b></span><span>Средний прирост <b>' + esc(sgn(x.mean_gain)) + '</b></span>' + (cls ? '<span>' + cls + '</span>' : '') + '</div>' +
+          '<div class="gfoot"><span>Освоили <b>' + esc(x.mastered ?? Math.round(x.mastery_share * x.n)) + ' из ' + esc(x.n) + '</b></span><span>Средний прирост <b>' + esc(sgn(x.mean_gain)) + '</b></span>' + (cls ? '<span class="cls">' + cls + '</span>' : '') + '</div>' +
         '</article>';
       }).join('');
     };
@@ -361,9 +374,9 @@
       $('goal-seg').innerHTML = g.map((x) => '<button type="button" data-g="' + esc(x.goal_code) + '" aria-pressed="' + (x.goal_code === state.goal) + '">' + esc(x.title) + '<small>' + esc(x.goal_code) + '</small></button>').join('');
       $('goal-seg').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { state.goal = b.dataset.g; renderSeg(); loadCompare(); }));
     };
-    const side = (ed, s, win, max) => '<div class="ed' + (win ? ' win' : '') + '"><div class="ed-h"><span>Издание ' + ed + ' · ' + esc((s.classes || []).join(', ')) + '</span><strong>' + esc(sgn(s.mean_gain)) + '</strong></div>' +
+    const side = (ed, s, win, max) => '<div class="ed' + (win ? ' win' : '') + '"><div class="ed-h"><span>Издание ' + ed + ', класс ' + esc((s.classes || []).join(', ')) + '</span><strong>' + esc(sgn(s.mean_gain)) + '</strong></div>' +
       '<div class="bar2" role="img" aria-label="Прирост издания ' + ed + ': ' + esc(sgn(s.mean_gain)) + ' балла"><i style="width:' + Math.max(2, Math.min(100, s.mean_gain / max * 100)) + '%"></i></div>' +
-      '<small>' + esc(hrs(s.hours)) + ' · n = ' + esc(s.n) + (s.small_sample ? ', мало данных' : '') + ' · вход ' + esc(n1(s.mean_pre)) + ' → итог ' + esc(n1(s.mean_post)) + ' · освоили ' + esc(pct(s.mastery_share)) + '</small></div>';
+      '<small>' + esc(hrs(s.hours)) + ' на тему, n = ' + esc(s.n) + (s.small_sample ? ' (мало данных)' : '') + '; средний балл ' + esc(n1(s.mean_pre)) + ' → ' + esc(n1(s.mean_post)) + '; освоили ' + esc(pct(s.mastery_share)) + '</small></div>';
     const pairCard = (p, max) => {
       const winB = p.B.mean_gain >= p.A.mean_gain;
       return '<article class="card pair"><div class="pair-h"><h3>' + esc(LANG[p.language] || p.language) + '</h3><span>входные баллы отличаются на ' + esc(n1(p.pre_diff)) + '</span></div>' +
@@ -375,24 +388,36 @@
     const renderCompare = () => {
       const c = state.compare[state.goal], body = $('compare-body');
       if (!c) return;
+      // запоминаем прежние полоски и числа, чтобы при смене темы они перетекли к новым значениям
+      const prevW = [...body.querySelectorAll('.bar2 i')].map((i) => i.style.width);
+      const prevN = [...body.querySelectorAll('.ed-h strong, .diff b')].map((e) => parseFloat(e.textContent.replace('−', '-').replace(',', '.')));
+      body.classList.remove('busy');
       if (!c.pairs || !c.pairs.length) { body.innerHTML = '<p class="empty">По этой цели нет сопоставимых пар классов.</p>'; return; }
       const max = Math.max(...c.pairs.flatMap((p) => [p.A.mean_gain, p.B.mean_gain]), 1) * 1.1;
       let h = '<div class="pairs">' + c.pairs.map((p) => pairCard(p, max)).join('') + '</div>';
-      if (c.conclusion) h += '<div class="say"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><p>' + esc(c.conclusion) + '</p></div>';
+      if (c.conclusion) h += '<div class="say"><p>' + esc(c.conclusion) + '</p></div>';
       if (c.excluded_pairs && c.excluded_pairs.length) h += '<p class="muted">Не сравниваем: ' + c.excluded_pairs.map((p) => esc(LANG[p.language] || p.language) + ' — ' + esc(p.note)).join('; ') + '.</p>';
       body.innerHTML = h;
+      const bars = [...body.querySelectorAll('.bar2 i')];
+      if (prevW.length === bars.length) {
+        body.classList.add('morph');
+        bars.forEach((i, k) => { const w = i.style.width; i.style.width = prevW[k]; requestAnimationFrame(() => requestAnimationFrame(() => { i.style.width = w; })); });
+        [...body.querySelectorAll('.ed-h strong, .diff b')].forEach((e, k) => tween(e, prevN[k]));
+      }
     };
     const loadCompare = async () => {
       const goal = state.goal, body = $('compare-body');
       if (state.compare[goal]) return renderCompare();
-      body.innerHTML = '<div class="pairs"><div class="sk" style="height:300px"></div><div class="sk" style="height:300px"></div></div>';
+      if (body.querySelector('.pair')) body.classList.add('busy');
+      else body.innerHTML = '<div class="pairs"><div class="sk" style="height:300px"></div><div class="sk" style="height:300px"></div></div>';
       try {
         state.compare[goal] = await fetchBoth('/api/compare?goal=' + encodeURIComponent(goal), goal === FOCUS ? 'compare_' + FOCUS + '.json' : null);
         setSource();
         if (state.goal === goal) renderCompare();
         if (goal === FOCUS) renderTop();
       } catch (e) {
-        errBox(body, 'Не удалось загрузить сравнение изданий. Проверьте интернет.', loadCompare);
+        body.classList.remove('busy');
+        errBox(body, 'Не удалось загрузить сравнение по этой теме. Проверьте интернет и нажмите «Повторить».', loadCompare);
       }
     };
 
@@ -408,12 +433,12 @@
         p.rows.map((r) => {
           const d = r.after - r.before, isTo = r.goal_code === p.moved.to, isFrom = r.goal_code === p.moved.from;
           const after = isTo ? blocks(r.before) + blocks(d, 'moved') : blocks(r.after) + (isFrom ? blocks(-d, 'ghost') : '');
-          return '<div class="prow" data-code="' + esc(r.goal_code) + '"><div><b>' + esc(r.title) + '</b><span class="pm">' + esc(r.goal_code) + ' · освоили ' + esc(pct(r.mastery_share)) + ' · n = ' + esc(r.n) + '</span></div>' +
+          return '<div class="prow" data-code="' + esc(r.goal_code) + '"><div><b>' + esc(r.title) + '</b><span class="pm">' + esc(r.goal_code) + ', освоили ' + esc(pct(r.mastery_share)) + ', n = ' + esc(r.n) + '</span></div>' +
             '<div class="hours before">' + blocks(r.before) + '</div><div class="hours after">' + after + '</div>' +
             '<div class="delta ' + (d > 0 ? 'up' : d < 0 ? 'down' : 'same') + '">' + (d > 0 ? '+' + d + ' ч' : d < 0 ? '−' + (-d) + ' ч' : 'без изменений') + '</div></div>';
         }).join('') +
         '<div class="totals"><span>Итого часов повторения</span><span>' + esc(sumB) + ' ч</span><span>' + esc(sumA) + ' ч</span><span class="delta same">' + (sumA === sumB ? 'не меняется' : sgn(sumA - sumB) + ' ч') + '</span></div></div>';
-      h += '<div class="why"><div class="card"><h3>Почему</h3><p id="why-text">' + esc(p.reason) + '</p>' +
+      h += '<div class="why"><div class="whyt"><h3>Почему</h3><p id="why-text">' + esc(p.reason) + '</p>' +
         '<div class="ai-row"><button class="btn main" id="ai-btn" type="button">Объяснить подробнее</button><span class="ai-tag" id="ai-tag">Кратко</span><span class="ai-note" id="ai-note"></span></div></div><div class="ev">' +
         (ev.from_mastery_share != null ? '<div class="from"><b>' + esc(pct(ev.from_mastery_share)) + '</b><span>освоили «' + esc(from ? from.title : '') + '», n = ' + esc(ev.from_n) + '</span></div>' : '') +
         (ev.to_mastery_share != null ? '<div class="to"><b>' + esc(pct(ev.to_mastery_share)) + '</b><span>освоили «' + esc(to ? to.title : '') + '», n = ' + esc(ev.to_n) + '</span></div>' : '') +
@@ -451,6 +476,13 @@
       out.push('Данные синтетические, поэтому это оценка для обсуждения, а не окончательный вывод.');
       return out.join(' ');
     };
+    // смена текста: блок плавно меняет высоту, а не прыгает
+    const smoothText = (el, text) => {
+      const box = el.parentElement, h0 = box.offsetHeight;
+      el.textContent = text;
+      const h1 = box.offsetHeight;
+      if (h0 !== h1) box.animate([{ height: h0 + 'px', overflow: 'hidden' }, { height: h1 + 'px', overflow: 'hidden' }], { duration: 450, easing: 'cubic-bezier(.16,1,.3,1)' });
+    };
     const explain = async () => {
       const btn = $('ai-btn'), out = $('why-text'), tag = $('ai-tag'), note = $('ai-note');
       const p = state.plan, goal = p.moved.to;
@@ -459,12 +491,12 @@
       if (!c) { try { c = state.compare[goal] = await fetchBoth('/api/compare?goal=' + encodeURIComponent(goal), goal === FOCUS ? 'compare_' + FOCUS + '.json' : null); } catch (e) { c = null; } }
       out.classList.add('swap');
       setTimeout(() => {
-        out.textContent = buildExplain(p, c);
+        smoothText(out, buildExplain(p, c));
         out.classList.remove('swap');
         tag.className = 'ai-tag ai'; tag.textContent = 'Подробно';
         note.textContent = 'Текст собран из чисел плана и сравнения изданий, ничего не придумано.' + (c ? '' : ' Сравнение изданий сейчас не загрузилось.');
         btn.disabled = false; btn.textContent = 'Коротко';
-        btn.onclick = () => { out.textContent = p.reason; tag.className = 'ai-tag'; tag.textContent = 'Кратко'; note.textContent = ''; btn.textContent = 'Объяснить подробнее'; btn.onclick = explain; };
+        btn.onclick = () => { smoothText(out, p.reason); tag.className = 'ai-tag'; tag.textContent = 'Кратко'; note.textContent = ''; btn.textContent = 'Объяснить подробнее'; btn.onclick = explain; };
       }, 250);
     };
     // «летящий» час в таблице плана: из строки-донора в строку трудной темы
