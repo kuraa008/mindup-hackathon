@@ -107,6 +107,16 @@
     .why { margin: 14px 0 0; padding: 14px 16px; background: var(--violet-soft); border-radius: 14px; font-size: 14.5px; }
     .rule { margin: 12px 0 0; color: var(--muted); font-size: 12.5px; }
 
+    .apply { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .btn-apply { font: inherit; font-weight: 750; font-size: 15px; padding: 13px 20px; border: 0; border-radius: 14px; background: var(--violet); color: #fff; cursor: pointer; }
+    .btn-apply:hover { filter: brightness(1.08); }
+    .btn-apply:disabled { opacity: .6; cursor: wait; }
+    .btn-apply:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
+    .apply-msg { margin-top: 12px; font-size: 14.5px; }
+    .apply-msg.good { padding: 12px 14px; border-radius: 14px; background: var(--ok-soft); color: var(--ok); }
+    .apply-msg.bad { padding: 12px 14px; border-radius: 14px; background: var(--coral-soft); color: #a8392a; }
+    .apply-msg a { font-weight: 700; }
+    .nav .links { display: flex; gap: 6px; flex-wrap: wrap; }
     .state { padding: 28px; text-align: center; color: var(--muted); }
     .state button { margin-top: 10px; font: inherit; font-weight: 700; padding: 10px 18px; border: 0; border-radius: 12px; background: var(--violet); color: #fff; cursor: pointer; }
     footer { margin: 44px 0 34px; color: var(--muted); font-size: 13px; }
@@ -118,7 +128,7 @@
     <header class="top">
       <nav class="nav" aria-label="Навигация">
         <div class="brand"><span class="mark" aria-hidden="true">∑</span>Методика на данных</div>
-        <a class="back" href="./index.html">← Общий дашборд</a>
+        <div class="links"><a class="back" href="./index.html">← Общий дашборд</a><a class="back" id="toCal" href="./schedule.html">Календарь учителей</a></div>
       </nav>
     </header>
 
@@ -161,7 +171,10 @@
   </div>
 
 <script>
-  const API = 'https://mindup-api.vercel.app';
+  // ?api=http://127.0.0.1:8000 — только для локальной проверки
+  const qp = new URLSearchParams(location.search).get('api');
+  const API = qp && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(qp) ? qp : 'https://mindup-api.vercel.app';
+  const keepApi = (url) => (qp && API === qp ? url + (url.includes('?') ? '&' : '?') + 'api=' + encodeURIComponent(qp) : url);
   const $ = (s) => document.querySelector(s);
   const pct = (x) => Math.round(x * 100) + '%';
   const sign = (x) => (x > 0 ? '+' : '') + x;
@@ -289,7 +302,43 @@
     if (rec.evidence) box.append(h('p', 'legend', `Освоение: ${pct(rec.evidence.from_mastery_share)} (n=${rec.evidence.from_n}) у темы-источника против ${pct(rec.evidence.to_mastery_share)} (n=${rec.evidence.to_n}) у трудной темы. Оценка эффекта: около +${rec.evidence.expected_extra_gain} балла (линейное допущение).`));
     const r = rec.rule;
     box.append(h('p', 'rule', `Правило: тема трудная, если освоили меньше ${pct(r.hard_below)}; лёгкая — от ${pct(r.easy_from)}; у темы-источника остаётся не меньше ${r.min_keep} ч; переносим не больше ${r.max_move} ч за раз.`));
+    if (rec.hours > 0) box.append(applyBlock(rec, name));
   }
+
+  // кнопка «Добавить в месячный график»: меняет календарь учителей автоматически
+  function applyBlock(rec, name) {
+    const wrap = h('div', 'apply');
+    const btn = h('button', 'btn-apply', `Добавить в месячный график (${rec.hours} ч)`); btn.type = 'button';
+    const msg = h('div', 'apply-msg'); msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite');
+    btn.onclick = async () => {
+      btn.disabled = true; msg.className = 'apply-msg'; msg.textContent = 'Меняем график…';
+      try {
+        const c = new AbortController(); const t = setTimeout(() => c.abort(), 25000);
+        const res = await fetch(API + '/api/schedule/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}', signal: c.signal });
+        clearTimeout(t);
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(j.detail || 'HTTP ' + res.status);
+        const errs = (j.results || []).map((x) => x.error).filter(Boolean);
+        if (j.ok) {
+          const ch = j.results.find((x) => x.changes.length)?.changes[0];
+          msg.className = 'apply-msg good';
+          msg.replaceChildren(h('b', null, '✓ ' + j.message), h('br'),
+            `У каждого учителя (${j.results.filter((x) => x.applied).length}) ${rec.hours} ч повторения перенесено с «${name(j.from_goal)}» на «${name(j.to_goal)}», всего ${j.applied_hours} ч.`,
+            ch ? ` Например: ${ch.removed.date.slice(8)}.${ch.removed.date.slice(5, 7)} урок убран, ${ch.added.date.slice(8)}.${ch.added.date.slice(5, 7)} добавлен.` : '',
+            h('br'), linkTo(keepApi('./schedule.html?added=1'), 'Открыть календарь учителей'), ' · ',
+            linkTo(API + '/api/schedule/export.xlsx', 'Скачать график в Excel'));
+        } else {
+          msg.className = 'apply-msg bad';
+          msg.replaceChildren(j.message + (errs.length ? ': ' + errs[0] : ''), h('br'), linkTo(keepApi('./schedule.html'), 'Открыть календарь учителей'));
+        }
+      } catch (e) {
+        msg.className = 'apply-msg bad'; msg.textContent = 'Не удалось изменить график: ' + e.message;
+      } finally { btn.disabled = false; }
+    };
+    wrap.append(btn, msg);
+    return wrap;
+  }
+  function linkTo(href, text) { const a = h('a', null, text); a.href = href; return a; }
 
   function renderFinding(a, titles) {
     const rec = a.recommendation, ed = a.editions, f = $('#finding'); f.replaceChildren();
@@ -315,6 +364,7 @@
       fail($('#edBox'), load);
     }
   }
+  $('#toCal').href = keepApi('./schedule.html');
   load();
 </script>
 </body>

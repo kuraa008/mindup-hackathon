@@ -5,14 +5,17 @@ import os
 import time
 import warnings
 from pathlib import Path
+from typing import Optional
 
 import pandas as pd
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
 import analytics
 import recommend
+import schedule
 
 warnings.filterwarnings("ignore", message="pandas only supports SQLAlchemy")
 load_dotenv()
@@ -45,7 +48,9 @@ def load_data():
 @app.get("/")
 def root():
     return {"status": "ok", "docs": "/docs",
-            "endpoints": ["/api/goals", "/api/compare?goal=5.1.2.16", "/api/plan", "/api/analysis", "/api/recommend"]}
+            "endpoints": ["/api/goals", "/api/compare?goal=5.1.2.16", "/api/plan", "/api/analysis", "/api/recommend",
+                          "/api/teachers", "/api/schedule", "/api/schedule/history", "POST /api/schedule/apply",
+                          "POST /api/schedule/reset", "/api/schedule/export.xlsx"]}
 
 
 @app.get("/api/goals")
@@ -80,3 +85,71 @@ def analysis():
 def recommend_hours():
     df, g = load_data()
     return recommend.recommendation(df, g)
+
+
+# ---------------------------------------------------------------- календарь учителей
+class Transfer(BaseModel):
+    """Пустые from_goal/to_goal/hours = взять текущую рекомендацию /api/recommend."""
+    from_goal: Optional[str] = None
+    to_goal: Optional[str] = None
+    hours: Optional[int] = None
+    teacher_id: Optional[int] = None   # None = все учителя
+    reason: Optional[str] = None
+
+
+def _with_db(fn):
+    try:
+        with schedule.connect() as conn:
+            schedule.ensure(conn)
+            return fn(conn)
+    except schedule.ScheduleError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/teachers")
+def teachers_list():
+    return _with_db(schedule.teachers)
+
+
+@app.get("/api/schedule")
+def schedule_get(teacher_id: Optional[int] = None):
+    return _with_db(lambda c: schedule.get_schedule(c, teacher_id))
+
+
+@app.get("/api/schedule/history")
+def schedule_history(teacher_id: Optional[int] = None):
+    return _with_db(lambda c: schedule.history(c, teacher_id))
+
+
+@app.post("/api/schedule/apply")
+def schedule_apply(body: Transfer):
+    """Автоматически меняет календарь: у одной темы убирает часы повторения, другой добавляет."""
+    if not (body.from_goal and body.to_goal and body.hours):
+        df, g = load_data()
+        rec = recommend.recommendation(df, g)
+        if not rec.get("hours"):
+            return {"ok": False, "message": "Перенос не нужен: рекомендация 0 ч", "results": []}
+        body.from_goal, body.to_goal, body.hours = rec["from"], rec["to"], rec["hours"]
+        body.reason = body.reason or rec.get("reason", "Рекомендация системы")
+    results = _with_db(lambda c: schedule.apply_transfer(c, body.from_goal, body.to_goal, body.hours,
+                                                         body.teacher_id, body.reason or ""))
+    applied = sum(r["applied"] for r in results)
+    return {"ok": applied > 0, "applied_hours": applied, "from_goal": body.from_goal, "to_goal": body.to_goal,
+            "message": "Успешно добавлено в график" if applied else "График не изменён", "results": results}
+
+
+@app.post("/api/schedule/reset")
+def schedule_reset():
+    """Возвращает календарь к базовому плану (для повторного показа демо)."""
+    def run(c):
+        schedule.seed(c)
+        return {"ok": True, "message": "График возвращён к базовому плану"}
+    return _with_db(run)
+
+
+@app.get("/api/schedule/export.xlsx")
+def schedule_export(teacher_id: Optional[int] = None):
+    data = _with_db(lambda c: schedule.build_xlsx(c, teacher_id))
+    name = f"grafik_{'uchitel_' + str(teacher_id) if teacher_id else 'vse'}_fevral_2027.xlsx"
+    return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": f'attachment; filename="{name}"'})
