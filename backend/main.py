@@ -10,6 +10,7 @@ from typing import Optional
 import json
 
 import pandas as pd
+import psycopg
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -207,20 +208,34 @@ def schedule_export(teacher_id: Optional[int] = None):
 
 
 # ---------------------------------------------------------------- годовой график учителей (раздел «График»)
+def _year_db(fn):
+    """Годовой график из Neon (таблицы school_year.py). None — базы нет или таблицы ещё не созданы: считаем на лету."""
+    if not os.getenv("DATABASE_URL"):
+        return None
+    try:
+        with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+            return fn(conn)
+    except psycopg.errors.UndefinedTable:
+        return None
+
+
 @app.get("/api/year/teachers")
 def year_teachers():
     """Учителя математики (условные) и их классы на 2026/2027 учебный год."""
-    return yearplan.teachers_list()
+    res = _year_db(yearplan.db_teachers)
+    return res if res else yearplan.teachers_list()
 
 
 @app.get("/api/year/schedule")
 def year_schedule(teacher_id: int):
     """Годовой график учителя: все уроки сентябрь–май, сводка по классам и месяцам.
-    Темы — коды целей из goals, часы повторения 5 класса — план часов после переноса."""
-    df, g = load_data()
-    res = yearplan.year_schedule(teacher_id, g[["goal_code", "title"]].to_dict("records"),
-                                 analytics.hours_plan(df, g)["after"])
+    С базой — из таблицы year_lessons в Neon, без базы — по тем же правилам на лету."""
+    res = _year_db(lambda c: yearplan.db_schedule(c, teacher_id) or False)
     if res is None:
+        df, g = load_data()
+        res = yearplan.year_schedule(teacher_id, g[["goal_code", "title"]].to_dict("records"),
+                                     analytics.hours_plan(df, g)["after"])
+    if not res:
         raise HTTPException(404, f"Учителя с id={teacher_id} нет")
     return res
 

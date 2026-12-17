@@ -3,7 +3,8 @@
 Учителя, классы, расписание и каникулы — условные (синтетические), как и календарь в schedule.py.
 Темы — только существующие коды целей из goals (по 20 на класс), часы повторения 5 класса — из плана
 часов (analytics.hours_plan, колонка «после переноса»). Новых чисел и кодов целей не придумываем.
-Расчёт детерминированный и без базы данных: один и тот же вход даёт один и тот же график.
+Если задан DATABASE_URL, график берётся из таблиц Neon (school_teachers, school_classes, teacher_classes, year_lessons),
+которые заполняет school_year.py из этих же правил. Без базы — считается на лету, детерминированно.
 """
 from datetime import date, timedelta
 
@@ -81,8 +82,7 @@ def months():
 
 
 def teachers_list():
-    return [{"id": t, "name": n, "classes": cls, "grades": sorted({grade_of(c) for c in cls}, key=int),
-             "subject": SUBJECT, "lessons_per_week": LESSONS_PER_WEEK * len(cls)} for t, n, cls in TEACHERS]
+    return [teacher_info(t, n, cls) for t, n, cls in TEACHERS]
 
 
 def _slots(tid: int, k: int):
@@ -97,32 +97,45 @@ def _spread(n: int, k: int):
     return [base + (1 if i < rest else 0) for i in range(k)]
 
 
-def year_schedule(teacher_id: int, goals: list, review_after: dict):
-    """goals: [{goal_code, title}] всех тем; review_after: {код: часов повторения после переноса} (5 класс)."""
-    t = next((x for x in TEACHERS if x[0] == teacher_id), None)
-    if not t:
-        return None
-    tid, name, classes = t
-    titles = {g["goal_code"]: g["title"] for g in goals}
+def class_lessons(tid: int, k: int, cls: str, goals: list, review_after: dict, days=None):
+    """Все уроки класса cls (k-й класс учителя tid) за год: [(дата, номер урока, код цели или None, вид)]."""
+    gr, slots = grade_of(cls), _slots(tid, k)
+    days = days if days is not None else list(school_days())
+    codes = sorted((g["goal_code"] for g in goals if g["goal_code"].split(".")[0] == gr),
+                   key=lambda c: [int(x) for x in c.split(".")])
+    mine = [(d, slots[d.weekday()]) for d in days]          # все уроки класса за год
+    study = [x for x in mine if x[0] < FINAL_REVIEW_FROM]
+    final = [x for x in mine if x[0] >= FINAL_REVIEW_FROM]
+    # повторение по плану часов (есть только у тем 5 класса): после изучения всех тем, перед итоговым повторением
+    rev = [(c, int(review_after.get(c) or 0)) for c in codes if review_after.get(c)]
+    need = min(sum(n for _, n in rev), len(study))
+    rev_codes = [c for c, n in rev for _ in range(n)][:need]
+    learn = study[:len(study) - need]
+    out = [(d, s, code, "study") for (d, s), code in
+           zip(learn, [c for c, n in zip(codes, _spread(len(learn), len(codes))) for _ in range(n)])]
+    out += [(d, s, code, "review") for (d, s), code in zip(study[len(learn):], rev_codes)]
+    out += [(d, s, None, "final") for d, s in final]
+    out.sort(key=lambda x: (x[0], x[1]))
+    return out
+
+
+def all_lessons(goals: list, review_after: dict):
+    """Весь годовой график всех учителей: [(teacher_id, класс, дата, номер урока, код цели, вид)] — для загрузки в базу."""
     days = list(school_days())
+    return [(tid, cls, d, s, code, kind) for tid, _n, classes in TEACHERS for k, cls in enumerate(classes)
+            for d, s, code, kind in class_lessons(tid, k, cls, goals, review_after, days)]
+
+
+def teacher_info(tid: int, name: str, classes: list):
+    return {"id": tid, "name": name, "classes": classes, "grades": sorted({grade_of(c) for c in classes}, key=int),
+            "subject": SUBJECT, "lessons_per_week": LESSONS_PER_WEEK * len(classes)}
+
+
+def assemble(tid: int, name: str, classes: list, lessons_by_class: dict, titles: dict):
+    """Ответ /api/year/schedule из уроков по классам: {класс: [(дата, номер урока, код, вид)]}."""
     lessons, summary = [], []
-    for k, cls in enumerate(classes):
-        gr, slots = grade_of(cls), _slots(tid, k)
-        codes = sorted((g["goal_code"] for g in goals if g["goal_code"].split(".")[0] == gr),
-                       key=lambda c: [int(x) for x in c.split(".")])
-        mine = [(d, slots[d.weekday()]) for d in days]          # все уроки класса за год
-        study = [x for x in mine if x[0] < FINAL_REVIEW_FROM]
-        final = [x for x in mine if x[0] >= FINAL_REVIEW_FROM]
-        # повторение по плану часов (есть только у тем 5 класса): после изучения всех тем, перед итоговым повторением
-        rev = [(c, int(review_after.get(c) or 0)) for c in codes if review_after.get(c)]
-        need = min(sum(n for _, n in rev), len(study))
-        rev_codes = [c for c, n in rev for _ in range(n)][:need]
-        learn = study[:len(study) - need]
-        out = [(d, s, code, "study") for (d, s), code in
-               zip(learn, [c for c, n in zip(codes, _spread(len(learn), len(codes))) for _ in range(n)])]
-        out += [(d, s, code, "review") for (d, s), code in zip(study[len(learn):], rev_codes)]
-        out += [(d, s, None, "final") for d, s in final]
-        out.sort()
+    for cls in classes:
+        out = lessons_by_class.get(cls, [])
         per_month, per_topic = {}, {}
         for d, s, code, kind in out:
             mk = f"{d.year}-{d.month:02d}"
@@ -133,13 +146,46 @@ def year_schedule(teacher_id: int, goals: list, review_after: dict):
                                                 "first": d.isoformat(), "last": d.isoformat()})
                 p[kind] += 1
                 p["last"] = d.isoformat()
-        summary.append({"class": cls, "grade": gr, "subject": SUBJECT, "months": per_month, "total": len(out),
+        summary.append({"class": cls, "grade": grade_of(cls), "subject": SUBJECT, "months": per_month, "total": len(out),
                         "study": sum(1 for x in out if x[3] == "study"), "review": sum(1 for x in out if x[3] == "review"),
-                        "final": len(final), "topics": list(per_topic.values())})
+                        "final": sum(1 for x in out if x[3] == "final"), "topics": list(per_topic.values())})
     lessons.sort(key=lambda x: (x[0], x[1]))
     used = {x[3] for x in lessons if x[3]}
     return {"year": YEAR_LABEL, "start": YEAR_START.isoformat(), "end": YEAR_END.isoformat(), "note": NOTE,
-            "teacher": next(x for x in teachers_list() if x["id"] == tid), "months": months(),
+            "teacher": teacher_info(tid, name, classes), "months": months(),
             "breaks": [{"start": a.isoformat(), "end": b.isoformat(), "label": label} for a, b, label in BREAKS],
             "slot_times": SLOT_TIMES, "kinds": KINDS, "titles": {c: titles.get(c, "") for c in sorted(used)},
             "classes": summary, "lesson_fields": ["date", "slot", "class", "goal_code", "kind"], "lessons": lessons}
+
+
+def year_schedule(teacher_id: int, goals: list, review_after: dict):
+    """Без базы: считает график на лету. goals: [{goal_code, title}]; review_after: {код: часов повторения после переноса}."""
+    t = next((x for x in TEACHERS if x[0] == teacher_id), None)
+    if not t:
+        return None
+    tid, name, classes = t
+    days = list(school_days())
+    by_class = {cls: class_lessons(tid, k, cls, goals, review_after, days) for k, cls in enumerate(classes)}
+    return assemble(tid, name, classes, by_class, {g["goal_code"]: g["title"] for g in goals})
+
+
+# ---------------------------------------------------------------- из базы (Neon), таблицы создаёт school_year.py
+def db_teachers(conn):
+    rows = conn.execute("""SELECT t.id, t.name, coalesce(array_agg(tc.class_name ORDER BY tc.position)
+                               FILTER (WHERE tc.class_name IS NOT NULL), '{}')
+                           FROM school_teachers t LEFT JOIN teacher_classes tc ON tc.teacher_id = t.id
+                           GROUP BY t.id ORDER BY t.id""").fetchall()
+    return [teacher_info(r[0], r[1], list(r[2])) for r in rows]
+
+
+def db_schedule(conn, teacher_id: int):
+    t = next((x for x in db_teachers(conn) if x["id"] == teacher_id), None)
+    if not t:
+        return None
+    by_class = {}
+    for cls, d, s, code, kind in conn.execute(
+            "SELECT class_name, lesson_date, slot, goal_code, kind FROM year_lessons WHERE teacher_id = %s ORDER BY lesson_date, slot",
+            (teacher_id,)):
+        by_class.setdefault(cls, []).append((d, s, code, kind))
+    titles = dict(conn.execute("SELECT goal_code, title FROM goals").fetchall())
+    return assemble(t["id"], t["name"], t["classes"], by_class, titles)
