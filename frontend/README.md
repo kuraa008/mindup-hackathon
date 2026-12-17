@@ -20,3 +20,6 @@ python -m http.server 8000
 ```bash
 cp data/output/goals.json data/output/plan.json data/output/compare_5.1.2.16.json frontend/data/
 ```
+
+## Один файл: `Dashboard.html`
+В корне репозитория лежит `Dashboard.html` — тот же дашборд одним файлом. Копия данных на случай недоступного API зашита внутрь, поэтому его можно открыть двойным кликом или выложить куда угодно без папки `data/`. Данные он по-прежнему берёт с `https://mindup-api.vercel.app`.

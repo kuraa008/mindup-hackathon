@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f2ec">
+  <title>Дашборд методиста</title>
+  <meta name="claude:search" content="Дашборд для методиста по результатам диагностики математики 5 класса: трудные темы, сравнение двух изданий учебника и план часов повторения до и после переноса. Светлая страница в стиле лендинга: парящая карточка с переносом часа, белые карточки, фиолетовые и коралловые полосы.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f2ec; --card: #fffefa; --ink: #201a38; --muted: #6f6a7e; --line: #e4e0e8;
+      --violet: #5b4bd6; --violet-soft: #ebe8fb; --night: #282046;
+      --sun: #ffd36d; --sun-soft: #fff1cc; --coral: #e2604c; --coral-soft: #fde7e2; --ok: #2f7a4f; --ok-soft: #e2f1e8;
+      --ease: cubic-bezier(.16,1,.3,1);
+    }
+    * { box-sizing: border-box; min-width: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Onest, "Segoe UI", Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; font-variant-numeric: tabular-nums; }
+    button { font: inherit; color: inherit; }
+    .wrap { width: min(1200px, 100% - 40px); margin: 0 auto; }
+    h1, h2, h3 { margin: 0; letter-spacing: -.03em; }
+    h2 { font-size: clamp(28px, 3.4vw, 42px); line-height: 1.05; font-weight: 800; }
+    .lead { margin: 10px 0 0; color: var(--muted); max-width: 62ch; }
+    .muted { color: var(--muted); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: clamp(18px, 2.4vw, 28px); }
+    .btn { min-height: 46px; padding: 0 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); font-weight: 700; font-size: 15px; cursor: pointer; transition: scale .5s var(--ease), border-color .3s ease, background .3s ease; }
+    .btn:hover { scale: 1.05; border-color: var(--violet); }
+    .btn:active { scale: .97; }
+    .btn.main { background: var(--violet); border-color: var(--violet); color: #fff; box-shadow: 0 10px 24px rgba(91,75,214,.25); }
+    button:focus-visible, a:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
+
+    /* ---------- верхняя панель ---------- */
+    .bar { position: sticky; top: 12px; z-index: 20; margin-top: 12px; }
+    .bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 10px 18px; flex-wrap: wrap; padding: 10px 12px 10px 14px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); box-shadow: 0 14px 36px rgba(32,26,56,.06); }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 15px; line-height: 1.2; }
+    .brand small { display: block; color: var(--muted); font-weight: 600; font-size: 13px; }
+    .logo { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border-radius: 11px; background: var(--night); color: var(--sun); }
+    .src { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; background: var(--bg); color: var(--muted); font-size: 14px; font-weight: 650; }
+    .src i { width: 9px; height: 9px; border-radius: 50%; background: #b9b4c6; }
+    .src.live i { background: #3fb374; box-shadow: 0 0 0 0 rgba(63,179,116,.5); animation: ping 2.6s ease-out infinite; }
+    .src.local i { background: var(--sun); }
+    @keyframes ping { 80%, 100% { box-shadow: 0 0 0 9px rgba(63,179,116,0); } }
+
+    /* ---------- первый экран ---------- */
+    .hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 32px; align-items: center; padding: clamp(36px, 6vw, 72px) 0 clamp(28px, 4vw, 44px); }
+    .kicker { color: var(--violet); font-weight: 700; font-size: 15px; }
+    .finding { margin: 0; font-size: clamp(34px, 4.6vw, 56px); line-height: 1.04; font-weight: 800; letter-spacing: -.045em; }
+    .hero .lead { margin-top: 18px; font-size: 18px; }
+    .stage { position: relative; display: grid; place-items: center; min-height: 420px; border-radius: 30px; background: linear-gradient(150deg, #e9e5fb, #fbe9e3); overflow: hidden; }
+    .board { width: min(88%, 470px); animation: enter 1s .1s var(--ease) both, float 9s 1.2s ease-in-out infinite; padding: 22px; border-radius: 22px; background: var(--card); box-shadow: 0 30px 60px rgba(32,26,56,.14); }
+    @keyframes enter { from { opacity: 0; transform: translateY(30px) scale(.96); } }
+    @keyframes float { 0%, 100% { translate: 0 0; rotate: -1deg; } 50% { translate: 0 -10px; rotate: .6deg; } }
+    .board h3 { font-size: 17px; letter-spacing: -.01em; }
+    .board > p { margin: 2px 0 16px; color: var(--muted); font-size: 13px; }
+    .brow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+    .brow b { font-size: 15px; line-height: 1.25; }
+    .brow small { grid-column: 1; color: var(--muted); font-size: 13px; }
+    .brow .cells { grid-row: 1 / 3; grid-column: 2; display: flex; gap: 6px; }
+    .cell { width: 30px; height: 30px; border-radius: 9px; background: var(--violet); }
+    .cell.gap { background: transparent; border: 2px dashed #cbc5dc; }
+    .cell.go { background: var(--sun); box-shadow: 0 6px 16px rgba(240,170,40,.45); }
+    .board .verdict { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--sun-soft); font-size: 14px; font-weight: 650; line-height: 1.35; }
+    .board .verdict b { flex: none; display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 8px; border-radius: 12px; background: var(--night); color: #fff; font-size: 17px; }
+    .note { position: absolute; z-index: 2; display: flex; align-items: center; gap: 10px; max-width: 250px; padding: 10px 12px; border-radius: 14px; background: var(--card); box-shadow: 0 14px 34px rgba(32,26,56,.12); font-size: 13px; font-weight: 700; line-height: 1.3; }
+    .note small { display: block; color: var(--muted); font-weight: 600; font-size: 12px; }
+    .note .ic { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 9px; background: var(--coral-soft); color: #b2432f; font-weight: 800; }
+    .note.n1 { top: 18px; right: 18px; animation: enter .9s 1.3s var(--ease) both; }
+    .note.n2 { bottom: 18px; left: 18px; animation: enter .9s 1.6s var(--ease) both; }
+    .note.n2 .ic { background: var(--violet-soft); color: var(--violet); }
+
+    /* ---------- полоса разделов с ключевыми цифрами ---------- */
+    .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .steps a { display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px; color: inherit; text-decoration: none; transition: background .3s ease; }
+    .steps a + a { border-left: 1px solid var(--line); }
+    .steps a:hover { background: var(--card); }
+    .steps em { font-style: normal; color: var(--violet); font-weight: 800; font-size: 26px; line-height: 1; }
+    .steps b { display: block; font-size: 15px; }
+    .steps span { color: var(--muted); font-size: 14px; }
+    .steps strong { color: var(--ink); }
+
+    section.block { padding: clamp(44px, 6vw, 80px) 0 0; }
+    .head { display: flex; align-items: end; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; margin-bottom: 24px; }
+
+    /* ---------- 1. трудные темы ---------- */
+    .goals { padding-block: 6px; }
+    .goal { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 8px 28px; align-items: center; padding: 18px 0; }
+    .goal + .goal { border-top: 1px solid var(--line); }
+    .gname { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+    .gname b { font-size: 19px; line-height: 1.25; }
+    .gname code { font: 600 14px/1 Onest, sans-serif; color: var(--muted); }
+    .flag { display: inline-block; padding: 3px 9px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+    .flag.hot { background: var(--coral-soft); color: #a63a28; }
+    .flag.warn { background: var(--sun-soft); color: #7a5600; }
+    .meter { position: relative; height: 38px; border-radius: 12px; background: #eeebf2; overflow: hidden; }
+    .meter i { position: absolute; inset: 0 auto 0 0; border-radius: 12px; background: var(--violet); transform-origin: left; animation: grow 1.4s .2s var(--ease) both; }
+    .goal.hard .meter i { background: var(--coral); }
+    .meter span { position: absolute; top: 50%; translate: 0 -50%; font-size: 18px; font-weight: 800; white-space: nowrap; }
+    @keyframes grow { from { transform: scaleX(0); } }
+    .gfoot { grid-column: 2; display: flex; gap: 4px 16px; flex-wrap: wrap; color: var(--muted); font-size: 14px; }
+    .gfoot b { color: var(--ink); }
+    .cls { display: flex; flex-wrap: wrap; gap: 4px 16px; width: 100%; }
+    .cl em { font-style: normal; margin-left: 5px; color: var(--muted); }
+
+    /* ---------- 2. сравнение изданий ---------- */
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tabs button { min-height: 46px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); font-size: 15px; font-weight: 700; cursor: pointer; transition: scale .5s var(--ease), background .3s ease, color .3s ease, border-color .3s ease; }
+    .tabs button:hover { scale: 1.04; border-color: var(--violet); }
+    .tabs button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .tabs small { margin-left: 6px; opacity: .65; font-weight: 600; }
+    .pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 16px; margin-top: 20px; }
+    .pair { animation: enter .8s var(--ease) both; }
+    .pair + .pair { animation-delay: .1s; }
+    .pair-h { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 14px; flex-wrap: wrap; margin-bottom: 18px; }
+    .pair-h h3 { font-size: 21px; }
+    .pair-h span { color: var(--muted); font-size: 14px; }
+    .ed { margin-bottom: 16px; }
+    .ed-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 7px; font-weight: 700; }
+    .ed-h strong { font-size: 26px; letter-spacing: -.03em; }
+    .bar2 { height: 20px; border-radius: 8px; background: #eeebf2; overflow: hidden; }
+    .bar2 i { display: block; height: 100%; border-radius: inherit; background: #b7b1cc; transform-origin: left; animation: grow 1.3s .15s var(--ease) both; }
+    .ed.win .bar2 i { background: var(--violet); }
+    .morph .pair { animation: none; }
+    .morph .bar2 i { animation: none; transition: width .8s var(--ease), background .4s ease; }
+    #compare-body { transition: opacity .25s ease; }
+    #compare-body.busy { opacity: .55; }
+    .ed small { display: block; margin-top: 7px; color: var(--muted); font-size: 14px; }
+    .diff { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px dashed var(--line); }
+    .diff b { padding: 4px 10px; border-radius: 10px; background: var(--ok-soft); color: var(--ok); font-size: 18px; }
+    .warn { display: flex; gap: 10px; align-items: center; margin-top: 14px; padding: 11px 14px; border-radius: 14px; background: var(--sun-soft); color: #6b4c00; font-size: 15px; font-weight: 600; }
+    .warn .ic, .say .ic { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 8px; background: var(--sun); color: var(--night); font-weight: 800; font-size: 15px; }
+    .say { display: flex; gap: 16px; align-items: center; margin-top: 16px; padding: clamp(20px, 2.6vw, 30px); border-radius: 24px; background: var(--night); color: #fff; }
+    .say .ic { width: 46px; height: 46px; border-radius: 14px; }
+    .say p { margin: 0; font-size: clamp(18px, 1.9vw, 22px); line-height: 1.45; font-weight: 600; }
+
+    /* ---------- 3. план часов ---------- */
+    .prow { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .7fr); gap: 10px 18px; align-items: center; padding: 16px 0; border-top: 1px solid var(--line); }
+    .prow.headr { border-top: 0; padding-top: 0; color: var(--muted); font-size: 14px; font-weight: 700; }
+    .prow b { display: block; font-size: 17px; line-height: 1.25; }
+    .prow .pm { color: var(--muted); font-size: 14px; }
+    .hours { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; min-height: 34px; }
+    .h { width: 34px; height: 34px; border-radius: 10px; background: #d8d3e8; }
+    .after .h { background: var(--violet); }
+    .h.ghost { background: transparent; border: 2px dashed #cbc5dc; }
+    .h.moved { position: relative; z-index: 2; background: var(--sun); box-shadow: 0 6px 18px rgba(240,170,40,.45); }
+    .delta { font-weight: 800; }
+    .delta.up { color: var(--ok); } .delta.down { color: #a63a28; } .delta.same { color: var(--muted); font-weight: 600; }
+    .totals { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .7fr); gap: 18px; padding-top: 16px; border-top: 2px solid var(--ink); font-weight: 800; }
+    .why { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; align-items: start; }
+    .why h3 { margin-bottom: 8px; font-size: 22px; }
+    .why p { margin: 0; }
+    #why-text { transition: opacity .25s ease; }
+    #why-text.swap { opacity: 0; }
+    .ai-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .ai-tag { padding: 4px 10px; border-radius: 9px; background: var(--bg); color: var(--muted); font-size: 13px; font-weight: 700; }
+    .ai-tag.ai { background: var(--violet-soft); color: var(--violet); }
+    .ai-note { width: 100%; color: var(--muted); font-size: 13px; }
+    .ev { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .ev div { padding: 14px 0 14px 18px; border-left: 2px solid var(--line); }
+    .whyt { padding: 6px 0; max-width: 64ch; }
+    .ev b { display: block; font-size: 34px; line-height: 1.05; letter-spacing: -.04em; }
+    .ev span { color: var(--muted); font-size: 14px; }
+    .ev .from b { color: var(--ok); } .ev .to b { color: var(--coral); }
+
+    /* ---------- состояния ---------- */
+    .sk { border-radius: 16px; background: #e9e6ee; animation: sk 1.4s ease-in-out infinite; }
+    @keyframes sk { 50% { opacity: .5; } }
+    .err { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 18px 20px; border-radius: 18px; background: var(--coral-soft); color: #7d2a1c; font-weight: 600; }
+    .empty { color: var(--muted); }
+
+    footer { margin-top: clamp(56px, 7vw, 96px); padding: 26px 0 34px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 10px 30px; flex-wrap: wrap; }
+    footer a { color: var(--ink); }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .stage { min-height: 380px; }
+    }
+    @media (max-width: 760px) {
+      body { font-size: 16px; }
+      .wrap { width: calc(100% - 32px); }
+      .bar { position: static; }
+      .brand small { display: none; }
+      .stage { min-height: 0; padding: 70px 0 74px; }
+      .board { width: calc(100% - 28px); padding: 16px; }
+      .note { max-width: 210px; font-size: 12px; }
+      .steps { grid-template-columns: 1fr; }
+      .steps a + a { border-left: 0; border-top: 1px solid var(--line); }
+      .goal { grid-template-columns: 1fr; }
+      .gfoot { grid-column: 1; }
+      .prow, .totals { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .prow > :first-child, .totals > :first-child { grid-column: 1 / -1; }
+      .prow.headr { display: none; }
+      .prow .before::before, .prow .after::before { display: block; width: 100%; color: var(--muted); font-size: 13px; font-weight: 700; }
+      .prow .before::before { content: "До"; } .prow .after::before { content: "После"; }
+      .why { grid-template-columns: 1fr; }
+      .say { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <div class="wrap">
+      <div class="brand"><span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 17.5 9.1 12l3.5 3.3L20 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.8 7H20v4.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span>Учебная аналитика<small>Дашборд методиста, математика 5 класс</small></span></div>
+      <span class="src" id="src"><i></i><span id="src-t">Загружаем данные…</span></span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <h1 class="finding" id="finding">Считаем, где нужнее час повторения…</h1>
+        <p class="lead" id="hero-lead">Трудные темы, сравнение двух изданий учебника и план часов повторения — по результатам входной и итоговой диагностики.</p>
+      </div>
+      <div class="stage" id="stage"><div class="board"><div class="sk" style="height:260px"></div></div></div>
+    </div>
+
+    <nav class="steps" id="steps" aria-label="Разделы">
+      <a href="#goals"><em>01</em><div><b>Трудные темы</b><span>доля освоивших по каждой цели</span></div></a>
+      <a href="#compare"><em>02</em><div><b>Сравнение изданий</b><span>прирост в сопоставимых классах</span></div></a>
+      <a href="#plan"><em>03</em><div><b>План часов</b><span>до и после переноса</span></div></a>
+    </nav>
+
+    <section class="block" id="goals">
+      <div class="head"><div><h2>Какие темы освоены хуже всего</h2>
+        <p class="lead">Доля учеников, набравших на итоговой диагностике не меньше <b>60</b> баллов, по каждой цели типовой программы.</p></div></div>
+      <div class="card goals" id="goals-list"><div class="sk" style="height:300px"></div></div>
+    </section>
+
+    <section class="block" id="compare">
+      <div class="head"><div><h2>Какое издание учебника даёт больший прирост</h2>
+        <p class="lead">Прирост — итоговый балл минус входной. Сравниваем только классы с одним языком обучения и близкими входными баллами.</p></div></div>
+      <div class="tabs" id="goal-seg" role="group" aria-label="Цель обучения"></div>
+      <div id="compare-body"><div class="pairs"><div class="sk" style="height:300px"></div><div class="sk" style="height:300px"></div></div></div>
+    </section>
+
+    <section class="block" id="plan">
+      <div class="head"><div><h2>План часов повторения: до и после</h2>
+        <p class="lead">Час забираем у темы, которую освоили лучше всех, и отдаём самой трудной. Общее время не меняется.</p></div>
+        <button class="btn" id="replay" type="button">Показать перенос ещё раз</button></div>
+      <div id="plan-body"><div class="sk" style="height:360px"></div></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Данные: <a href="https://mindup-api.vercel.app/docs" target="_blank" rel="noopener">mindup-api.vercel.app</a>, синтетическая выборка по формату кейса 02 «Data-Driven Curriculum»</span>
+      <span>Выводы предварительные и не доказывают причинный эффект учебника</span>
+    </div>
+  </footer>
+  <script>
+  // Запасная копия ответов API (data/output) на случай, если API недоступен. Обновляется вместе с frontend/data/*.json.
+  window.LOCAL_DATA = {"goals.json": [{"goal_code": "5.1.1.1", "title": "Натуральные числа", "n": 78, "mastery_share": 0.923, "small_sample": false, "mastered": 72, "mean_pre": 67.5, "mean_post": 80.2, "mean_gain": 12.8, "by_class": [{"class": "5A", "language": "ru", "edition": "A", "n": 24, "mastery_share": 0.833, "small_sample": false}, {"class": "5B", "language": "ru", "edition": "B", "n": 22, "mastery_share": 0.909, "small_sample": false}, {"class": "5G", "language": "kz", "edition": "B", "n": 12, "mastery_share": 1.0, "small_sample": true}, {"class": "5V", "language": "kz", "edition": "A", "n": 20, "mastery_share": 1.0, "small_sample": false}], "is_hardest": false}, {"goal_code": "5.1.2.16", "title": "Сравнение обыкновенных дробей", "n": 78, "mastery_share": 0.256, "small_sample": false, "mastered": 20, "mean_pre": 35.6, "mean_post": 49.0, "mean_gain": 13.4, "by_class": [{"class": "5A", "language": "ru", "edition": "A", "n": 24, "mastery_share": 0.167, "small_sample": false}, {"class": "5B", "language": "ru", "edition": "B", "n": 22, "mastery_share": 0.409, "small_sample": false}, {"class": "5G", "language": "kz", "edition": "B", "n": 12, "mastery_share": 0.333, "small_sample": true}, {"class": "5V", "language": "kz", "edition": "A", "n": 20, "mastery_share": 0.15, "small_sample": false}], "is_hardest": true}, {"goal_code": "5.1.2.20", "title": "Десятичные дроби", "n": 78, "mastery_share": 0.756, "small_sample": false, "mastered": 59, "mean_pre": 53.2, "mean_post": 68.0, "mean_gain": 14.8, "by_class": [{"class": "5A", "language": "ru", "edition": "A", "n": 24, "mastery_share": 0.75, "small_sample": false}, {"class": "5B", "language": "ru", "edition": "B", "n": 22, "mastery_share": 0.909, "small_sample": false}, {"class": "5G", "language": "kz", "edition": "B", "n": 12, "mastery_share": 0.75, "small_sample": true}, {"class": "5V", "language": "kz", "edition": "A", "n": 20, "mastery_share": 0.6, "small_sample": false}], "is_hardest": false}, {"goal_code": "5.2.1.3", "title": "Простые уравнения", "n": 78, "mastery_share": 0.603, "small_sample": false, "mastered": 47, "mean_pre": 50.7, "mean_post": 64.7, "mean_gain": 14.0, "by_class": [{"class": "5A", "language": "ru", "edition": "A", "n": 24, "mastery_share": 0.667, "small_sample": false}, {"class": "5B", "language": "ru", "edition": "B", "n": 22, "mastery_share": 0.636, "small_sample": false}, {"class": "5G", "language": "kz", "edition": "B", "n": 12, "mastery_share": 0.583, "small_sample": true}, {"class": "5V", "language": "kz", "edition": "A", "n": 20, "mastery_share": 0.5, "small_sample": false}], "is_hardest": false}], "plan.json": {"before": {"5.1.1.1": 2, "5.1.2.16": 1, "5.1.2.20": 2, "5.2.1.3": 1}, "after": {"5.1.1.1": 1, "5.1.2.16": 2, "5.1.2.20": 2, "5.2.1.3": 1}, "moved": {"from": "5.1.1.1", "to": "5.1.2.16", "hours": 1}, "reason": "Переносим 1 ч повторения с темы 5.1.1.1 «Натуральные числа» на 5.1.2.16 «Сравнение обыкновенных дробей». Порог освоения (60 баллов) на 5.1.1.1 достигли 92% учеников (n=78), а на 5.1.2.16 — только 26% (n=78). На 5.1.1.1 остаётся 1 ч повторения. По данным, 1 час работы над 5.1.2.16 в среднем даёт около +3.5 балла, поэтому дополнительный час — это ориентировочно +3.5 балла. Общий объём повторения не меняется: 6 ч.", "total_hours": 6, "rows": [{"goal_code": "5.1.1.1", "title": "Натуральные числа", "mastery_share": 0.923, "n": 78, "before": 2, "after": 1}, {"goal_code": "5.1.2.16", "title": "Сравнение обыкновенных дробей", "mastery_share": 0.256, "n": 78, "before": 1, "after": 2}, {"goal_code": "5.1.2.20", "title": "Десятичные дроби", "mastery_share": 0.756, "n": 78, "before": 2, "after": 2}, {"goal_code": "5.2.1.3", "title": "Простые уравнения", "mastery_share": 0.603, "n": 78, "before": 1, "after": 1}], "evidence": {"from_mastery_share": 0.923, "to_mastery_share": 0.256, "from_n": 78, "to_n": 78, "to_gain_per_hour": 3.48, "expected_extra_gain": 3.5}}, "compare_5.1.2.16.json": {"goal_code": "5.1.2.16", "pairs": [{"language": "ru", "A": {"classes": ["5A"], "n": 24, "hours": 4, "mean_gain": 8.8, "small_sample": false, "mean_pre": 36.9, "mean_post": 45.7, "mastery_share": 0.167, "gain_per_hour": 2.2}, "B": {"classes": ["5B"], "n": 22, "hours": 4, "mean_gain": 19.1, "small_sample": false, "mean_pre": 35.9, "mean_post": 55.0, "mastery_share": 0.409, "gain_per_hour": 4.78}, "pre_diff": 1.0, "comparable": true, "small_sample": false, "gain_diff_B_minus_A": 10.3, "note": ""}, {"language": "kz", "A": {"classes": ["5V"], "n": 20, "hours": 4, "mean_gain": 8.9, "small_sample": false, "mean_pre": 34.4, "mean_post": 43.4, "mastery_share": 0.15, "gain_per_hour": 2.24}, "B": {"classes": ["5G"], "n": 12, "hours": 3, "mean_gain": 19.5, "small_sample": true, "mean_pre": 34.3, "mean_post": 53.8, "mastery_share": 0.333, "gain_per_hour": 6.5}, "pre_diff": 0.1, "comparable": true, "small_sample": true, "gain_diff_B_minus_A": 10.6, "note": "малая выборка — вывод предварительный"}], "excluded_pairs": [], "max_pre_diff": 5, "summary": {"A": {"n": 44, "mean_gain": 8.8, "hours": 4.0, "mastery_share": 0.159}, "B": {"n": 34, "mean_gain": 19.2, "hours": 3.6, "mastery_share": 0.382}}, "conclusion": "В сопоставимых классах издание B даёт прирост больше на 10.4 балла (B: +19.2, A: +8.8) при близких часах (4.0 ч и 3.6 ч). Пар без малой выборки: 1 из 2."}};
+  </script>
+  <script>
+  {
+    const API = 'https://mindup-api.vercel.app';
+    const LOCAL = 'data/';
+    const FOCUS = '5.1.2.16';
+    const THRESHOLD = 60;          // порог освоения в API (analytics.MASTERY_THRESHOLD)
+    const LANG = { ru: 'Русский язык', kz: 'Казахский язык' };
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const pct = (x) => Math.round(x * 100) + '%';
+    const n1 = (x) => (Math.round(x * 10) / 10).toFixed(1).replace('.', ',').replace(',0', '');
+    const sgn = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + n1(Math.abs(x));
+    const hrs = (x) => n1(x) + ' ч';
+    // число плавно меняется от прежнего значения к новому, формат текста сохраняется
+    const tween = (el, from) => {
+      const txt = el.textContent, m = txt.match(/[−+-]?\d+(?:,\d+)?/);
+      if (!m || !isFinite(from)) return;
+      const to = parseFloat(m[0].replace('−', '-').replace(',', '.')), dec = m[0].includes(',') ? 1 : 0, t0 = performance.now();
+      const fmt = (v) => txt.replace(m[0], (v > 0 && /^[+]/.test(m[0]) ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(dec).replace('.', ','));
+      const step = (t) => { const k = Math.min(1, (t - t0) / 800), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); else el.textContent = txt; };
+      requestAnimationFrame(step);
+    };
+    const cells = (n, cls) => Array.from({ length: n }, () => '<span class="' + cls + '"></span>').join('');
+
+    // ---------- загрузка: живой API, запасной вариант — локальные копии ----------
+    let source = 'api';
+    const getJSON = async (url, ms = 9000) => {
+      const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
+      try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+      finally { clearTimeout(t); }
+    };
+    const fetchBoth = async (apiPath, localFile) => {
+      try { return await getJSON(API + apiPath); }
+      catch (e) {
+        if (!localFile) throw e;
+        // в Dashboard.html копии данных зашиты в страницу, в frontend/ лежат рядом в data/
+        const d = (window.LOCAL_DATA && window.LOCAL_DATA[localFile]) || await getJSON(LOCAL + localFile, 5000);
+        source = 'local'; return d;
+      }
+    };
+
+    const state = { goals: null, plan: null, compare: {}, goal: FOCUS };
+
+    const setSource = () => {
+      const el = $('src');
+      el.classList.toggle('live', source === 'api'); el.classList.toggle('local', source === 'local');
+      $('src-t').textContent = source === 'api' ? 'Живые данные API' : 'API недоступен — локальная копия';
+    };
+    const errBox = (where, msg, retry) => {
+      where.innerHTML = '<div class="err" role="alert"><span>' + esc(msg) + '</span><button class="btn" type="button">Повторить</button></div>';
+      where.querySelector('button').addEventListener('click', retry);
+    };
+
+    // ---------- первый экран: вывод и парящая карточка с переносом часа ----------
+    const renderTop = () => {
+      const g = state.goals, p = state.plan, c = state.compare[FOCUS];
+      if (!g || !p) return;
+      const hard = g.find((x) => x.is_hardest) || g.reduce((a, b) => (a.mastery_share < b.mastery_share ? a : b));
+      const to = p.rows.find((r) => r.goal_code === p.moved.to), from = p.rows.find((r) => r.goal_code === p.moved.from);
+      const s = c && c.summary && c.summary.A && c.summary.B ? c.summary : null;
+      const w = s ? (s.B.mean_gain >= s.A.mean_gain ? 'B' : 'A') : '', l = w === 'B' ? 'A' : 'B';
+      $('finding').textContent = 'Самую трудную тему освоили только ' + pct(hard.mastery_share) + '. Переносим туда час повторения.';
+      $('hero-lead').textContent = '«' + to.title + '» (' + to.goal_code + '). ' + (s
+        ? 'В сопоставимых классах издание ' + w + ' даёт по ней прирост ' + sgn(s[w].mean_gain) + ' балла против ' + sgn(s[l].mean_gain) + ' у издания ' + l + '. Час берём у «' + from.title + '»: её освоили ' + pct(from.mastery_share) + '.'
+        : 'Час берём у «' + from.title + '»: её освоили ' + pct(from.mastery_share) + '. Всего часов повторения по-прежнему ' + p.total_hours + '.') + ' Данные синтетические.';
+      const row = (r, isFrom) => '<div class="brow"><b>' + esc(r.title) + '</b><small>освоили ' + esc(pct(r.mastery_share)) + ', n = ' + esc(r.n) + '; было ' + esc(r.before) + ' ч, станет ' + esc(r.after) + ' ч</small>' +
+        '<div class="cells">' + (isFrom ? cells(r.after, 'cell') + cells(r.before - r.after, 'cell gap') : cells(r.before, 'cell') + cells(r.after - r.before, 'cell go')) + '</div></div>';
+      $('stage').innerHTML =
+        '<div class="board" title="Наведите, чтобы увидеть перенос ещё раз"><h3>Перенос часа повторения</h3><p>Всего часов: ' + esc(p.total_hours) + ' до и ' + esc(p.total_hours) + ' после</p>' +
+          row(from, true) + row(to, false) +
+          '<div class="verdict"><b>+' + esc(p.moved.hours) + ' ч</b><span>на самую трудную тему; ожидаем около ' + esc(sgn((p.evidence || {}).expected_extra_gain || 0)) + ' балла</span></div></div>' +
+        '<div class="note n1"><span class="ic">!</span><span>Освоили ' + esc(pct(hard.mastery_share)) + '<small>цель ' + esc(hard.goal_code) + ', n = ' + esc(hard.n) + '</small></span></div>' +
+        (s ? '<div class="note n2"><span class="ic">' + w + '</span><span>Издание ' + w + ': ' + esc(sgn(s[w].mean_gain)) + '<small>против ' + esc(sgn(s[l].mean_gain)) + ' у издания ' + l + '</small></span></div>' : '');
+      // полоса разделов с ключевыми цифрами
+      const sp = $('steps').querySelectorAll('span');
+      sp[0].innerHTML = 'хуже всего: <strong>' + esc(hard.title) + ', ' + esc(pct(hard.mastery_share)) + '</strong>';
+      if (s) sp[1].innerHTML = 'издание ' + w + ': <strong>' + esc(sgn(s[w].mean_gain)) + '</strong> против ' + esc(sgn(s[l].mean_gain));
+      sp[2].innerHTML = '<strong>' + esc(p.moved.hours) + ' ч</strong> на самую трудную тему, всего ' + esc(p.total_hours) + ' ч';
+      loopHero();
+    };
+    // жёлтая клетка перелетает к трудной теме: один раз после загрузки и по наведению на карточку
+    let heroBusy = false;
+    const flyHero = () => {
+      const st = $('stage'), src = st.querySelector('.cell.gap'), dst = st.querySelector('.cell.go');
+      if (!src || !dst || heroBusy) return;
+      heroBusy = true;
+      const a = src.getBoundingClientRect(), b = dst.getBoundingClientRect();
+      dst.animate([
+        { transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px)' },
+        { transform: 'translate(' + ((a.left - b.left) / 2 + 10) + 'px,' + ((a.top - b.top) / 2) + 'px) scale(1.3)', offset: .5 },
+        { transform: 'none' }
+      ], { duration: 1300, easing: 'cubic-bezier(.45,0,.2,1)' }).onfinish = () => { heroBusy = false; };
+    };
+    const loopHero = () => {
+      setTimeout(flyHero, 1500);
+      const board = $('stage').querySelector('.board');
+      if (board) board.addEventListener('pointerenter', flyHero);
+    };
+
+    // ---------- 1. трудные темы ----------
+    const renderGoals = () => {
+      const list = $('goals-list'), g = state.goals;
+      if (!g || !g.length) { list.innerHTML = '<p class="empty">Нет данных по целям.</p>'; return; }
+      list.innerHTML = [...g].sort((a, b) => a.mastery_share - b.mastery_share).map((x, i) => {
+        const inside = x.mastery_share >= .2;
+        const cls = (x.by_class || []).map((c) => '<span class="cl">' + esc(c.class) + ' <b>' + esc(pct(c.mastery_share)) + '</b><em>изд. ' + esc(c.edition) + ', ' + esc(({ ru: 'рус.', kz: 'каз.' })[c.language] || c.language) + (c.small_sample ? ', мало данных' : '') + '</em></span>').join('');
+        return '<article class="goal' + (x.is_hardest ? ' hard' : '') + '">' +
+          '<div class="gname"><b>' + esc(x.title) + '</b><code>' + esc(x.goal_code) + '</code>' +
+            (x.is_hardest ? '<span class="flag hot">самая трудная</span>' : '') + (x.small_sample ? '<span class="flag warn">мало данных</span>' : '') + '</div>' +
+          '<div class="meter" role="img" aria-label="' + esc(x.title) + ': освоили ' + esc(pct(x.mastery_share)) + ' из ' + esc(x.n) + ' учеников"><i style="width:' + (x.mastery_share * 100) + '%;animation-delay:' + (.15 + i * .1) + 's"></i>' +
+            '<span style="' + (inside ? 'color:#fff;left:14px' : 'left:calc(' + (x.mastery_share * 100) + '% + 12px)') + '">' + esc(pct(x.mastery_share)) + '</span></div>' +
+          '<div class="gfoot"><span>Освоили <b>' + esc(x.mastered ?? Math.round(x.mastery_share * x.n)) + ' из ' + esc(x.n) + '</b></span><span>Средний прирост <b>' + esc(sgn(x.mean_gain)) + '</b></span>' + (cls ? '<span class="cls">' + cls + '</span>' : '') + '</div>' +
+        '</article>';
+      }).join('');
+    };
+
+    // ---------- 2. сравнение изданий ----------
+    const renderSeg = () => {
+      const g = state.goals || [];
+      $('goal-seg').innerHTML = g.map((x) => '<button type="button" data-g="' + esc(x.goal_code) + '" aria-pressed="' + (x.goal_code === state.goal) + '">' + esc(x.title) + '<small>' + esc(x.goal_code) + '</small></button>').join('');
+      $('goal-seg').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { state.goal = b.dataset.g; renderSeg(); loadCompare(); }));
+    };
+    const side = (ed, s, win, max) => '<div class="ed' + (win ? ' win' : '') + '"><div class="ed-h"><span>Издание ' + ed + ', класс ' + esc((s.classes || []).join(', ')) + '</span><strong>' + esc(sgn(s.mean_gain)) + '</strong></div>' +
+      '<div class="bar2" role="img" aria-label="Прирост издания ' + ed + ': ' + esc(sgn(s.mean_gain)) + ' балла"><i style="width:' + Math.max(2, Math.min(100, s.mean_gain / max * 100)) + '%"></i></div>' +
+      '<small>' + esc(hrs(s.hours)) + ' на тему, n = ' + esc(s.n) + (s.small_sample ? ' (мало данных)' : '') + '; средний балл ' + esc(n1(s.mean_pre)) + ' → ' + esc(n1(s.mean_post)) + '; освоили ' + esc(pct(s.mastery_share)) + '</small></div>';
+    const pairCard = (p, max) => {
+      const winB = p.B.mean_gain >= p.A.mean_gain;
+      return '<article class="card pair"><div class="pair-h"><h3>' + esc(LANG[p.language] || p.language) + '</h3><span>входные баллы отличаются на ' + esc(n1(p.pre_diff)) + '</span></div>' +
+        side('A', p.A, !winB, max) + side('B', p.B, winB, max) +
+        '<div class="diff"><span>Разница B − A</span><b>' + esc(sgn(p.gain_diff_B_minus_A)) + ' балла</b></div>' +
+        (p.small_sample || p.note ? '<div class="warn" role="note"><span class="ic">!</span><span>' + esc(p.note || 'малая выборка — вывод предварительный') + '</span></div>' : '') +
+      '</article>';
+    };
+    const renderCompare = () => {
+      const c = state.compare[state.goal], body = $('compare-body');
+      if (!c) return;
+      // запоминаем прежние полоски и числа, чтобы при смене темы они перетекли к новым значениям
+      const prevW = [...body.querySelectorAll('.bar2 i')].map((i) => i.style.width);
+      const prevN = [...body.querySelectorAll('.ed-h strong, .diff b')].map((e) => parseFloat(e.textContent.replace('−', '-').replace(',', '.')));
+      body.classList.remove('busy');
+      if (!c.pairs || !c.pairs.length) { body.innerHTML = '<p class="empty">По этой цели нет сопоставимых пар классов.</p>'; return; }
+      const max = Math.max(...c.pairs.flatMap((p) => [p.A.mean_gain, p.B.mean_gain]), 1) * 1.1;
+      let h = '<div class="pairs">' + c.pairs.map((p) => pairCard(p, max)).join('') + '</div>';
+      if (c.conclusion) h += '<div class="say"><p>' + esc(c.conclusion) + '</p></div>';
+      if (c.excluded_pairs && c.excluded_pairs.length) h += '<p class="muted">Не сравниваем: ' + c.excluded_pairs.map((p) => esc(LANG[p.language] || p.language) + ' — ' + esc(p.note)).join('; ') + '.</p>';
+      body.innerHTML = h;
+      const bars = [...body.querySelectorAll('.bar2 i')];
+      if (prevW.length === bars.length) {
+        body.classList.add('morph');
+        bars.forEach((i, k) => { const w = i.style.width; i.style.width = prevW[k]; requestAnimationFrame(() => requestAnimationFrame(() => { i.style.width = w; })); });
+        [...body.querySelectorAll('.ed-h strong, .diff b')].forEach((e, k) => tween(e, prevN[k]));
+      }
+    };
+    const loadCompare = async () => {
+      const goal = state.goal, body = $('compare-body');
+      if (state.compare[goal]) return renderCompare();
+      if (body.querySelector('.pair')) body.classList.add('busy');
+      else body.innerHTML = '<div class="pairs"><div class="sk" style="height:300px"></div><div class="sk" style="height:300px"></div></div>';
+      try {
+        state.compare[goal] = await fetchBoth('/api/compare?goal=' + encodeURIComponent(goal), goal === FOCUS ? 'compare_' + FOCUS + '.json' : null);
+        setSource();
+        if (state.goal === goal) renderCompare();
+        if (goal === FOCUS) renderTop();
+      } catch (e) {
+        body.classList.remove('busy');
+        errBox(body, 'Не удалось загрузить сравнение по этой теме. Проверьте интернет и нажмите «Повторить».', loadCompare);
+      }
+    };
+
+    // ---------- 3. план часов ----------
+    const blocks = (n, cls) => cells(n, 'h' + (cls ? ' ' + cls : ''));
+    const renderPlan = () => {
+      const p = state.plan, body = $('plan-body');
+      if (!p || !p.rows) { body.innerHTML = '<p class="empty">Нет плана часов.</p>'; return; }
+      const from = p.rows.find((r) => r.goal_code === p.moved.from), to = p.rows.find((r) => r.goal_code === p.moved.to);
+      const sumB = p.rows.reduce((s, r) => s + r.before, 0), sumA = p.rows.reduce((s, r) => s + r.after, 0);
+      const ev = p.evidence || {};
+      let h = '<div class="card"><div class="prow headr"><span>Тема и доля освоивших</span><span>До</span><span>После</span><span>Изменение</span></div>' +
+        p.rows.map((r) => {
+          const d = r.after - r.before, isTo = r.goal_code === p.moved.to, isFrom = r.goal_code === p.moved.from;
+          const after = isTo ? blocks(r.before) + blocks(d, 'moved') : blocks(r.after) + (isFrom ? blocks(-d, 'ghost') : '');
+          return '<div class="prow" data-code="' + esc(r.goal_code) + '"><div><b>' + esc(r.title) + '</b><span class="pm">' + esc(r.goal_code) + ', освоили ' + esc(pct(r.mastery_share)) + ', n = ' + esc(r.n) + '</span></div>' +
+            '<div class="hours before">' + blocks(r.before) + '</div><div class="hours after">' + after + '</div>' +
+            '<div class="delta ' + (d > 0 ? 'up' : d < 0 ? 'down' : 'same') + '">' + (d > 0 ? '+' + d + ' ч' : d < 0 ? '−' + (-d) + ' ч' : 'без изменений') + '</div></div>';
+        }).join('') +
+        '<div class="totals"><span>Итого часов повторения</span><span>' + esc(sumB) + ' ч</span><span>' + esc(sumA) + ' ч</span><span class="delta same">' + (sumA === sumB ? 'не меняется' : sgn(sumA - sumB) + ' ч') + '</span></div></div>';
+      h += '<div class="why"><div class="whyt"><h3>Почему</h3><p id="why-text">' + esc(p.reason) + '</p>' +
+        '<div class="ai-row"><button class="btn main" id="ai-btn" type="button">Объяснить подробнее</button><span class="ai-tag" id="ai-tag">Кратко</span><span class="ai-note" id="ai-note"></span></div></div><div class="ev">' +
+        (ev.from_mastery_share != null ? '<div class="from"><b>' + esc(pct(ev.from_mastery_share)) + '</b><span>освоили «' + esc(from ? from.title : '') + '», n = ' + esc(ev.from_n) + '</span></div>' : '') +
+        (ev.to_mastery_share != null ? '<div class="to"><b>' + esc(pct(ev.to_mastery_share)) + '</b><span>освоили «' + esc(to ? to.title : '') + '», n = ' + esc(ev.to_n) + '</span></div>' : '') +
+        (ev.to_gain_per_hour != null ? '<div><b>' + esc(sgn(ev.to_gain_per_hour)) + '</b><span>балла в среднем за 1 час по этой теме</span></div>' : '') +
+        (ev.expected_extra_gain != null ? '<div><b>≈ ' + esc(sgn(ev.expected_extra_gain)) + '</b><span>балла ожидаем от доп. часа (линейное допущение)</span></div>' : '') +
+      '</div></div>';
+      body.innerHTML = h;
+      $('ai-btn').onclick = explain;
+      planIO.observe(body);
+    };
+    const LANG_IN = { ru: 'с русским языком обучения', kz: 'с казахским языком обучения' };
+    const buildExplain = (p, c) => {
+      const rows = p.rows, ev = p.evidence || {};
+      const frm = rows.find((r) => r.goal_code === p.moved.from), to = rows.find((r) => r.goal_code === p.moved.to);
+      const best = frm.mastery_share >= Math.max(...rows.map((r) => r.mastery_share)) ? ' — лучше всего освоенная тема' : '';
+      const out = [
+        'Переносим ' + p.moved.hours + ' ч повторения с темы «' + frm.title + '» (' + frm.goal_code + ') на тему «' + to.title + '» (' + to.goal_code + ').',
+        'Порог ' + THRESHOLD + ' баллов по первой теме достигли ' + pct(frm.mastery_share) + ' учеников (n = ' + frm.n + ')' + best +
+          ', а по второй только ' + pct(to.mastery_share) + ' (n = ' + to.n + ') — это самая трудная тема.'
+      ];
+      const s = c && c.summary;
+      if (s && s.A && s.B) {
+        const d = s.B.mean_gain - s.A.mean_gain, bt = d > 0 ? 'B' : 'A', wr = d > 0 ? 'A' : 'B';
+        out.push('По этой теме издание ' + bt + ' даёт прирост больше на ' + n1(Math.abs(d)) + ' балла (+' + n1(s[bt].mean_gain) + ' против +' + n1(s[wr].mean_gain) +
+          ') при близком числе часов (A: ' + n1(s.A.hours) + ' ч, B: ' + n1(s.B.hours) + ' ч), поэтому стоит посмотреть, как тема объясняется в издании ' + bt + '.');
+      }
+      ((c && c.pairs) || []).filter((x) => x.small_sample).forEach((x) => {
+        out.push('В классах ' + (LANG_IN[x.language] || x.language) + ' одна из групп маленькая (n = ' + Math.min(x.A.n, x.B.n) + '), поэтому вывод по ним предварительный.');
+      });
+      if (c && c.excluded_pairs && c.excluded_pairs.length) out.push('Несопоставимых пар исключено: ' + c.excluded_pairs.length + '.');
+      if (ev.expected_extra_gain != null) {
+        out.push('Дополнительный час по трудной теме ориентировочно даёт +' + n1(ev.expected_extra_gain) + ' балла (линейное допущение), на «' + frm.title +
+          '» остаётся ' + frm.after + ' ч, а всего часов повторения по-прежнему ' + p.total_hours + '.');
+      }
+      out.push('Данные синтетические, поэтому это оценка для обсуждения, а не окончательный вывод.');
+      return out.join(' ');
+    };
+    // смена текста: блок плавно меняет высоту, а не прыгает
+    const smoothText = (el, text) => {
+      const box = el.parentElement, h0 = box.offsetHeight;
+      el.textContent = text;
+      const h1 = box.offsetHeight;
+      if (h0 !== h1) box.animate([{ height: h0 + 'px', overflow: 'hidden' }, { height: h1 + 'px', overflow: 'hidden' }], { duration: 450, easing: 'cubic-bezier(.16,1,.3,1)' });
+    };
+    const explain = async () => {
+      const btn = $('ai-btn'), out = $('why-text'), tag = $('ai-tag'), note = $('ai-note');
+      const p = state.plan, goal = p.moved.to;
+      btn.disabled = true;
+      let c = state.compare[goal];
+      if (!c) { try { c = state.compare[goal] = await fetchBoth('/api/compare?goal=' + encodeURIComponent(goal), goal === FOCUS ? 'compare_' + FOCUS + '.json' : null); } catch (e) { c = null; } }
+      out.classList.add('swap');
+      setTimeout(() => {
+        smoothText(out, buildExplain(p, c));
+        out.classList.remove('swap');
+        tag.className = 'ai-tag ai'; tag.textContent = 'Подробно';
+        note.textContent = 'Текст собран из чисел плана и сравнения изданий, ничего не придумано.' + (c ? '' : ' Сравнение изданий сейчас не загрузилось.');
+        btn.disabled = false; btn.textContent = 'Коротко';
+        btn.onclick = () => { smoothText(out, p.reason); tag.className = 'ai-tag'; tag.textContent = 'Кратко'; note.textContent = ''; btn.textContent = 'Объяснить подробнее'; btn.onclick = explain; };
+      }, 250);
+    };
+    // «летящий» час в таблице плана: из строки-донора в строку трудной темы
+    const flyHour = () => {
+      const p = state.plan; if (!p) return;
+      const body = $('plan-body');
+      const src = body.querySelector('.prow[data-code="' + CSS.escape(p.moved.from) + '"] .after .ghost');
+      body.querySelectorAll('.h.moved').forEach((dst, i) => {
+        if (!src) return;
+        const a = src.getBoundingClientRect(), b = dst.getBoundingClientRect();
+        dst.animate([
+          { transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(1)', offset: 0 },
+          { transform: 'translate(' + ((a.left - b.left) / 2) + 'px,' + ((a.top - b.top) / 2 - 40) + 'px) scale(1.35)', offset: .5 },
+          { transform: 'none' }
+        ], { duration: 1500, delay: 300 + i * 150, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'backwards' });
+      });
+    };
+    // перенос в таблице проигрывается, когда план впервые попадает на экран
+    const planIO = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { flyHour(); planIO.unobserve(e.target); } }), { threshold: .35 });
+    $('replay').addEventListener('click', () => { $('plan').scrollIntoView({ block: 'start' }); setTimeout(flyHour, 400); });
+
+    // ---------- старт ----------
+    const loadAll = async () => {
+      try {
+        const [goals, plan] = await Promise.all([fetchBoth('/api/goals', 'goals.json'), fetchBoth('/api/plan', 'plan.json')]);
+        state.goals = goals; state.plan = plan;
+        setSource(); renderGoals(); renderSeg(); renderPlan(); renderTop();
+        loadCompare();
+      } catch (e) {
+        $('src-t').textContent = 'Нет связи с API';
+        $('finding').textContent = 'Не удалось загрузить данные диагностики.';
+        $('stage').innerHTML = '';
+        errBox($('goals-list'), 'Не удалось загрузить данные. Проверьте интернет и попробуйте ещё раз.', () => location.reload());
+        errBox($('plan-body'), 'План часов недоступен без данных.', () => location.reload());
+        $('compare-body').innerHTML = '';
+      }
+    };
+    loadAll();
+  }
+  </script>
+</body>
+</html>

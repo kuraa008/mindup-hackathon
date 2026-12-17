@@ -288,7 +288,8 @@
       try { return await getJSON(API + apiPath); }
       catch (e) {
         if (!localFile) throw e;
-        const d = await getJSON(LOCAL + localFile, 5000);
+        // в Dashboard.html копии данных зашиты в страницу, в frontend/ лежат рядом в data/
+        const d = (window.LOCAL_DATA && window.LOCAL_DATA[localFile]) || await getJSON(LOCAL + localFile, 5000);
         source = 'local'; return d;
       }
     };
