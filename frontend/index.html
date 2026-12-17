@@ -235,18 +235,7 @@
     .an-pick label { display: grid; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 700; }
     .sel { appearance: none; width: 100%; min-height: 48px; padding: 0 40px 0 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23201a38' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center; color: var(--ink); font: 700 15px Onest, sans-serif; cursor: pointer; transition: border-color .3s ease; }
     .sel:hover, .sel:focus-visible { border-color: var(--violet); outline: none; }
-    .an-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
-    .an-tile { position: relative; height: 104px; padding: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--card); text-align: left; cursor: pointer; overflow: hidden; animation: enter .7s calc(var(--k, 0) * 70ms) var(--ease) both; transition: translate .45s var(--ease), border-color .3s ease, box-shadow .45s var(--ease), background .3s ease; }
-    .an-tile:hover:not(.cur) { translate: 0 -3px; border-color: #cfc8f2; box-shadow: 0 12px 26px rgba(32,26,56,.08); }
-    .an-tile.cur { background: transparent; border: 2px dashed #cdc7dd; cursor: default; }
-    .an-tile.cur .tin { opacity: 0; }
-    .tin { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; transition: opacity .3s ease; }
-    .tin code { font: 700 11px/1.2 Onest, sans-serif; color: var(--muted); }
-    .tin b { font-size: 13px; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .tin em { margin-top: auto; font-style: normal; font-weight: 800; font-size: 18px; letter-spacing: -.02em; }
-    .an-tile.hard .tin em, .an-shell.hard .tin em { color: var(--coral); }
-    .an-shell { position: fixed; z-index: 40; margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 24px 50px rgba(32,26,56,.16); pointer-events: none; overflow: hidden; }
-    .an-shell .tin { inset: auto; top: 0; left: 0; width: 160px; height: 104px; }
+    .an-fly { position: fixed; z-index: 40; margin: 0; pointer-events: none; transform-origin: 0 0; overflow: hidden; box-shadow: 0 24px 50px rgba(32,26,56,.16); will-change: transform, opacity; }
     .an-card { display: grid; gap: 16px; align-content: start; transition: opacity .25s ease; }
     .an-card.swap { opacity: 0; }
     .an-card h3 { font-size: 23px; line-height: 1.15; }
@@ -287,24 +276,14 @@
     .nm b { display: block; font-size: 15px; line-height: 1.25; }
     .nm small { color: var(--muted); font-size: 13px; }
     .pv .seg { width: 0; }
-    /* вариант 2: столбики */
-    .cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 14px 0 6px; border-top: 1px solid var(--line); }
-    .col { display: grid; justify-items: center; gap: 6px; text-align: center; }
-    .col > b { font-size: 13px; line-height: 1.25; min-height: 3.75em; }
-    .col > small { margin-top: -4px; color: var(--muted); font-size: 12px; }
-    .cplot { display: flex; align-items: flex-end; justify-content: center; gap: 6px; width: 100%; height: 180px; border-bottom: 2px solid var(--ink); }
-    .cb { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; width: 30px; }
-    .cb em { font-style: normal; font-weight: 800; font-size: 13px; margin-bottom: 4px; }
-    .cb.was em { color: var(--muted); font-weight: 700; }
-    .cb .seg { width: 100%; height: 0; border-radius: 8px; transition: height .55s var(--ease), opacity .3s ease, margin .3s ease; }
-    .cb.was .seg { background: #d6d1e6; }
-    .cb.now .seg.ghost { background: transparent; }
     .pv-key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 4px; color: var(--muted); font-size: 13px; font-weight: 600; }
-    .pv-key span { display: inline-flex; align-items: center; gap: 6px; }
-    .k { width: 14px; height: 10px; border-radius: 4px; }
-    .k.was { background: #d6d1e6; } .k.now { background: var(--violet); } .k.add { background: var(--sun); } .k.cut { border: 2px dashed #bdb6d2; }
-    .k.ring { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--violet); } .k.fillk { width: 12px; height: 12px; border-radius: 50%; background: var(--violet); }
-    /* вариант 3: одна полоса на все часы */
+    .total { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 4px 0 14px; padding: 12px 14px; border-radius: 16px; background: var(--bg); }
+    .total b { font-size: 15px; }
+    .total small { display: block; color: var(--muted); font-size: 13px; font-weight: 600; }
+    .total .step output { min-width: 52px; font-size: 18px; }
+    .hp .track .seg.base { transition: width .7s var(--ease); }
+    .sbar { transition: width .7s var(--ease); }
+    /* вариант «Одна полоса»: все часы одной полосой */
     .stack { display: grid; gap: 12px; padding: 16px 0 14px; border-top: 1px solid var(--line); }
     .srow { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; font-size: 14px; font-weight: 700; color: var(--muted); }
     .sbar { display: flex; height: 40px; border-radius: 12px; overflow: hidden; background: #f0edf5; }
@@ -315,18 +294,6 @@
     .slegend { display: grid; gap: 2px; }
     .sl { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
     .sl .dot { width: 14px; height: 14px; border-radius: 5px; }
-    /* вариант 4: точки «было» и «станет» */
-    .dots { position: relative; padding-bottom: 26px; }
-    .dm { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
-    .dtrack { grid-column: 1 / -1; position: relative; height: 22px; margin: 0 12px; }
-    .dtrack::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; translate: 0 -50%; background: #e9e5ef; border-radius: 2px; }
-    .dlink { position: absolute; top: 50%; height: 6px; translate: 0 -50%; border-radius: 3px; background: transparent; transition: left .55s var(--ease), width .55s var(--ease), background .3s ease; }
-    .dlink.up { background: var(--sun); } .dlink.down { background: #f3b4a8; }
-    .dtrack .dot { position: absolute; top: 50%; left: 0; width: 20px; height: 20px; border-radius: 50%; translate: -50% -50%; transition: left .55s var(--ease); }
-    .dot.was { border: 3px solid #bdb6d2; background: var(--card); }
-    .dot.now { z-index: 1; background: var(--violet); box-shadow: 0 4px 12px rgba(91,75,214,.35); }
-    .daxis { position: absolute; left: 12px; right: 12px; bottom: 0; height: 18px; }
-    .daxis span { position: absolute; translate: -50% 0; color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
     .an-plan .sub { margin: 4px 0 14px; color: var(--muted); font-size: 14px; }
     .hp { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
     .hp b { font-size: 15px; }
@@ -398,15 +365,6 @@
       .crow .bar2 { grid-column: 1 / -1; grid-row: 2; }
       .help-h, .help-b { padding-inline: 18px; }
       .an-grid, .an-sum, .an-bottom { grid-template-columns: 1fr; }
-      .an-tile { height: 76px; }
-      .tin b { display: none; }
-      .an-shell .tin { width: 90px; height: 76px; }
-      .cols { gap: 6px; }
-      .cb { width: 22px; }
-      .col > b { font-size: 12px; }
-      .col .step button { width: 28px; height: 28px; }
-      .col .step { flex-wrap: wrap; justify-content: center; gap: 4px; }
-      .col .step output { order: -1; width: 100%; font-size: 13px; }
       .vs .r { grid-template-columns: minmax(0, 1fr) 56px; }
       .vs .bar2 { grid-column: 1 / -1; grid-row: 2; }
       .bar-r { display: contents; }
@@ -517,8 +475,8 @@
     <div class="page-h"><h1>Анализ</h1>
       <p class="lead">Выберите тему и издание учебника слева и справа. Ниже — общий результат, итог с советом и план часов повторения, который можно поменять самому.</p></div>
     <div class="an-grid">
-      <div class="an-col" data-side="0"><div class="an-pick"><label>Тема<select class="sel" data-k="goal"></select></label><label>Издание<select class="sel" data-k="ed"><option value="A">Издание A</option><option value="B">Издание B</option></select></label></div><div class="an-tiles" role="group" aria-label="Выбор темы"></div><div class="card an-card"></div></div>
-      <div class="an-col" data-side="1"><div class="an-pick"><label>Тема<select class="sel" data-k="goal"></select></label><label>Издание<select class="sel" data-k="ed"><option value="A">Издание A</option><option value="B">Издание B</option></select></label></div><div class="an-tiles" role="group" aria-label="Выбор темы"></div><div class="card an-card"></div></div>
+      <div class="an-col" data-side="0"><div class="an-pick"><label>Тема<select class="sel" data-k="goal"></select></label><label>Издание<select class="sel" data-k="ed"><option value="A">Издание A</option><option value="B">Издание B</option></select></label></div><div class="card an-card"></div></div>
+      <div class="an-col" data-side="1"><div class="an-pick"><label>Тема<select class="sel" data-k="goal"></select></label><label>Издание<select class="sel" data-k="ed"><option value="A">Издание A</option><option value="B">Издание B</option></select></label></div><div class="card an-card"></div></div>
     </div>
     <div class="card an-sum" id="an-sum"></div>
     <div class="an-bottom">
@@ -913,43 +871,47 @@
     };
     const anLabel = (st) => (st.code === AN.pick[0].goal && st.code === AN.pick[1].goal ? '' : st.title + ', ') + 'изд. ' + st.ed;
     // квадратики тем под выбором: текущая тема раскрыта в большую карточку, её место — пунктирная ячейка
-    const tileIn = (x) => '<span class="tin"><code>' + esc(x.goal_code) + '</code><b>' + esc(x.title) + '</b><em>' + esc(pct(x.mastery_share)) + '</em></span>';
-    const tileOf = (col, code) => col.querySelector('.an-tile[data-goal="' + CSS.escape(code) + '"]');
     const anCols = () => $('v-analysis').querySelectorAll('.an-col');
     const fadeIn = (el, dy = 8) => el.animate([{ opacity: 0, transform: 'translateY(' + dy + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
     const stagger = (card) => [...card.children].forEach((ch, k) => ch.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: k * 70, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
     const renderAnCard = (i) => {
       const col = anCols()[i], pk = AN.pick[i];
       col.querySelector('[data-k=goal]').value = pk.goal; col.querySelector('[data-k=ed]').value = pk.ed;
-      col.querySelectorAll('.an-tile').forEach((t) => { const on = t.dataset.goal === pk.goal; t.classList.toggle('cur', on); t.setAttribute('aria-pressed', on); });
       col.querySelector('.an-card').innerHTML = state.compare[pk.goal] ? anCard(edStats(pk.goal, pk.ed)) : '<div class="sk" style="height:320px"></div>';
     };
-    const shell = (x, r) => {
-      const el = document.createElement('div');
-      el.className = 'an-shell' + (x.is_hardest ? ' hard' : ''); el.innerHTML = tileIn(x);
+    // смена темы: карточка сжимается в маленький квадрат и уходит влево,
+    // новая въезжает справа маленьким квадратом и вырастает на её место
+    const flyCopy = (card, r) => {
+      const el = card.cloneNode(true);
+      el.classList.add('an-fly'); el.style.visibility = 'visible';
       Object.assign(el.style, { top: r.top + 'px', left: r.left + 'px', width: r.width + 'px', height: r.height + 'px' });
       document.body.appendChild(el); return el;
     };
-    // смена темы: большая карточка сжимается в свой квадратик, а выбранный квадратик разворачивается на её место
+    const SQ = 88;
+    const sq = (c, dx) => {
+      const sx = SQ / c.width, sy = SQ / c.height;
+      return { transform: 'translate(' + ((c.width - SQ) / 2 + dx) + 'px,' + ((Math.min(c.height, 360) - SQ) / 2) + 'px) scale(' + sx + ',' + sy + ')', borderRadius: (20 / sx) + 'px / ' + (20 / sy) + 'px' };
+    };
     AN.busy = [false, false];
     const switchGoal = (i, code) => {
       const col = anCols()[i], card = col.querySelector('.an-card'), old = AN.pick[i].goal;
       if (code === old || AN.busy[i]) { col.querySelector('[data-k=goal]').value = AN.pick[i].goal; return; }
-      const oldTile = tileOf(col, old), newTile = tileOf(col, code);
-      const c0 = card.getBoundingClientRect(), nt = newTile.getBoundingClientRect();
+      const c0 = card.getBoundingClientRect(), ga = flyCopy(card, c0);
       AN.busy[i] = true; AN.pick[i].goal = code;
       card.style.visibility = 'hidden';
       renderAnCard(i);
-      oldTile.style.visibility = 'hidden';
-      const c1 = card.getBoundingClientRect(), ot = oldTile.getBoundingClientRect();
-      const sa = shell(goalBy(old), c0), sb = shell(goalBy(code), nt);
+      const c1 = card.getBoundingClientRect(), gb = flyCopy(card, c1), away = Math.min(220, c0.width / 2);
       const E = 'cubic-bezier(.65,0,.25,1)';
-      sa.animate([box(c0, '24px'), box(ot, '16px')], { duration: 640, easing: E, fill: 'forwards' }).onfinish = () => { oldTile.style.visibility = ''; sa.remove(); };
-      sa.firstChild.animate([{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1 }], { duration: 640, fill: 'forwards' });
-      sb.animate([box(nt, '16px'), box(c1, '24px')], { duration: 680, delay: 110, easing: E, fill: 'both' }).onfinish = () => {
-        card.style.visibility = ''; sb.remove(); stagger(card); AN.busy[i] = false;
-      };
-      sb.firstChild.animate([{ opacity: 1 }, { opacity: 0, offset: .35 }, { opacity: 0 }], { duration: 790, fill: 'forwards' });
+      ga.animate([
+        { transform: 'none', borderRadius: '24px', opacity: 1, easing: E },
+        Object.assign(sq(c0, 0), { opacity: 1, offset: .55, easing: 'cubic-bezier(.55,0,.8,.2)' }),
+        Object.assign(sq(c0, -away), { opacity: 0 })
+      ], { duration: 820, fill: 'forwards' }).onfinish = () => ga.remove();
+      gb.animate([
+        Object.assign(sq(c1, away), { opacity: 0, easing: 'cubic-bezier(.2,.8,.3,1)' }),
+        Object.assign(sq(c1, 0), { opacity: 1, offset: .4, easing: E }),
+        { transform: 'none', borderRadius: '24px', opacity: 1 }
+      ], { duration: 900, delay: 380, fill: 'both' }).onfinish = () => { card.style.visibility = ''; gb.remove(); AN.busy[i] = false; };
       renderSummaryAll();
     };
     const switchEd = (i, ed) => {
@@ -996,10 +958,8 @@
         AN.wired = true;
         cols.forEach((col, i) => {
           col.querySelector('[data-k=goal]').innerHTML = state.goals.map((x) => '<option value="' + esc(x.goal_code) + '">' + esc(x.title) + '</option>').join('');
-          col.querySelector('.an-tiles').innerHTML = state.goals.map((x, k) => '<button type="button" class="an-tile' + (x.is_hardest ? ' hard' : '') + '" data-goal="' + esc(x.goal_code) + '" style="--k:' + k + '" aria-label="Открыть тему ' + esc(x.title) + '">' + tileIn(x) + '</button>').join('');
           col.querySelector('[data-k=goal]').addEventListener('change', (e) => switchGoal(i, e.target.value));
           col.querySelector('[data-k=ed]').addEventListener('change', (e) => switchEd(i, e.target.value));
-          col.querySelector('.an-tiles').addEventListener('click', (e) => { const t = e.target.closest('.an-tile'); if (t) switchGoal(i, t.dataset.goal); });
         });
       }
       cols.forEach((col, i) => { if (!AN.busy[i]) renderAnCard(i); });
@@ -1025,26 +985,21 @@
       out.push('Данные синтетические: это повод обсудить, а не доказательство влияния учебника.');
       $('an-advice').innerHTML = '<h3>Итог и совет</h3><ul>' + out.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul><small>Советы собраны по правилам из чисел на этой странице, ничего не придумано.</small>';
     };
-    // свой план часов: 4 варианта графика на выбор, общее время повторения не меняется
-    const PV = ['Линии', 'Столбики', 'Одна полоса', 'Точки'];
+    // свой план часов: два варианта графика и выбор общего числа часов повторения
+    const PV = ['Линии', 'Одна полоса'];
     const PCOL = ['#5b4bd6', '#e2604c', '#e9a92c', '#2f9e6e'];
-    try { AN.variant = Math.min(3, +localStorage.getItem('mindup-plan-view') || 0); } catch (e) { AN.variant = 0; }
-    const stepper = (r) => '<div class="step" data-code="' + esc(r.goal_code) + '"><button type="button" data-d="-1" aria-label="Убрать час: ' + esc(r.title) + '">−</button><output></output><button type="button" data-d="1" aria-label="Добавить час: ' + esc(r.title) + '">+</button></div>';
+    const TMIN = 1, TMAX = 12;
+    try { AN.variant = Math.min(1, +localStorage.getItem('mindup-plan-view2') || 0); } catch (e) { AN.variant = 0; }
+    const stepper = (code, label) => '<div class="step" data-code="' + esc(code) + '"><button type="button" data-d="-1" aria-label="Убрать час: ' + esc(label) + '">−</button><output></output><button type="button" data-d="1" aria-label="Добавить час: ' + esc(label) + '">+</button></div>';
     const nameBlock = (r) => '<div class="nm"><b>' + esc(r.title) + '</b><small>освоили ' + esc(pct(r.mastery_share)) + ', было ' + esc(r.before) + ' ч</small></div>';
     const pvMarkup = (v, p) => {
       const rows = p.rows;
-      if (v === 1) return '<div class="cols">' + rows.map((r) => '<div class="col" data-code="' + esc(r.goal_code) + '"><div class="cplot"><div class="cb was"><em></em><i class="seg"></i></div><div class="cb now"><em></em><i class="seg ghost"></i><i class="seg moved"></i><i class="seg base"></i></div></div>' +
-          '<b>' + esc(r.title) + '</b><small>освоили ' + esc(pct(r.mastery_share)) + '</small>' + stepper(r) + '</div>').join('') + '</div>' +
-        '<div class="pv-key"><span><i class="k was"></i>было</span><span><i class="k now"></i>станет</span><span><i class="k add"></i>добавлено</span><span><i class="k cut"></i>забрано</span></div>';
-      if (v === 2) {
-        const segs = (cls) => rows.map((r, k) => '<i data-code="' + esc(r.goal_code) + '" style="background:' + PCOL[k] + '"><em></em></i>').join('');
+      if (v === 1) {
+        const segs = () => rows.map((r, k) => '<i data-code="' + esc(r.goal_code) + '" style="background:' + PCOL[k] + '"><em></em></i>').join('');
         return '<div class="stack"><div class="srow"><span>Было</span><div class="sbar was">' + segs() + '</div></div><div class="srow"><span>Станет</span><div class="sbar now">' + segs() + '<i class="free"><em></em></i></div></div></div>' +
-          '<div class="slegend">' + rows.map((r, k) => '<div class="sl"><i class="dot" style="background:' + PCOL[k] + '"></i>' + nameBlock(r) + stepper(r) + '</div>').join('') + '</div>';
+          '<div class="slegend">' + rows.map((r, k) => '<div class="sl"><i class="dot" style="background:' + PCOL[k] + '"></i>' + nameBlock(r) + stepper(r.goal_code, r.title) + '</div>').join('') + '</div>';
       }
-      if (v === 3) return '<div class="dots">' + rows.map((r) => '<div class="dm" data-code="' + esc(r.goal_code) + '">' + nameBlock(r) + stepper(r) + '<div class="dtrack"><i class="dlink"></i><i class="dot was"></i><i class="dot now"></i></div></div>').join('') +
-          '<div class="daxis"></div></div><div class="pv-key"><span><i class="k ring"></i>было</span><span><i class="k fillk"></i>станет</span></div>';
-      return rows.map((r) => '<div class="hp" data-code="' + esc(r.goal_code) + '">' + nameBlock(r) + stepper(r) +
-        '<div class="track"><i class="seg base"></i><i class="seg moved"></i><i class="seg ghost"></i></div></div>').join('');
+      return rows.map((r) => '<div class="hp" data-code="' + esc(r.goal_code) + '">' + nameBlock(r) + stepper(r.goal_code, r.title) + '<div class="track"><i class="seg base"></i></div></div>').join('');
     };
     const renderPV = (animate) => {
       const p = state.plan, pv = $('an-plan').querySelector('.pv');
@@ -1058,19 +1013,30 @@
       if (animate && pv.firstChild) pv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease-in', fill: 'forwards' }).onfinish = put;
       else put();
     };
+    // меньше часов: лишний час снимаем с темы, которую освоили лучше всех (из тех, где часы ещё есть)
+    const trimTo = (total) => {
+      const rows = [...state.plan.rows].sort((a, b) => b.mastery_share - a.mastery_share);
+      let used = Object.values(AN.draft).reduce((a, v) => a + v, 0);
+      while (used > total) { const r = rows.find((x) => AN.draft[x.goal_code] > 0); if (!r) break; AN.draft[r.goal_code]--; used--; }
+    };
     const renderPlanner = () => {
       const p = state.plan, box = $('an-plan');
-      if (!AN.draft) AN.draft = Object.fromEntries(p.rows.map((r) => [r.goal_code, r.after]));
+      if (!AN.draft) { AN.draft = Object.fromEntries(p.rows.map((r) => [r.goal_code, r.after])); AN.total = p.total_hours; }
       if (box.querySelector('.pv')) return updatePlanner();
-      box.innerHTML = '<div class="ap-h"><h3>Куда сколько часов повторения</h3><p class="sub">Всего ' + esc(p.total_hours) + ' ч повторения. Час можно забрать у одной темы и отдать другой — общее время не меняется.</p></div>' +
+      box.innerHTML = '<div class="ap-h"><h3>Куда сколько часов повторения</h3><p class="sub">Выберите, сколько всего часов есть на повторение, и распределите их между темами. По плану — ' + esc(p.total_hours) + ' ч.</p></div>' +
+        '<div class="total"><div><b>Всего часов повторения</b><small class="total-note"></small></div>' + stepper('__total', 'всего часов') + '</div>' +
         '<div class="pv-tabs" role="group" aria-label="Вариант графика">' + PV.map((t, k) => '<button type="button" data-v="' + k + '">' + t + '</button>').join('') + '</div>' +
         '<div class="pv"></div>' +
         '<div class="hp-foot"><span class="pool"></span><div class="hp-btns"><button class="btn" type="button" data-set="after">Как в плане</button><button class="btn" type="button" data-set="before">Как было</button></div></div><div class="hp-gain"></div>';
       box.addEventListener('click', (e) => {
         const b = e.target.closest('button'); if (!b || b.disabled) return;
-        if (b.dataset.v != null) { if (+b.dataset.v === AN.variant) return; AN.variant = +b.dataset.v; try { localStorage.setItem('mindup-plan-view', AN.variant); } catch (er) { /* без сохранения */ } renderPV(true); return; }
-        if (b.dataset.set) p.rows.forEach((r) => { AN.draft[r.goal_code] = r[b.dataset.set]; });
-        else { const st = b.closest('.step'); if (!st) return; AN.draft[st.dataset.code] += +b.dataset.d; }
+        if (b.dataset.v != null) { if (+b.dataset.v === AN.variant) return; AN.variant = +b.dataset.v; try { localStorage.setItem('mindup-plan-view2', AN.variant); } catch (er) { /* без сохранения */ } renderPV(true); return; }
+        if (b.dataset.set) { AN.total = p.total_hours; p.rows.forEach((r) => { AN.draft[r.goal_code] = r[b.dataset.set]; }); }
+        else {
+          const st = b.closest('.step'); if (!st) return;
+          if (st.dataset.code === '__total') { AN.total = Math.min(TMAX, Math.max(TMIN, AN.total + +b.dataset.d)); trimTo(AN.total); }
+          else AN.draft[st.dataset.code] += +b.dataset.d;
+        }
         updatePlanner();
       });
       renderPV(false);
@@ -1078,54 +1044,43 @@
     const updatePlanner = () => {
       const p = state.plan, box = $('an-plan'), d = AN.draft, pv = box.querySelector('.pv');
       if (!pv) return;
-      const used = Object.values(d).reduce((a, v) => a + v, 0), pool = p.total_hours - used;
-      const sc = Math.max(4, ...Object.values(d), ...p.rows.map((r) => r.before));
+      const T = AN.total, used = Object.values(d).reduce((a, v) => a + v, 0), pool = T - used;
+      const sc = Math.max(4, ...Object.values(d), ...p.rows.map((r) => r.before)) + .2;
       let gain = 0, known = true;
       box.querySelectorAll('.step').forEach((st) => {
-        const h = d[st.dataset.code];
+        const isT = st.dataset.code === '__total', h = isT ? T : d[st.dataset.code];
         st.querySelector('output').textContent = h + ' ч';
-        st.querySelector('[data-d="-1"]').disabled = h <= 0;
-        st.querySelector('[data-d="1"]').disabled = pool <= 0;
+        st.querySelector('[data-d="-1"]').disabled = isT ? T <= TMIN : h <= 0;
+        st.querySelector('[data-d="1"]').disabled = isT ? T >= TMAX : pool <= 0;
       });
-      const v = +pv.dataset.v, show = (el, on) => { el.style.opacity = on ? 1 : 0; };
+      box.querySelector('.total-note').textContent = T === p.total_hours ? 'как в плане' : (T > p.total_hours ? 'на ' + (T - p.total_hours) + ' ч больше плана' : 'на ' + (p.total_hours - T) + ' ч меньше плана; лишние часы сняты с лучше освоенных тем');
+      const v = +pv.dataset.v, maxT = Math.max(p.total_hours, T);
       p.rows.forEach((r) => {
-        const h = d[r.goal_code], b = r.before, q = CSS.escape(r.goal_code), parts = [Math.min(h, b), Math.max(0, h - b), Math.max(0, b - h)];
+        const h = d[r.goal_code], b = r.before, q = CSS.escape(r.goal_code);
         if (v === 0) {
-          const segs = pv.querySelectorAll('.hp[data-code="' + q + '"] .seg'), w = (x) => x > 0 ? 'calc(' + (x / (sc + .2) * 100) + '% - 3px)' : '0px';
-          parts.forEach((x, k) => { segs[k].style.width = w(x); show(segs[k], x > 0); });
-        } else if (v === 1) {
-          const col = pv.querySelector('.col[data-code="' + q + '"]'), px = (x) => (x / sc * 150) + 'px';
-          const was = col.querySelector('.cb.was'), now = col.querySelector('.cb.now');
-          was.querySelector('.seg').style.height = px(b); was.querySelector('em').textContent = b + ' ч';
-          now.querySelector('em').textContent = h + ' ч';
-          [['.base', parts[0]], ['.moved', parts[1]], ['.ghost', parts[2]]].forEach(([c, x]) => { const sg = now.querySelector('.seg' + c); sg.style.height = px(x); sg.style.marginTop = x > 0 ? '3px' : '0px'; show(sg, x > 0); });
-        } else if (v === 2) {
+          const sg = pv.querySelector('.hp[data-code="' + q + '"] .seg');
+          sg.style.width = h > 0 ? 'calc(' + (h / sc * 100) + '% - 3px)' : '0px'; sg.style.opacity = h > 0 ? 1 : 0;
+        } else {
           pv.querySelectorAll('.sbar [data-code="' + q + '"]').forEach((sg) => {
             const x = sg.parentElement.classList.contains('was') ? b : h;
             sg.style.flexGrow = x; sg.style.borderRightWidth = x > 0 ? '3px' : '0px';
             sg.querySelector('em').textContent = x > 0 ? x + ' ч' : '';
           });
-        } else if (v === 3) {
-          const row = pv.querySelector('.dm[data-code="' + q + '"]'), at = (x) => (x / sc * 100) + '%';
-          row.querySelector('.dot.was').style.left = at(b); row.querySelector('.dot.now').style.left = at(h);
-          const lk = row.querySelector('.dlink');
-          lk.style.left = at(Math.min(b, h)); lk.style.width = (Math.abs(h - b) / sc * 100) + '%';
-          lk.className = 'dlink' + (h > b ? ' up' : h < b ? ' down' : '');
         }
         const g = topicGph(r.goal_code);
         if (h !== b) { if (g == null) known = false; else gain += (h - b) * g; }
       });
-      if (v === 2) { const fr = pv.querySelector('.free'); fr.style.flexGrow = pool; fr.style.borderRightWidth = '0px'; show(fr, pool > 0); fr.querySelector('em').textContent = pool > 0 ? 'свободно ' + pool + ' ч' : ''; }
-      if (v === 3) {
-        const ax = pv.querySelector('.daxis');
-        if (+ax.dataset.sc !== sc) { ax.dataset.sc = sc; ax.innerHTML = Array.from({ length: sc + 1 }, (_, k) => '<span style="left:' + (k / sc * 100) + '%">' + k + ' ч</span>').join(''); }
+      if (v === 1) {
+        const fr = pv.querySelector('.free'); fr.style.flexGrow = pool; fr.style.opacity = pool > 0 ? 1 : 0; fr.querySelector('em').textContent = pool > 0 ? pool + ' ч' : ''; fr.title = 'Свободно ' + pool + ' ч';
+        pv.querySelector('.sbar.was').style.width = (p.total_hours / maxT * 100) + '%';
+        pv.querySelector('.sbar.now').style.width = (T / maxT * 100) + '%';
       }
       const pl = box.querySelector('.pool');
-      pl.textContent = pool > 0 ? 'Свободно ' + pool + ' ч: добавьте их к теме' : 'Распределены все ' + p.total_hours + ' ч';
+      pl.textContent = pool > 0 ? 'Свободно ' + pool + ' ч: добавьте их к теме' : 'Распределены все ' + T + ' ч';
       pl.classList.toggle('free', pool > 0);
       const moved = p.rows.filter((r) => d[r.goal_code] !== r.before);
       box.querySelector('.hp-gain').textContent = !moved.length ? 'Часы как в исходном плане, изменений нет.'
-        : (known ? 'Если сложить по темам, ожидаемый прирост меняется примерно на ' + sgn(gain) + ' балла' : 'Для части тем нет данных о приросте за час') +
+        : (known ? 'По сравнению с исходными часами ожидаемый прирост, если сложить по темам, меняется примерно на ' + sgn(gain) + ' балла' : 'Для части тем нет данных о приросте за час') +
           '. Считаем, что каждый час по теме даёт её средний прирост за 1 ч.' + (pool > 0 ? ' Ещё ' + pool + ' ч не распределены.' : '');
     };
     const loadAnalysis = async () => {
@@ -1210,9 +1165,15 @@
     const box = (r, rad) => ({ top: r.top + 'px', left: r.left + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: rad, right: 'auto', bottom: 'auto', margin: '0px' });
     const backdrop = (from, to, ms) => { try { help.animate([{ opacity: from }, { opacity: to }], { duration: ms, pseudoElement: '::backdrop', fill: 'forwards' }); } catch (e) { /* старый браузер: без анимации фона */ } };
     let helpBusy = false;
+    // убираем все следы анимаций: справка всегда открывается видимой, кнопка всегда возвращается
+    const resetHelp = () => {
+      [help, hin, hq].forEach((el) => el.getAnimations().forEach((x) => x.cancel()));
+      try { help.getAnimations({ subtree: true }).forEach((x) => x.cancel()); } catch (e) { /* старый браузер */ }
+      help.classList.remove('morph'); qb.style.visibility = ''; helpBusy = false;
+    };
     const openHelp = () => {
       if (help.open || helpBusy) return;
-      helpBusy = true;
+      resetHelp(); helpBusy = true;
       const b = qb.getBoundingClientRect();
       help.showModal(); help.scrollTop = 0; help.classList.add('morph');
       const d = help.getBoundingClientRect();
@@ -1229,19 +1190,16 @@
       const scrolled = help.scrollTop > 0;
       hin.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(8px)' }], { duration: scrolled ? 160 : 120, easing: 'ease-in', fill: 'forwards' });
       setTimeout(() => {
+        if (!help.open) return resetHelp();
         help.scrollTop = 0; help.classList.add('morph');
         const d = help.getBoundingClientRect(), b = qb.getBoundingClientRect();
         const a = help.animate([box(d, '26px'), box(b, '12px')], { duration: 520, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards' });
         hq.animate([{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1 }], { duration: 520, fill: 'forwards' });
         backdrop(1, 0, 520);
-        a.onfinish = () => {
-          qb.style.visibility = '';
-          help.close(); help.classList.remove('morph');
-          help.getAnimations({ subtree: true }).forEach((x) => x.cancel());
-          helpBusy = false;
-        };
+        a.onfinish = () => { help.close(); resetHelp(); };
       }, scrolled ? 160 : 40);
     };
+    help.addEventListener('close', resetHelp);
     qb.addEventListener('click', openHelp);
     $('help-x').addEventListener('click', closeHelp);
     help.addEventListener('click', (e) => { if (e.target === help) closeHelp(); });
