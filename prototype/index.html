@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f3ee">
+  <meta name="description" content="Данные диагностики помогают методистам сравнивать результаты обучения и точнее планировать повторение тем.">
+  <title>Методика обучения на основе данных</title>
+  <style>
+    :root {
+      --paper: #f7f5f0;
+      --white: #fffefa;
+      --ink: #201a38;
+      --muted: #746f83;
+      --line: #e4e0eb;
+      --green: #6653df;
+      --green-dark: #282046;
+      --mint: #ffd36d;
+      --mint-soft: #fff0c9;
+      --blue: #e97867;
+      --blue-soft: #ffe6e0;
+      --coral: #e97867;
+      --shadow: 0 24px 70px rgba(15, 45, 40, .10);
+      --radius-lg: 30px;
+      --radius-md: 20px;
+      --radius-sm: 13px;
+      --sans: Inter, "Segoe UI", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .shell { width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      width: 7px; height: 7px; content: ""; border-radius: 99px; background: var(--green);
+      box-shadow: 0 0 0 4px rgba(20,108,91,.10);
+    }
+
+    .nav-wrap { padding: 19px 0 8px; }
+    .nav {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 0 10px 0 20px;
+      background: rgba(255,254,250,.82);
+      border: 1px solid rgba(16,45,42,.08);
+      border-radius: 18px;
+      box-shadow: 0 8px 28px rgba(16,45,42,.035);
+      backdrop-filter: blur(14px);
+    }
+    .wordmark { display: flex; align-items: center; gap: 11px; min-width: 210px; }
+    .mark {
+      width: 35px; height: 35px; display: grid; place-items: center; border-radius: 11px;
+      color: var(--mint); background: var(--green-dark);
+    }
+    .wordmark span:last-child { font-size: 12px; font-weight: 800; letter-spacing: .08em; line-height: 1.05; }
+    .wordmark small { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .11em; }
+    .nav-links { display: flex; align-items: center; gap: 29px; color: #526762; font-size: 13px; font-weight: 650; }
+    .nav-links a { transition: color .2s ease; }
+    .nav-links a:hover { color: var(--green); }
+    .nav-cta, .button {
+      min-height: 47px; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      border: 0; border-radius: 13px; padding: 0 18px; background: var(--green); color: white;
+      font-size: 13px; font-weight: 750; cursor: pointer; transition: transform .35s cubic-bezier(.22,.65,.3,1), box-shadow .35s ease, background .25s ease;
+    }
+    .nav-cta:hover, .button:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .button-light { color: var(--ink); background: var(--white); border: 1px solid var(--line); }
+    .button-light:hover { color: var(--green); background: white; border-color: #a9c6b7; }
+    .button-mint { color: var(--ink); background: var(--mint); }
+    .button-mint:hover { color: var(--ink); background: #d7f79c; }
+    .nav-cta, .hero-actions .button:not(.button-light), .closing-card .button { animation: cta-drift 7s ease-in-out infinite; }
+
+    .hero { padding: 59px 0 42px; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(450px, 1.05fr); align-items: center; gap: 58px; }
+    .hero-copy { padding: 4px 0 17px; }
+    .hero h1 {
+      max-width: 590px; margin: 23px 0 19px; font-size: clamp(46px, 5.5vw, 68px); line-height: 1.02;
+      letter-spacing: -.055em; font-weight: 760;
+    }
+    .hero h1 em { color: var(--green); font-style: normal; }
+    .hero-lead { max-width: 465px; margin: 0; color: #536965; font-size: 17px; line-height: 1.7; }
+    .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 11px; margin: 28px 0 22px; }
+    .trust-line { display: flex; align-items: center; gap: 12px; color: #71827d; font-size: 11px; }
+    .demo-stamp { padding: 7px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--white); color: #716a82; font-size: 8px; font-weight: 800; letter-spacing: .06em; }
+    .avatars { display: flex; padding-left: 2px; }
+    .avatars b {
+      width: 27px; height: 27px; display: grid; place-items: center; margin-left: -3px; border: 2px solid var(--paper);
+      border-radius: 50%; background: #f2c5a1; color: #674b3e; font-size: 8px;
+    }
+    .avatars b:nth-child(2) { background: #c2d7c3; color: #275147; }
+    .avatars b:nth-child(3) { background: #d7cdf6; color: #514577; }
+    .avatars b:nth-child(4) { background: #f1d881; color: #6a5720; }
+
+    .hero-art {
+      position: relative; min-height: 495px; display: grid; place-items: center; overflow: hidden; border: 1px solid #e6e0eb; border-radius: 24px;
+      background: linear-gradient(145deg, #f0edf4 0%, #f5f2f7 62%, #f8f0ed 100%);
+      animation: art-enter .65s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .orb { display: none; }
+    .dashboard {
+      position: relative; width: min(91%, 525px); padding: 18px; border: 1px solid rgba(255,255,255,.88);
+      border-radius: 17px; background: rgba(255,254,250,.98); box-shadow: 0 16px 42px rgba(32,27,57,.08);
+      animation: card-enter .6s .08s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .dash-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 2px 17px; }
+    .dash-title { font-size: 12px; font-weight: 800; }
+    .dash-sub { margin-top: 5px; color: #7b8d87; font-size: 9px; }
+    .select-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 9px; border: 1px solid #e1e8e2; border-radius: 9px; color: #576b65; font-size: 9px; font-weight: 700; }
+    .select-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .goal-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border-radius: 12px; background: #f2f5ef; }
+    .goal-kicker { color: #71827d; font-size: 8px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .goal-name { margin-top: 4px; font-size: 11px; font-weight: 800; }
+    .goal-code { flex: none; padding: 7px 8px; border: 1px solid #dbe4d9; border-radius: 8px; color: var(--green); font-size: 9px; font-weight: 800; }
+    .compare { margin-top: 15px; }
+    .compare-head { display: flex; justify-content: space-between; margin: 0 0 10px; color: #758680; font-size: 8px; font-weight: 750; text-transform: uppercase; letter-spacing: .075em; }
+    .edition { margin: 10px 0 12px; }
+    .edition-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 10px; font-weight: 760; }
+    .edition-head span:last-child { color: #334d47; }
+    .meter { height: 9px; overflow: hidden; border-radius: 8px; background: #e8ede6; }
+    .meter i { display: block; height: 100%; border-radius: inherit; background: var(--blue); transform-origin: left center; animation: bar-fill 1.15s .65s cubic-bezier(.16,1,.3,1) both; }
+    .edition-b .meter i { background: var(--green); }
+    .edition-foot { display: flex; justify-content: space-between; margin-top: 5px; color: #8a9993; font-size: 8px; }
+    .dash-bottom { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 9px; margin-top: 16px; padding: 12px; border-radius: 12px; background: var(--mint-soft); }
+    .dash-bottom strong { display: block; font-size: 10px; }
+    .dash-bottom small { display: block; margin-top: 4px; color: #5c7468; font-size: 8px; }
+    .hour-pill { display: grid; place-items: center; min-width: 54px; min-height: 47px; border-radius: 10px; background: var(--green-dark); color: white; }
+    .hour-pill b { font-size: 16px; line-height: 1; }
+    .hour-pill small { font-size: 7px; }
+    @keyframes art-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes card-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes bar-fill { from { transform: scaleX(.02); } to { transform: scaleX(1); } }
+
+    .signal-row { padding: 15px 0 60px; }
+    .signals { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .signal { display: flex; align-items: center; gap: 14px; padding: 22px 24px; }
+    .signal + .signal { border-left: 1px solid var(--line); }
+    .signal-num { color: var(--green); font-size: 23px; font-weight: 800; letter-spacing: -.05em; }
+    .signal-copy { color: #6d7e78; font-size: 11px; line-height: 1.4; }
+    .signal-copy strong { display: block; margin-bottom: 3px; color: var(--ink); font-size: 12px; }
+
+    .section { padding: 82px 0; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 33px; }
+    .section h2 { max-width: 610px; margin: 15px 0 0; font-size: clamp(34px, 4vw, 50px); line-height: 1.04; letter-spacing: -.055em; }
+    .section-intro { max-width: 340px; margin: 0 0 4px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .feature-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+    .feature-card { min-height: 230px; padding: 25px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--white); transition: .25s ease; }
+    .feature-card:hover { transform: translateY(-4px); border-color: #acc9b6; box-shadow: 0 18px 36px rgba(16,45,42,.07); }
+    .icon-tile { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; background: var(--mint-soft); color: var(--green); }
+    .feature-card:nth-child(2) .icon-tile { background: var(--blue-soft); color: var(--blue); }
+    .feature-card:nth-child(3) .icon-tile { background: #fee9df; color: #bd5e49; }
+    .feature-card h3 { margin: 22px 0 9px; font-size: 16px; letter-spacing: -.025em; }
+    .feature-card p { max-width: 290px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+
+    .compare-section { padding: 42px 0 90px; }
+    .compare-panel {
+      display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); gap: 45px; align-items: center;
+      padding: 42px; border-radius: 28px; background: var(--green-dark); color: white; overflow: hidden; position: relative;
+    }
+    .compare-panel::after { content: ""; position: absolute; width: 380px; height: 380px; right: -140px; top: -190px; border-radius: 50%; border: 1px solid rgba(255,255,255,.16); box-shadow: 0 0 0 40px rgba(255,255,255,.025), 0 0 0 80px rgba(255,255,255,.025); }
+    .compare-panel .eyebrow { color: var(--mint); }
+    .compare-panel .eyebrow::before { background: var(--mint); box-shadow: 0 0 0 4px rgba(201,240,128,.14); }
+    .compare-panel h2 { max-width: 420px; margin: 17px 0 15px; font-size: clamp(34px, 4vw, 46px); letter-spacing: -.055em; line-height: 1.03; }
+    .compare-panel p { max-width: 400px; margin: 0; color: #b4cdc2; font-size: 13px; line-height: 1.75; }
+    .comparison-widget { z-index: 1; padding: 20px; border-radius: 20px; color: var(--ink); background: var(--white); box-shadow: 0 20px 60px rgba(0,0,0,.18); }
+    .widget-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .widget-head strong { font-size: 12px; }
+    .demo-tag { padding: 6px 8px; border-radius: 7px; color: #61716c; background: #edf1ea; font-size: 8px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .table-head, .table-row { display: grid; grid-template-columns: 1.3fr .9fr .9fr .6fr; align-items: center; gap: 9px; }
+    .table-head { padding: 0 0 8px; color: #87948e; border-bottom: 1px solid #e6ebe5; font-size: 8px; font-weight: 750; }
+    .table-row { padding: 12px 0; border-bottom: 1px solid #edf0ea; font-size: 10px; }
+    .table-row:last-of-type { border: 0; }
+    .table-row strong { font-size: 10px; }
+    .score { display: flex; align-items: center; gap: 5px; font-weight: 750; }
+    .score i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .delta { justify-self: start; padding: 5px 6px; border-radius: 6px; background: #e8f4de; color: #3b6a37; font-size: 9px; font-weight: 800; }
+    .recommendation { display: flex; align-items: center; gap: 10px; margin-top: 13px; padding: 12px; border-radius: 11px; background: #e8f3d8; }
+    .recommendation .plus { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 8px; color: var(--green-dark); background: var(--mint); font-size: 17px; font-weight: 800; }
+    .recommendation b { display: block; color: var(--green-dark); font-size: 10px; }
+    .recommendation small { display: block; margin-top: 4px; color: #678071; font-size: 8px; }
+    .hour-shift { display: grid; grid-template-columns: 1fr 20px 1fr; align-items: center; gap: 7px; margin-top: 12px; padding: 10px 11px; border: 1px solid #e5eae2; border-radius: 10px; background: #fafbf7; }
+    .hour-shift div small { display: block; color: #7a8983; font-size: 8px; }
+    .hour-shift div strong { display: block; margin-top: 5px; font-size: 10px; }
+    .hour-shift div strong i { margin-left: 4px; color: var(--green); font-size: 9px; font-style: normal; }
+    .hour-shift .shift-arrow { color: #94a39b; font-size: 14px; text-align: center; }
+    .widget-footnote { margin: 10px 1px 0; color: #87948e; font-size: 8px; line-height: 1.5; }
+
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; counter-reset: step; }
+    .step { position: relative; min-height: 192px; padding: 23px; border-radius: var(--radius-md); background: #e8ece4; counter-increment: step; }
+    .step::before { content: "0" counter(step); display: block; margin-bottom: 25px; color: var(--green); font-size: 11px; font-weight: 850; letter-spacing: .1em; }
+    .step h3 { margin: 0 0 9px; font-size: 15px; letter-spacing: -.025em; }
+    .step p { max-width: 295px; margin: 0; color: #667a73; font-size: 11px; line-height: 1.65; }
+    .step-arrow { position: absolute; top: 22px; right: 22px; color: #92a49b; }
+
+    .install-section { padding: 76px 0; }
+    .install-panel { display: grid; grid-template-columns: 1fr .9fr; align-items: center; gap: 40px; padding: 42px; border: 1px solid #dce4dc; border-radius: 28px; background: #fffefa; }
+    .install-panel h2 { margin: 15px 0 13px; font-size: clamp(34px, 4vw, 46px); letter-spacing: -.055em; line-height: 1.04; }
+    .install-panel p { max-width: 440px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .platforms { display: grid; grid-template-columns: repeat(2,1fr); gap: 11px; }
+    .platform {
+      min-height: 106px; display: flex; align-items: center; gap: 13px; padding: 16px; text-align: left;
+      border: 1px solid var(--line); border-radius: 15px; background: var(--white); cursor: pointer; transition: .2s ease;
+    }
+    .platform:hover { border-color: #9fc4af; background: #f7faf3; transform: translateY(-2px); }
+    .platform-icon { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 10px; background: #edf1ea; color: var(--green); }
+    .platform b { display: block; font-size: 11px; }
+    .platform small { display: block; margin-top: 5px; color: #7d8b84; font-size: 9px; }
+    .install-note { margin-top: 12px; color: #89958f; font-size: 9px; line-height: 1.5; }
+
+    .learning-section { padding: 83px 0; background: #ebece6; }
+    .course-grid { display: grid; grid-template-columns: 1.08fr .92fr; gap: 14px; }
+    .course-card { position: relative; min-height: 275px; padding: 27px; border-radius: 22px; background: var(--white); overflow: hidden; }
+    .course-card.primary { color: white; background: #5572df; }
+    .course-card.primary::after { content: ""; position: absolute; width: 230px; height: 230px; right: -65px; bottom: -98px; border: 1px solid rgba(255,255,255,.34); border-radius: 50%; box-shadow: 0 0 0 23px rgba(255,255,255,.08), 0 0 0 47px rgba(255,255,255,.05); }
+    .course-label { display: inline-flex; padding: 7px 9px; border-radius: 7px; color: #53754b; background: #eaf5d9; font-size: 8px; font-weight: 850; text-transform: uppercase; letter-spacing: .09em; }
+    .primary .course-label { color: #edf1ff; background: rgba(255,255,255,.16); }
+    .course-card h3 { max-width: 380px; margin: 22px 0 11px; font-size: 24px; line-height: 1.08; letter-spacing: -.045em; }
+    .course-card p { max-width: 385px; margin: 0; color: #70817b; font-size: 11px; line-height: 1.7; }
+    .course-card.primary p { color: #e0e7ff; }
+    .course-meta { display: flex; gap: 16px; margin-top: 22px; color: #778781; font-size: 9px; font-weight: 700; }
+    .course-card.primary .course-meta { color: #dbe2ff; }
+    .course-link { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; margin-top: 21px; font-size: 10px; font-weight: 800; }
+    .course-link svg { transition: transform .2s; }
+    .course-link:hover svg { transform: translateX(3px); }
+
+    .closing { padding: 74px 0 83px; }
+    .closing-card { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 33px 36px; border-radius: 23px; background: var(--mint); }
+    .closing-card h2 { margin: 0; max-width: 540px; font-size: clamp(27px, 3vw, 38px); letter-spacing: -.055em; line-height: 1.05; }
+    .closing-card p { margin: 9px 0 0; color: #52715f; font-size: 11px; }
+    .closing-card .button { flex: none; color: white; background: var(--green-dark); }
+    .closing-card .button:hover { background: var(--green); }
+    footer { padding: 23px 0 29px; border-top: 1px solid var(--line); color: #81918a; font-size: 10px; }
+    .footer-row { display: flex; justify-content: space-between; gap: 20px; }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a:hover { color: var(--green); }
+    .toast {
+      position: fixed; z-index: 10; left: 50%; bottom: 22px; width: min(420px, calc(100% - 32px));
+      padding: 14px 17px; border: 1px solid rgba(255,255,255,.16); border-radius: 13px;
+      background: #183d35; color: white; box-shadow: var(--shadow); font-size: 12px; line-height: 1.5;
+      opacity: 0; pointer-events: none; transform: translate(-50%, 15px); transition: .25s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .reveal { opacity: 0; transform: translateY(16px); transition: opacity .75s ease, transform .75s cubic-bezier(.22,.65,.3,1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .feature-card:nth-child(2), .step:nth-child(2), .course-card:nth-child(2) { transition-delay: .08s; }
+    .feature-card:nth-child(3), .step:nth-child(3) { transition-delay: .16s; }
+    @keyframes cta-drift { 0%,100% { translate: 0 0; } 50% { translate: 0 -1px; } }
+
+    @media (max-width: 920px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 34px; }
+      .hero-copy { max-width: 720px; }
+      .hero-art { min-height: 445px; }
+      .compare-panel { grid-template-columns: 1fr; gap: 29px; }
+      .compare-panel p { max-width: 600px; }
+      .install-panel { grid-template-columns: 1fr; gap: 28px; }
+    }
+    @media (max-width: 680px) {
+      .shell { width: min(100% - 30px, 520px); }
+      .nav-wrap { padding-top: 10px; }
+      .nav { min-height: 60px; padding: 0 8px 0 13px; }
+      .wordmark { min-width: auto; }
+      .wordmark span:last-child { font-size: 10px; }
+      .wordmark small { font-size: 8px; }
+      .mark { width: 31px; height: 31px; }
+      .nav-links { display: none; }
+      .nav-cta { min-height: 40px; padding: 0 12px; font-size: 11px; }
+      .hero { padding: 42px 0 24px; }
+      .hero h1 { margin-top: 18px; font-size: clamp(42px, 12vw, 58px); }
+      .hero-lead { font-size: 15px; }
+      .hero-actions { margin: 22px 0 18px; }
+      .hero-art { min-height: 376px; border-radius: 24px; }
+      .dashboard { width: 94%; padding: 13px; border-radius: 17px; }
+      .note-top { top: 9px; right: 9px; }
+      .note-bottom { bottom: 10px; left: 9px; }
+      .float-note { padding: 8px 9px; }
+      .float-note .note-icon { width: 23px; height: 23px; }
+      .signal-row { padding-bottom: 32px; }
+      .signals { grid-template-columns: 1fr; }
+      .signal { padding: 15px 3px; }
+      .signal + .signal { border-left: 0; border-top: 1px solid var(--line); }
+      .section { padding: 57px 0; }
+      .section-head { display: block; margin-bottom: 23px; }
+      .section h2 { font-size: 37px; }
+      .section-intro { margin-top: 14px; }
+      .feature-grid, .steps, .course-grid { grid-template-columns: 1fr; }
+      .feature-card { min-height: 0; padding: 21px; }
+      .feature-card h3 { margin-top: 17px; }
+      .compare-section { padding: 15px 0 58px; }
+      .compare-panel { padding: 27px 20px; border-radius: 22px; }
+      .compare-panel h2 { font-size: 37px; }
+      .comparison-widget { padding: 14px; }
+      .table-head, .table-row { grid-template-columns: 1.2fr .85fr .85fr .55fr; gap: 5px; }
+      .table-head { font-size: 7px; }
+      .table-row { font-size: 9px; }
+      .table-row strong { font-size: 9px; }
+      .delta { font-size: 8px; }
+      .step { min-height: 158px; }
+      .step::before { margin-bottom: 19px; }
+      .install-section { padding: 55px 0; }
+      .install-panel { padding: 27px 20px; border-radius: 22px; }
+      .install-panel h2 { font-size: 37px; }
+      .platforms { grid-template-columns: 1fr 1fr; }
+      .platform { min-height: 94px; padding: 11px; gap: 9px; }
+      .platform-icon { width: 30px; height: 30px; }
+      .platform b { font-size: 10px; }
+      .course-card { min-height: 240px; padding: 22px; }
+      .course-card h3 { font-size: 22px; }
+      .closing { padding: 55px 0 60px; }
+      .closing-card { display: block; padding: 25px 22px; }
+      .closing-card .button { margin-top: 20px; }
+      .footer-row { display: block; }
+      .footer-links { margin-top: 13px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; translate: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav-wrap">
+    <nav class="nav shell" aria-label="Главная навигация">
+      <a class="wordmark" href="#top" aria-label="Главная">
+        <span class="mark" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M4 17.5 9.1 12l3.5 3.3L20 7" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.8 7H20v4.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span>УЧЕБНАЯ АНАЛИТИКА<small>ДЛЯ МЕТОДИСТОВ</small></span>
+      </a>
+      <div class="nav-links">
+        <a href="#solution">Возможности</a>
+        <a href="#method">Как работает</a>
+        <a href="#install">Приложение</a>
+        <a href="#learning">Обучение</a>
+      </div>
+      <a class="nav-cta" href="#demo">Посмотреть демо <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="shell hero-grid">
+          <div class="hero-copy reveal">
+          <span class="eyebrow">Планирование на основе данных</span>
+          <h1>Понимайте,<br>где нужен <em>ещё час.</em></h1>
+          <p class="hero-lead">Соберите результаты диагностики в одну картину, сравните учебные материалы и распределите время повторения с уверенностью.</p>
+          <div class="hero-actions">
+            <a class="button" href="#demo">Смотреть демо <span aria-hidden="true">↗</span></a>
+            <a class="button button-light" href="#learning">Обучение для методистов</a>
+          </div>
+          <div class="trust-line"><span class="demo-stamp">ДЕМО · 5 КЛАСС</span><span>Пример на синтетических данных по математике</span></div>
+        </div>
+
+        <div class="hero-art" aria-label="Демонстрационная аналитика сравнения двух изданий учебника">
+          <div class="dashboard">
+            <div class="dash-top">
+              <div><div class="dash-title">Освоение учебных целей</div><div class="dash-sub">Математика · 5 класс · 4 класса</div></div>
+              <span class="select-chip"><i></i> Диагностика 2026</span>
+            </div>
+            <div class="goal-card">
+              <div><div class="goal-kicker">Цель обучения</div><div class="goal-name">Сравнение обыкновенных дробей</div></div>
+              <span class="goal-code">5.1.2.16</span>
+            </div>
+            <div class="compare">
+              <div class="compare-head"><span>Достигли порога освоения</span><span>n = 64</span></div>
+              <div class="edition edition-a">
+                <div class="edition-head"><span>Издание A</span><span>68%</span></div>
+                <div class="meter"><i style="width:68%"></i></div>
+                <div class="edition-foot"><span>Входной результат 53%</span><span>+15 п.п.</span></div>
+              </div>
+              <div class="edition edition-b">
+                <div class="edition-head"><span>Издание B</span><span>82%</span></div>
+                <div class="meter"><i style="width:82%"></i></div>
+                <div class="edition-foot"><span>Входной результат 55%</span><span>+27 п.п.</span></div>
+              </div>
+            </div>
+            <div class="dash-bottom">
+              <div><strong>Рекомендация по учебному плану</strong><small>Добавить повторение дробей в пределах годового времени</small></div>
+              <span class="hour-pill"><b>+1</b><small>УЧЕБНЫЙ ЧАС</small></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="signal-row shell" aria-label="Кратко о платформе">
+      <div class="signals">
+        <div class="signal"><span class="signal-num">01</span><span class="signal-copy"><strong>Данные диагностики</strong>От результатов — к целям обучения</span></div>
+        <div class="signal"><span class="signal-num">02</span><span class="signal-copy"><strong>Сравнение изданий</strong>С учётом контекста и выборки</span></div>
+        <div class="signal"><span class="signal-num">03</span><span class="signal-copy"><strong>Планирование часов</strong>Прозрачное решение по каждой теме</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="solution">
+      <div class="shell">
+        <div class="section-head reveal">
+          <div><span class="eyebrow">Инструменты методиста</span><h2>Из диагностики —<br>в понятное решение.</h2></div>
+          <p class="section-intro">Меньше ручных таблиц. Больше ясности о том, что уже усвоено, а что стоит закрепить.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card reveal">
+            <span class="icon-tile" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M5 19V9m7 10V5m7 14v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 21h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+            <h3>Находите трудные цели</h3><p>Увидьте долю учеников, которые достигли порога освоения, и размер выборки по каждой учебной цели.</p>
+          </article>
+          <article class="feature-card reveal">
+            <span class="icon-tile" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v17H6.5A2.5 2.5 0 0 0 4 22V5.5Zm16 0A2.5 2.5 0 0 0 17.5 3H13v17h4.5A2.5 2.5 0 0 1 20 22V5.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+            <h3>Сравнивайте издания честно</h3><p>Сопоставьте прирост результатов у близких по старту классов, обучавшихся на одном языке.</p>
+          </article>
+          <article class="feature-card reveal">
+            <span class="icon-tile" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.5 3"/></svg></span>
+            <h3>Перераспределяйте время</h3><p>Проверьте план «до и после» и обоснуйте дополнительный час результатами диагностики.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="compare-section" id="demo">
+      <div class="shell">
+        <div class="compare-panel reveal">
+          <div>
+            <span class="eyebrow">Пример: тема о дробях</span>
+            <h2>Один час — туда, где он нужнее.</h2>
+            <p>Сравнение учебных изданий помогает увидеть разницу в освоении темы. Методист сохраняет общий фонд времени и переносит час повторения на цель с более низким результатом.</p>
+          </div>
+          <div class="comparison-widget">
+            <div class="widget-head"><strong>Сравнение результатов по цели</strong><span class="demo-tag">Демо-данные</span></div>
+            <div class="table-head"><span>Издание</span><span>На входе</span><span>Итог</span><span>Прирост</span></div>
+            <div class="table-row"><strong>Издание A</strong><span>53%</span><span class="score"><i></i>68%</span><span class="delta">+15 п.п.</span></div>
+            <div class="table-row"><strong>Издание B</strong><span>55%</span><span class="score"><i></i>82%</span><span class="delta">+27 п.п.</span></div>
+            <div class="hour-shift" aria-label="План до и после переноса часа">
+              <div><small>Десятичные дроби</small><strong>4 ч <i>→ 3 ч</i></strong></div>
+              <span class="shift-arrow" aria-hidden="true">↔</span>
+              <div><small>Обыкновенные дроби</small><strong>2 ч <i>→ 3 ч</i></strong></div>
+            </div>
+            <div class="recommendation"><span class="plus">+</span><span><b>Перенести 1 час на повторение дробей</b><small>Низкий итог по цели 5.1.2.16 · по 32 ученика на издание</small></span></div>
+            <p class="widget-footnote">Данные синтетические и показывают принцип работы прототипа. Результаты сами по себе не доказывают причинный эффект учебника.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="method">
+      <div class="shell">
+        <div class="section-head reveal">
+          <div><span class="eyebrow">Простой рабочий процесс</span><h2>Три шага до<br>нового плана.</h2></div>
+          <p class="section-intro">Система собирает факты в одном месте, а решение остаётся прозрачным для методиста и команды.</p>
+        </div>
+        <div class="steps">
+          <article class="step reveal"><span class="step-arrow" aria-hidden="true">↗</span><h3>Загрузите диагностику</h3><p>Добавьте код цели, класс, язык обучения, издание, фактические часы и входной с итоговым баллом.</p></article>
+          <article class="step reveal"><span class="step-arrow" aria-hidden="true">↗</span><h3>Сопоставьте классы</h3><p>Проверьте стартовые результаты и выборки, чтобы сравнение было понятным и аккуратным.</p></article>
+          <article class="step reveal"><span class="step-arrow" aria-hidden="true">↗</span><h3>Обновите план</h3><p>Посмотрите распределение до и после, объяснение рекомендации и темы, откуда переносится час.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="install-section" id="install">
+      <div class="shell">
+        <div class="install-panel reveal">
+          <div>
+            <span class="eyebrow">Приложение</span>
+            <h2>Работайте там,<br>где планируете.</h2>
+            <p>Установите приложение на компьютер методиста, чтобы собирать анализы и возвращаться к плану в удобное время.</p>
+          </div>
+          <div>
+            <div class="platforms">
+              <button class="platform android-platform" type="button" data-toast="Android-версия показана в прототипе. APK подключим после сборки приложения."><span class="platform-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7.2 3.8 5.8 1.5a.6.6 0 0 1 1-.6l1.5 2.5a9 9 0 0 1 7.4 0l1.5-2.5a.6.6 0 1 1 1 .6l-1.4 2.3A8.4 8.4 0 0 1 21 10H3a8.4 8.4 0 0 1 4.2-6.2ZM8 6.6a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Zm8 0a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6ZM3 11.5h18v7a2 2 0 0 1-2 2h-1v2a1.5 1.5 0 0 1-3 0v-2H9v2a1.5 1.5 0 0 1-3 0v-2H5a2 2 0 0 1-2-2v-7Zm-2 1.2a1.5 1.5 0 0 1 3 0v4.8a1.5 1.5 0 0 1-3 0v-4.8Zm19 0a1.5 1.5 0 0 1 3 0v4.8a1.5 1.5 0 0 1-3 0v-4.8Z"/></svg></span><span><b>Приложение для Android</b><small>Android 10+ · APK</small></span></button>
+              <button class="platform guide-platform" type="button" data-toast="В прототипе показан сценарий установки. Инструкция будет доступна вместе с приложением."><span class="platform-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8"/><path d="M14 3v5h5M8 13h8M8 17h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b>Установка за минуту</b><small>Пошаговая инструкция</small></span></button>
+            </div>
+            <div class="install-note">Только Android. Установочный APK появится после сборки приложения.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="learning-section" id="learning">
+      <div class="shell">
+        <div class="section-head reveal">
+          <div><span class="eyebrow">Обучение</span><h2>Уверенность в данных<br>тоже можно освоить.</h2></div>
+          <p class="section-intro">Практические занятия помогут команде читать диагностику и переводить её в учебные решения.</p>
+        </div>
+        <div class="course-grid">
+          <article class="course-card primary reveal">
+            <span class="course-label">Практикум · для методистов</span>
+            <h3>От школьной диагностики к учебному плану</h3>
+            <p>Разберитесь, как сравнивать цели обучения, замечать пробелы и аргументировать распределение часов.</p>
+            <div class="course-meta"><span>3 модуля</span><span>Практика на примере дробей</span></div>
+            <a class="course-link" href="#contact">Посмотреть программу <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </article>
+          <article class="course-card reveal">
+            <span class="course-label">Мини-курс · командный формат</span>
+            <h3>Сравнение учебных материалов</h3>
+            <p>Свяжите задания из разных изданий с программными целями и результатами учеников.</p>
+            <div class="course-meta"><span>2 занятия</span><span>Шаблоны для разбора</span></div>
+            <a class="course-link" href="#contact">Посмотреть программу <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing" id="contact">
+      <div class="shell">
+        <div class="closing-card reveal">
+          <div><h2>Пусть каждый учебный час работает на результат.</h2><p>Посмотрите, как это может выглядеть на данных о дробях.</p></div>
+          <a class="button" href="#demo">Открыть демонстрацию <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell footer-row"><span>Методика обучения на основе данных · Демонстрационный прототип</span><div class="footer-links"><a href="#solution">Возможности</a><a href="#install">Приложение</a><a href="#learning">Обучение</a></div></div>
+  </footer>
+  <div class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const toast = document.querySelector('.toast');
+    let toastTimer;
+    document.querySelectorAll('[data-toast]').forEach((button) => {
+      button.addEventListener('click', () => {
+        toast.textContent = button.dataset.toast;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 3600);
+      });
+    });
+
+    const revealItems = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: .12 });
+      revealItems.forEach((item) => observer.observe(item));
+    } else {
+      revealItems.forEach((item) => item.classList.add('visible'));
+    }
+  </script>
+</body>
+</html>
