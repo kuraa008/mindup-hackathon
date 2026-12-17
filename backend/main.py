@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 import analytics
 import recommend
 import schedule
+import yearplan
 
 warnings.filterwarnings("ignore", message="pandas only supports SQLAlchemy")
 load_dotenv()
@@ -60,7 +61,8 @@ def root():
             "endpoints": ["/api/goals", "/api/compare?goal=5.1.2.16", "/api/plan", "/api/analysis", "/api/recommend",
                           "/api/compare_all", "/api/teachers", "/api/schedule", "/api/schedule/history",
                           "POST /api/schedule/apply", "POST /api/schedule/set", "POST /api/schedule/reset",
-                          "/api/schedule/export.xlsx", "POST /api/explain"]}
+                          "/api/schedule/export.xlsx", "/api/year/teachers", "/api/year/schedule?teacher_id=1",
+                          "POST /api/explain"]}
 
 
 @app.get("/api/goals")
@@ -202,6 +204,25 @@ def schedule_export(teacher_id: Optional[int] = None):
     return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
+
+
+# ---------------------------------------------------------------- годовой график учителей (раздел «График»)
+@app.get("/api/year/teachers")
+def year_teachers():
+    """Учителя математики (условные) и их классы на 2026/2027 учебный год."""
+    return yearplan.teachers_list()
+
+
+@app.get("/api/year/schedule")
+def year_schedule(teacher_id: int):
+    """Годовой график учителя: все уроки сентябрь–май, сводка по классам и месяцам.
+    Темы — коды целей из goals, часы повторения 5 класса — план часов после переноса."""
+    df, g = load_data()
+    res = yearplan.year_schedule(teacher_id, g[["goal_code", "title"]].to_dict("records"),
+                                 analytics.hours_plan(df, g)["after"])
+    if res is None:
+        raise HTTPException(404, f"Учителя с id={teacher_id} нет")
+    return res
 
 
 # ---------- ИИ-объяснение для методиста ----------
