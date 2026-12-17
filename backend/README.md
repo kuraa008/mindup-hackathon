@@ -2,7 +2,9 @@
 
 Расчёты делает `analytics.py` (автор Jan-ky). Здесь лежит его **точная копия** из `data/analytics.py`, потому что Vercel собирает только папку `backend`. Обновить копию: `python sync_analytics.py`. Сам `data/analytics.py` не редактируем.
 
-Эндпоинты: `/api/goals`, `/api/compare?goal=5.1.2.16`, `/api/plan` (см. [docs/api-contract.md](../docs/api-contract.md)). Документация: `/docs`.
+Эндпоинты: `/api/goals`, `/api/compare?goal=5.1.2.16`, `/api/plan`, `/api/analysis`, `/api/recommend`, `POST /api/explain` (см. [docs/api-contract.md](../docs/api-contract.md)).
+
+`POST /api/explain` — объяснение ИИ. Нужна переменная окружения `ANTHROPIC_API_KEY` (локально в `.env`, на Vercel — Settings → Environment Variables). Без ключа отвечает 503, а дашборд показывает объяснение по правилам. Документация: `/docs`.
 Данные берутся из Neon (Postgres), если задан `DATABASE_URL`, иначе из `data/synthetic_math5.csv`.
 
 ## Запуск (PowerShell)
