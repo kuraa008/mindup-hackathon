@@ -12,6 +12,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 import analytics
+import recommend
 
 warnings.filterwarnings("ignore", message="pandas only supports SQLAlchemy")
 load_dotenv()
@@ -44,7 +45,7 @@ def load_data():
 @app.get("/")
 def root():
     return {"status": "ok", "docs": "/docs",
-            "endpoints": ["/api/goals", "/api/compare?goal=5.1.2.16", "/api/plan"]}
+            "endpoints": ["/api/goals", "/api/compare?goal=5.1.2.16", "/api/plan", "/api/analysis", "/api/recommend"]}
 
 
 @app.get("/api/goals")
@@ -66,3 +67,16 @@ def compare(goal: str = analytics.FOCUS_GOAL):
 def plan():
     df, g = load_data()
     return analytics.hours_plan(df, g)
+
+
+@app.get("/api/analysis")
+def analysis():
+    """Три анализа (темы, издания, тема x издание) и рекомендация часов."""
+    df, g = load_data()
+    return recommend.analysis(df, g)
+
+
+@app.get("/api/recommend")
+def recommend_hours():
+    df, g = load_data()
+    return recommend.recommendation(df, g)
