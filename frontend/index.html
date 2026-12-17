@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#282046">
+  <title>Дашборд методиста</title>
+  <meta name="claude:search" content="Дашборд для методиста по результатам диагностики математики 5 класса: трудные темы, сравнение двух изданий учебника и план часов повторения до и после переноса. Тёмная шапка с главным выводом, анимированные столбцы и блоки часов.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f7f5f0; --card: #fffefa; --ink: #1d1735; --muted: #5f5a72; --line: #e3dfea;
+      --violet: #6653df; --violet-soft: #ecE9fb; --night: #282046; --sun: #ffd36d; --sun-soft: #fff0c9;
+      --coral: #e2604c; --coral-soft: #fde6e1; --ok: #2f7a4f; --ok-soft: #e3f2e8;
+      --ease: cubic-bezier(.16,1,.3,1);
+    }
+    * { box-sizing: border-box; min-width: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.55 Inter, "Segoe UI", Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+    button { font: inherit; color: inherit; }
+    .wrap { width: min(1240px, 100% - 40px); margin: 0 auto; }
+    h2 { margin: 0; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.08; letter-spacing: -.035em; }
+    .lead { margin: 8px 0 0; color: var(--muted); font-size: 17px; max-width: 70ch; }
+
+    /* ---------- шапка с главным выводом ---------- */
+    .top { position: relative; overflow: hidden; background: var(--night); color: #fff; padding: 22px 0 34px; }
+    .blob { position: absolute; border-radius: 50%; pointer-events: none; will-change: transform; }
+    .blob.a { width: 520px; height: 520px; right: -140px; top: -220px; background: radial-gradient(circle, rgba(102,83,223,.75), rgba(102,83,223,0) 68%); animation: drift-a 16s ease-in-out infinite alternate; }
+    .blob.b { width: 420px; height: 420px; left: -160px; bottom: -240px; background: radial-gradient(circle, rgba(255,211,109,.28), rgba(255,211,109,0) 68%); animation: drift-b 19s ease-in-out infinite alternate; }
+    .blob.c { width: 300px; height: 300px; left: 45%; top: -150px; background: radial-gradient(circle, rgba(226,96,76,.30), rgba(226,96,76,0) 68%); animation: drift-c 13s ease-in-out infinite alternate; }
+    @keyframes drift-a { to { transform: translate(-150px, 90px) scale(1.2); } }
+    @keyframes drift-b { to { transform: translate(160px, -90px) scale(1.25); } }
+    @keyframes drift-c { to { transform: translate(-120px, 120px) scale(.85); } }
+    .top .wrap { position: relative; z-index: 1; }
+    .bar-top { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 17px; }
+    .mark { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--sun); color: var(--night); }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 99px; background: rgba(255,255,255,.12); font-size: 14px; font-weight: 650; }
+    .chip i { width: 9px; height: 9px; border-radius: 50%; background: #9e98b8; }
+    .chip.live i { background: #7be3a4; box-shadow: 0 0 0 0 rgba(123,227,164,.6); animation: ping 2.4s ease-out infinite; }
+    .chip.local i { background: var(--sun); }
+    @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(123,227,164,.6); } 80%, 100% { box-shadow: 0 0 0 9px rgba(123,227,164,0); } }
+    .finding { margin: 34px 0 26px; max-width: 980px; font-size: clamp(32px, 4.6vw, 52px); line-height: 1.06; letter-spacing: -.04em; font-weight: 800; }
+    .finding mark { background: none; color: var(--sun); }
+    .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .kpi { padding: 18px 20px; border-radius: 20px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); animation: rise .9s var(--ease) both; }
+    .kpi:nth-child(2) { animation-delay: .1s; } .kpi:nth-child(3) { animation-delay: .2s; }
+    .kpi small { display: block; color: #cfc9ea; font-size: 15px; font-weight: 600; }
+    .kpi b { display: block; margin: 4px 0 2px; font-size: clamp(36px, 4.4vw, 52px); line-height: 1; letter-spacing: -.04em; }
+    .kpi span { color: #cfc9ea; font-size: 15px; }
+    .kpi.hot b { color: var(--sun); }
+    @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+    /* ---------- навигация по разделам ---------- */
+    .nav { background: var(--card); border-bottom: 1px solid var(--line); }
+    .nav .wrap { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0; }
+    .nav a { flex: none; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 12px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 16px; transition: background .3s ease, color .3s ease; }
+    .nav a:hover, .nav a.on { background: var(--violet-soft); color: var(--violet); }
+    .nav a em { font-style: normal; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--night); color: #fff; font-size: 13px; }
+    @media (min-width: 900px) { .nav { position: sticky; top: 0; z-index: 10; } }
+
+    section.block { padding: clamp(36px, 5vw, 64px) 0; }
+    section.block + section.block { border-top: 1px solid var(--line); }
+    .head { display: flex; align-items: end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 26px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: clamp(18px, 2.4vw, 28px); }
+    .note { color: var(--muted); font-size: 15px; }
+    .tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; font-size: 14px; font-weight: 750; white-space: nowrap; }
+    .tag.hot { background: var(--coral-soft); color: #a63a28; }
+    .tag.warn { background: var(--sun-soft); color: #7a5600; }
+    .tag.ok { background: var(--ok-soft); color: var(--ok); }
+
+    /* ---------- 1. трудные темы ---------- */
+    .goals { display: grid; gap: 14px; }
+    .goal { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 10px 24px; align-items: center; padding: 18px 20px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); transition: transform .6s var(--ease), box-shadow .6s ease; }
+    .goal:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(29,23,53,.08); }
+    .goal.hard { border-color: #f1b9ad; background: linear-gradient(90deg, #fff4f1, var(--card) 60%); }
+    .gname b { display: block; font-size: 19px; line-height: 1.25; }
+    .gname .code { display: inline-block; margin-bottom: 6px; padding: 3px 8px; border-radius: 8px; background: var(--violet-soft); color: var(--violet); font-size: 14px; font-weight: 800; }
+    .gname .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .meter { position: relative; height: 40px; border-radius: 12px; background: #ece9f1; overflow: hidden; }
+    .meter i { position: absolute; inset: 0; border-radius: 12px; background: var(--violet); transform-origin: left; transform: scaleX(0); transition: transform 1.4s var(--ease); }
+    .goal.hard .meter i { background: var(--coral); }
+    .meter i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent); transform: translateX(-100%); animation: shine 6s 2s ease-in-out infinite; }
+    @keyframes shine { 0% { transform: translateX(-100%); } 40%, 100% { transform: translateX(100%); } }
+    .meter span { position: absolute; top: 50%; translate: 0 -50%; font-size: 20px; font-weight: 800; white-space: nowrap; }
+    .gfoot { grid-column: 2; display: flex; gap: 6px 14px; flex-wrap: wrap; color: var(--muted); font-size: 14px; }
+    .gfoot b { color: var(--ink); font-weight: 700; }
+    .legend { display: flex; gap: 10px 18px; flex-wrap: wrap; margin-top: 14px; }
+
+    /* ---------- 2. сравнение учебников ---------- */
+    .seg { display: flex; gap: 8px; flex-wrap: wrap; }
+    .seg button { min-height: 46px; padding: 0 16px; border: 1px solid var(--line); border-radius: 13px; background: var(--card); font-size: 15px; font-weight: 700; cursor: pointer; transition: background .3s ease, color .3s ease, border-color .3s ease, transform .5s var(--ease); }
+    .seg button:hover { transform: translateY(-2px); border-color: var(--violet); }
+    .seg button[aria-pressed="true"] { background: var(--night); border-color: var(--night); color: #fff; }
+    .seg button small { opacity: .7; font-weight: 600; margin-left: 4px; }
+    .pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 16px; margin-top: 22px; }
+    .pair { animation: rise .7s var(--ease) both; }
+    .pair:nth-child(2) { animation-delay: .1s; }
+    .pair-h { display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; margin-bottom: 18px; }
+    .pair-h h3 { margin: 0; font-size: 21px; letter-spacing: -.02em; }
+    .ed { margin-bottom: 16px; }
+    .ed-h { display: flex; justify-content: space-between; gap: 12px; font-weight: 750; margin-bottom: 6px; }
+    .ed-h strong { font-size: 24px; letter-spacing: -.02em; }
+    .gain { height: 22px; border-radius: 8px; background: #ece9f1; overflow: hidden; }
+    .gain i { display: block; height: 100%; border-radius: inherit; background: #a9a3c2; transform-origin: left; animation: grow 1.3s .15s var(--ease) both; }
+    .ed.win .gain i { background: var(--violet); }
+    @keyframes grow { from { transform: scaleX(0); } }
+    .ed small { display: block; margin-top: 6px; color: var(--muted); font-size: 15px; }
+    .diff { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-top: 14px; border-top: 1px dashed var(--line); font-size: 16px; }
+    .diff b { padding: 4px 10px; border-radius: 10px; background: var(--ok-soft); color: var(--ok); font-size: 18px; }
+    .warnbox { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--sun-soft); color: #6b4c00; font-size: 15px; font-weight: 600; }
+    .conclusion { display: flex; gap: 16px; align-items: flex-start; margin-top: 16px; background: var(--night); color: #fff; border: 0; }
+    .conclusion .ico { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 14px; background: var(--sun); color: var(--night); font-weight: 800; font-size: 22px; }
+    .conclusion p { margin: 0; font-size: clamp(18px, 1.9vw, 22px); line-height: 1.45; font-weight: 600; }
+    .excluded { margin-top: 12px; }
+
+    /* ---------- 3. план часов ---------- */
+    .plan-banner { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; padding: 16px 20px; border-radius: 18px; background: var(--sun); color: var(--night); font-size: clamp(18px, 2vw, 22px); font-weight: 800; }
+    .plan-banner .chipH { padding: 6px 12px; border-radius: 12px; background: var(--night); color: #fff; }
+    .plan-banner .arrow { font-size: 26px; animation: nudge 2.4s ease-in-out infinite; }
+    @keyframes nudge { 0%, 100% { translate: 0 0; } 50% { translate: 8px 0; } }
+    .plan { display: grid; gap: 0; }
+    .prow { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .8fr); gap: 10px 18px; align-items: center; padding: 16px 0; border-top: 1px solid var(--line); }
+    .prow.headr { border-top: 0; padding-top: 0; color: var(--muted); font-size: 14px; font-weight: 750; }
+    .prow.changed { background: linear-gradient(90deg, rgba(102,83,223,.07), transparent 80%); border-radius: 14px; padding-inline: 12px; margin-inline: -12px; }
+    .prow b { display: block; font-size: 18px; line-height: 1.25; }
+    .prow .pm { color: var(--muted); font-size: 14px; }
+    .hours { display: flex; gap: 6px; flex-wrap: wrap; min-height: 34px; align-items: center; }
+    .h { width: 34px; height: 34px; border-radius: 10px; background: #cfc9e3; display: grid; place-items: center; color: #fff; font-size: 13px; font-weight: 800; }
+    .after .h { background: var(--violet); }
+    .h.ghost { background: transparent; border: 2px dashed #c9c3db; }
+    .h.moved { background: var(--sun); color: var(--night); box-shadow: 0 6px 18px rgba(255,180,40,.45); position: relative; z-index: 2; }
+    .delta { font-weight: 800; font-size: 17px; }
+    .delta.up { color: var(--ok); } .delta.down { color: #a63a28; } .delta.same { color: var(--muted); font-weight: 600; }
+    .totals { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .8fr); gap: 18px; padding: 16px 0 0; border-top: 2px solid var(--ink); font-weight: 800; font-size: 18px; }
+    .why { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; margin-top: 18px; }
+    .why h3 { margin: 0 0 8px; font-size: 21px; }
+    .why p { margin: 0; font-size: 17px; }
+    .ev { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .ev div { padding: 14px 16px; border-radius: 16px; background: var(--paper); }
+    .ev b { display: block; font-size: 32px; line-height: 1.05; letter-spacing: -.03em; }
+    .ev span { color: var(--muted); font-size: 14px; }
+    .ev .from b { color: var(--ok); } .ev .to b { color: var(--coral); }
+    .replay { min-height: 46px; padding: 0 16px; border: 1px solid var(--line); border-radius: 13px; background: var(--card); font-weight: 700; font-size: 15px; cursor: pointer; transition: transform .5s var(--ease), border-color .3s ease; }
+    .replay:hover { transform: translateY(-2px) scale(1.04); border-color: var(--violet); }
+
+    /* ---------- состояния ---------- */
+    .sk { border-radius: 16px; background: linear-gradient(90deg, #ece9f1 25%, #f6f4f9 50%, #ece9f1 75%); background-size: 200% 100%; animation: sk 1.4s ease-in-out infinite; }
+    @keyframes sk { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+    .err { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 18px 20px; border-radius: 18px; background: var(--coral-soft); color: #7d2a1c; font-weight: 600; }
+    .err button { min-height: 46px; padding: 0 18px; border: 0; border-radius: 13px; background: var(--night); color: #fff; font-weight: 750; cursor: pointer; }
+    .empty { padding: 18px; color: var(--muted); }
+
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity .8s ease, transform 1s var(--ease); }
+    .reveal.vis { opacity: 1; transform: none; }
+
+    footer { padding: 30px 0 40px; background: var(--night); color: #cfc9ea; font-size: 15px; }
+    footer a { color: #fff; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 10px 30px; flex-wrap: wrap; }
+
+    button:focus-visible, a:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
+
+    @media (max-width: 760px) {
+      body { font-size: 17px; }
+      .kpis { grid-template-columns: 1fr; }
+      .goal { grid-template-columns: 1fr; }
+      .gfoot { grid-column: 1; }
+      .prow, .totals { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .prow > :first-child, .totals > :first-child { grid-column: 1 / -1; }
+      .prow.headr { display: none; }
+      .prow .after::before, .prow .before::before { display: block; color: var(--muted); font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+      .prow .before::before { content: "До"; } .prow .after::before { content: "После"; }
+      .why { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <span class="blob a" aria-hidden="true"></span><span class="blob b" aria-hidden="true"></span><span class="blob c" aria-hidden="true"></span>
+    <div class="wrap">
+      <div class="bar-top">
+        <div class="brand"><span class="mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 17.5 9.1 12l3.5 3.3L20 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.8 7H20v4.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Дашборд методиста</div>
+        <div class="chips">
+          <span class="chip">Данные синтетические · математика 5 класс</span>
+          <span class="chip" id="src"><i></i><span id="src-t">Загружаем данные…</span></span>
+        </div>
+      </div>
+      <h1 class="finding" id="finding">Считаем, где нужнее час повторения…</h1>
+      <div class="kpis" id="kpis">
+        <div class="kpi sk" style="height:120px"></div><div class="kpi sk" style="height:120px"></div><div class="kpi sk" style="height:120px"></div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav" aria-label="Разделы">
+    <div class="wrap">
+      <a href="#goals"><em>1</em>Трудные темы</a>
+      <a href="#compare"><em>2</em>Сравнение учебников</a>
+      <a href="#plan"><em>3</em>План часов</a>
+    </div>
+  </nav>
+
+  <main>
+    <section class="block" id="goals">
+      <div class="wrap">
+        <div class="head reveal">
+          <div><h2>Какие темы освоены хуже всего</h2>
+          <p class="lead">Доля учеников, набравших на итоговой диагностике не меньше <b id="thr">60</b> баллов, по каждой цели типовой программы.</p></div>
+        </div>
+        <div class="goals" id="goals-list"><div class="sk" style="height:96px"></div><div class="sk" style="height:96px"></div><div class="sk" style="height:96px"></div><div class="sk" style="height:96px"></div></div>
+        <div class="legend note" id="goals-legend"></div>
+      </div>
+    </section>
+
+    <section class="block" id="compare">
+      <div class="wrap">
+        <div class="head reveal">
+          <div><h2>Какое издание учебника даёт больший прирост</h2>
+          <p class="lead">Прирост = итоговый балл − входной. Сравниваем только классы с одним языком обучения и близкими входными баллами.</p></div>
+        </div>
+        <div class="seg" id="goal-seg" role="group" aria-label="Цель обучения"></div>
+        <div id="compare-body"><div class="pairs"><div class="sk" style="height:300px"></div><div class="sk" style="height:300px"></div></div></div>
+      </div>
+    </section>
+
+    <section class="block" id="plan">
+      <div class="wrap">
+        <div class="head reveal">
+          <div><h2>План часов повторения: до и после</h2>
+          <p class="lead">Час забираем у темы, которую освоили лучше всех, и отдаём самой трудной. Общее время не меняется.</p></div>
+          <button class="replay" id="replay" type="button">↻ Показать перенос ещё раз</button>
+        </div>
+        <div id="plan-body"><div class="sk" style="height:360px"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Данные: <a href="https://mindup-api.vercel.app/docs" target="_blank" rel="noopener">mindup-api.vercel.app</a> · синтетическая выборка по формату кейса 02 «Data-Driven Curriculum»</span>
+      <span>Выводы предварительные и не доказывают причинный эффект учебника</span>
+    </div>
+  </footer>
+
+  <script>
+  {
+    const API = 'https://mindup-api.vercel.app';
+    const LOCAL = 'data/';
+    const FOCUS = '5.1.2.16';
+    const THRESHOLD = 60;          // порог освоения в API (analytics.MASTERY_THRESHOLD)
+    const LANG = { ru: 'Русский язык', kz: 'Казахский язык' };
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const pct = (x) => Math.round(x * 100) + '%';
+    const n1 = (x) => (Math.round(x * 10) / 10).toFixed(1).replace('.', ',').replace(',0', '');
+    const sgn = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + n1(Math.abs(x));
+    const hrs = (x) => n1(x) + ' ч';
+
+    // ---------- загрузка: живой API, запасной вариант — локальные копии ----------
+    let source = 'api';
+    const getJSON = async (url, ms = 9000) => {
+      const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
+      try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+      finally { clearTimeout(t); }
+    };
+    const fetchBoth = async (apiPath, localFile) => {
+      try { return await getJSON(API + apiPath); }
+      catch (e) {
+        if (!localFile) throw e;
+        const d = await getJSON(LOCAL + localFile, 5000);
+        source = 'local'; return d;
+      }
+    };
+
+    const state = { goals: null, plan: null, compare: {}, goal: FOCUS };
+
+    const setSource = () => {
+      const el = $('src');
+      el.classList.toggle('live', source === 'api'); el.classList.toggle('local', source === 'local');
+      $('src-t').textContent = source === 'api' ? 'Живые данные API' : 'API недоступен — локальная копия';
+    };
+
+    const errBox = (where, msg, retry) => {
+      where.innerHTML = '<div class="err" role="alert"><span>' + esc(msg) + '</span><button type="button">Повторить</button></div>';
+      where.querySelector('button').addEventListener('click', retry);
+    };
+
+    // ---------- count-up ----------
+    const countUp = (el) => {
+      const end = parseFloat(el.dataset.to), dec = +(el.dataset.dec || 0), pre = el.dataset.pre || '', suf = el.dataset.suf || '';
+      const t0 = performance.now(), dur = 1400;
+      const fmt = (v) => pre + (dec ? v.toFixed(dec).replace('.', ',') : Math.round(v)) + suf;
+      const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4); el.textContent = fmt(end * e); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    };
+
+    // ---------- шапка ----------
+    const renderTop = () => {
+      const g = state.goals, p = state.plan, c = state.compare[FOCUS];
+      if (!g || !p) return;
+      const hard = g.find((x) => x.is_hardest) || g.reduce((a, b) => (a.mastery_share < b.mastery_share ? a : b));
+      const to = p.rows.find((r) => r.goal_code === p.moved.to), from = p.rows.find((r) => r.goal_code === p.moved.from);
+      let better = '';
+      if (c && c.summary && c.summary.A && c.summary.B) better = c.summary.B.mean_gain >= c.summary.A.mean_gain ? 'B' : 'A';
+      $('finding').innerHTML = 'Переносим <mark>' + esc(p.moved.hours) + ' ч</mark> повторения на «' + esc(to ? to.title : p.moved.to) + '»: освоили только <mark>' + esc(pct(hard.mastery_share)) + '</mark>' +
+        (better ? ', издание ' + esc(better) + ' даёт больший прирост' : '') + '.';
+      const k = [];
+      k.push('<div class="kpi hot"><small>Освоили «' + esc(hard.title) + '»</small><b data-to="' + Math.round(hard.mastery_share * 100) + '" data-suf="%">0%</b><span>' + esc(hard.goal_code) + ' · n = ' + esc(hard.n) + ' · порог ' + THRESHOLD + ' баллов</span></div>');
+      if (c && c.summary && c.summary.A && c.summary.B) {
+        const s = c.summary, w = s.B.mean_gain >= s.A.mean_gain ? 'B' : 'A', l = w === 'B' ? 'A' : 'B';
+        k.push('<div class="kpi"><small>Прирост по этой теме, издание ' + w + '</small><b data-to="' + s[w].mean_gain + '" data-dec="1" data-pre="+">+0</b><span>против ' + esc(sgn(s[l].mean_gain)) + ' у издания ' + l + ' · ' + esc(hrs(s[w].hours)) + ' и ' + esc(hrs(s[l].hours)) + '</span></div>');
+      }
+      k.push('<div class="kpi"><small>Перенос часа повторения</small><b data-to="' + p.moved.hours + '" data-suf=" ч">0 ч</b><span>с «' + esc(from ? from.title : p.moved.from) + '» · всего ' + esc(p.total_hours) + ' ч до и после</span></div>');
+      $('kpis').innerHTML = k.join('');
+      $('kpis').querySelectorAll('[data-to]').forEach(countUp);
+    };
+
+    // ---------- 1. трудные темы ----------
+    const renderGoals = () => {
+      const list = $('goals-list');
+      const g = state.goals;
+      if (!g || !g.length) { list.innerHTML = '<p class="empty">Нет данных по целям.</p>'; return; }
+      const rows = [...g].sort((a, b) => a.mastery_share - b.mastery_share);
+      list.innerHTML = rows.map((x) => {
+        const inside = x.mastery_share >= .2;
+        const cls = (x.by_class || []).map((c) => esc(c.class) + ' · изд. ' + esc(c.edition) + ' · ' + esc(({ ru: 'рус', kz: 'каз' })[c.language] || c.language) + ': <b>' + esc(pct(c.mastery_share)) + '</b>' + (c.small_sample ? ' ⚠' : '')).join('&nbsp;&nbsp;·&nbsp;&nbsp;');
+        return '<article class="goal reveal' + (x.is_hardest ? ' hard' : '') + '">' +
+          '<div class="gname"><span class="code">' + esc(x.goal_code) + '</span><b>' + esc(x.title) + '</b><div class="tags">' +
+            (x.is_hardest ? '<span class="tag hot">▲ Самая трудная</span>' : '') +
+            (x.small_sample ? '<span class="tag warn">⚠ Мало данных</span>' : '') +
+          '</div></div>' +
+          '<div class="meter" role="img" aria-label="' + esc(x.title) + ': освоили ' + esc(pct(x.mastery_share)) + ' из ' + esc(x.n) + ' учеников"><i data-w="' + x.mastery_share + '"></i>' +
+            '<span style="' + (inside ? 'color:#fff;left:14px' : 'color:var(--ink);left:calc(' + (x.mastery_share * 100) + '% + 12px)') + '">' + esc(pct(x.mastery_share)) + '</span></div>' +
+          '<div class="gfoot"><span>Освоили <b>' + esc(x.mastered ?? Math.round(x.mastery_share * x.n)) + ' из ' + esc(x.n) + '</b></span><span>Средний прирост <b>' + esc(sgn(x.mean_gain)) + '</b></span>' + (cls ? '<span>' + cls + '</span>' : '') + '</div>' +
+        '</article>';
+      }).join('');
+      $('goals-legend').innerHTML = '<span><span class="tag hot">▲ Самая трудная</span> — наименьшая доля освоивших</span><span><span class="tag warn">⚠ Мало данных</span> — меньше 15 учеников, вывод предварительный</span>';
+      observe(list.querySelectorAll('.reveal'));
+    };
+
+    // ---------- 2. сравнение изданий ----------
+    const renderSeg = () => {
+      const g = state.goals || [];
+      $('goal-seg').innerHTML = g.map((x) => '<button type="button" data-g="' + esc(x.goal_code) + '" aria-pressed="' + (x.goal_code === state.goal) + '">' + esc(x.title) + '<small>' + esc(x.goal_code) + '</small></button>').join('');
+      $('goal-seg').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { state.goal = b.dataset.g; renderSeg(); loadCompare(); }));
+    };
+    const side = (ed, s, win, max) => '<div class="ed' + (win ? ' win' : '') + '"><div class="ed-h"><span>Издание ' + ed + ' · ' + esc((s.classes || []).join(', ')) + '</span><strong>' + esc(sgn(s.mean_gain)) + '</strong></div>' +
+      '<div class="gain" role="img" aria-label="Прирост издания ' + ed + ': ' + esc(sgn(s.mean_gain)) + ' балла"><i style="width:' + Math.max(2, Math.min(100, s.mean_gain / max * 100)) + '%"></i></div>' +
+      '<small>' + esc(hrs(s.hours)) + ' · n = ' + esc(s.n) + (s.small_sample ? ' ⚠ мало данных' : '') + ' · вход ' + esc(n1(s.mean_pre)) + ' → итог ' + esc(n1(s.mean_post)) + ' · освоили ' + esc(pct(s.mastery_share)) + '</small></div>';
+    const pairCard = (p, max) => {
+      const winB = p.B.mean_gain >= p.A.mean_gain;
+      return '<article class="card pair"><div class="pair-h"><h3>' + esc(LANG[p.language] || p.language) + '</h3>' +
+        '<span class="tag ok">✓ вход отличается на ' + esc(n1(p.pre_diff)) + ' балла</span></div>' +
+        side('A', p.A, !winB, max) + side('B', p.B, winB, max) +
+        '<div class="diff"><span>Разница B − A</span><b>' + esc(sgn(p.gain_diff_B_minus_A)) + ' балла</b></div>' +
+        (p.small_sample || p.note ? '<div class="warnbox" role="note"><span aria-hidden="true">⚠</span><span>' + esc(p.note || 'Малая выборка — вывод предварительный') + '</span></div>' : '') +
+      '</article>';
+    };
+    const renderCompare = () => {
+      const c = state.compare[state.goal], body = $('compare-body');
+      if (!c) return;
+      if (!c.pairs || !c.pairs.length) { body.innerHTML = '<p class="empty">По этой цели нет сопоставимых пар классов.</p>'; return; }
+      const max = Math.max(...c.pairs.flatMap((p) => [p.A.mean_gain, p.B.mean_gain]), 1) * 1.1;
+      let h = '<div class="pairs">' + c.pairs.map((p) => pairCard(p, max)).join('') + '</div>';
+      if (c.conclusion) h += '<div class="card conclusion"><span class="ico" aria-hidden="true">→</span><p>' + esc(c.conclusion) + '</p></div>';
+      if (c.excluded_pairs && c.excluded_pairs.length) h += '<p class="note excluded">Не сравниваем: ' + c.excluded_pairs.map((p) => esc(LANG[p.language] || p.language) + ' — ' + esc(p.note)).join('; ') + '.</p>';
+      body.innerHTML = h;
+    };
+    const loadCompare = async () => {
+      const goal = state.goal, body = $('compare-body');
+      if (state.compare[goal]) return renderCompare();
+      body.innerHTML = '<div class="pairs"><div class="sk" style="height:300px"></div><div class="sk" style="height:300px"></div></div>';
+      try {
+        state.compare[goal] = await fetchBoth('/api/compare?goal=' + encodeURIComponent(goal), goal === FOCUS ? 'compare_' + FOCUS + '.json' : null);
+        setSource();
+        if (state.goal === goal) renderCompare();
+        if (goal === FOCUS) renderTop();
+      } catch (e) {
+        errBox(body, 'Не удалось загрузить сравнение изданий. Проверьте интернет.', loadCompare);
+      }
+    };
+
+    // ---------- 3. план часов ----------
+    const blocks = (n, cls) => Array.from({ length: n }, () => '<span class="h' + (cls ? ' ' + cls : '') + '">1</span>').join('');
+    const renderPlan = () => {
+      const p = state.plan, body = $('plan-body');
+      if (!p || !p.rows) { body.innerHTML = '<p class="empty">Нет плана часов.</p>'; return; }
+      const from = p.rows.find((r) => r.goal_code === p.moved.from), to = p.rows.find((r) => r.goal_code === p.moved.to);
+      const sumB = p.rows.reduce((s, r) => s + r.before, 0), sumA = p.rows.reduce((s, r) => s + r.after, 0);
+      const ev = p.evidence || {};
+      let h = '<div class="plan-banner reveal"><span class="chipH">' + esc(p.moved.hours) + ' ч</span><span>' + esc(from ? from.title : p.moved.from) + '</span><span class="arrow" aria-hidden="true">→</span><span>' + esc(to ? to.title : p.moved.to) + '</span></div>';
+      h += '<div class="card reveal"><div class="plan">' +
+        '<div class="prow headr"><span>Тема и доля освоивших</span><span>До</span><span>После</span><span>Изменение</span></div>' +
+        p.rows.map((r) => {
+          const d = r.after - r.before;
+          const isTo = r.goal_code === p.moved.to, isFrom = r.goal_code === p.moved.from;
+          const after = isTo ? blocks(r.before) + blocks(d, 'moved') : blocks(r.after) + (isFrom ? blocks(-d, 'ghost') : '');
+          return '<div class="prow' + (d ? ' changed' : '') + '" data-code="' + esc(r.goal_code) + '"><div><b>' + esc(r.title) + '</b><span class="pm">' + esc(r.goal_code) + ' · освоили ' + esc(pct(r.mastery_share)) + ' · n = ' + esc(r.n) + '</span></div>' +
+            '<div class="hours before">' + blocks(r.before) + '</div><div class="hours after">' + after + '</div>' +
+            '<div class="delta ' + (d > 0 ? 'up' : d < 0 ? 'down' : 'same') + '">' + (d > 0 ? '▲ +' + d + ' ч' : d < 0 ? '▼ −' + (-d) + ' ч' : 'без изменений') + '</div></div>';
+        }).join('') +
+        '</div><div class="totals"><span>Итого часов повторения</span><span>' + esc(sumB) + ' ч</span><span>' + esc(sumA) + ' ч</span><span class="delta same">' + (sumA === sumB ? 'не меняется' : sgn(sumA - sumB) + ' ч') + '</span></div></div>';
+      h += '<div class="why"><div class="card reveal"><h3>Почему</h3><p>' + esc(p.reason) + '</p></div><div class="ev reveal">' +
+        (ev.from_mastery_share != null ? '<div class="from"><b>' + esc(pct(ev.from_mastery_share)) + '</b><span>освоили «' + esc(from ? from.title : '') + '», n = ' + esc(ev.from_n) + '</span></div>' : '') +
+        (ev.to_mastery_share != null ? '<div class="to"><b>' + esc(pct(ev.to_mastery_share)) + '</b><span>освоили «' + esc(to ? to.title : '') + '», n = ' + esc(ev.to_n) + '</span></div>' : '') +
+        (ev.to_gain_per_hour != null ? '<div><b>' + esc(sgn(ev.to_gain_per_hour)) + '</b><span>балла в среднем за 1 час по этой теме</span></div>' : '') +
+        (ev.expected_extra_gain != null ? '<div><b>≈ ' + esc(sgn(ev.expected_extra_gain)) + '</b><span>балла ожидаем от доп. часа (линейное допущение)</span></div>' : '') +
+      '</div></div>';
+      body.innerHTML = h;
+      observe(body.querySelectorAll('.reveal'));
+      flyHour();
+    };
+    // «летящий» час: из строки-донора в строку трудной темы
+    const flyHour = () => {
+      const p = state.plan; if (!p) return;
+      const body = $('plan-body');
+      const src = body.querySelector('.prow[data-code="' + CSS.escape(p.moved.from) + '"] .after .ghost');
+      body.querySelectorAll('.h.moved').forEach((dst, i) => {
+        if (!src) return;
+        const a = src.getBoundingClientRect(), b = dst.getBoundingClientRect();
+        dst.animate([
+          { transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(1)', offset: 0 },
+          { transform: 'translate(' + ((a.left - b.left) / 2) + 'px,' + ((a.top - b.top) / 2 - 40) + 'px) scale(1.35)', offset: .5 },
+          { transform: 'none' }
+        ], { duration: 1500, delay: 500 + i * 150, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'backwards' });
+      });
+    };
+    $('replay').addEventListener('click', () => { $('plan').scrollIntoView({ block: 'start' }); setTimeout(flyHour, 350); });
+
+    // ---------- появление и полоски при прокрутке ----------
+    let io = null;
+    const fire = (el) => { el.classList.add('vis'); el.querySelectorAll('.meter i[data-w]').forEach((i) => { i.style.transform = 'scaleX(' + i.dataset.w + ')'; }); };
+    const observe = (els) => {
+      if (!('IntersectionObserver' in window)) return els.forEach(fire);
+      if (!io) io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting || e.boundingClientRect.top < 0) { fire(e.target); io.unobserve(e.target); } }), { rootMargin: '0px 0px -5% 0px' });
+      els.forEach((el) => io.observe(el));
+    };
+    observe(document.querySelectorAll('.head.reveal'));
+    let settle;
+    addEventListener('scroll', () => { clearTimeout(settle); settle = setTimeout(() => document.querySelectorAll('.reveal:not(.vis)').forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) fire(el); }), 150); }, { passive: true });
+
+    // подсветка текущего раздела в навигации
+    const navLinks = [...document.querySelectorAll('.nav a')];
+    const secIO = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) navLinks.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
+    document.querySelectorAll('section.block').forEach((s) => secIO.observe(s));
+
+    // ---------- старт ----------
+    const loadAll = async () => {
+      const gl = $('goals-list'), pb = $('plan-body');
+      try {
+        const [goals, plan] = await Promise.all([fetchBoth('/api/goals', 'goals.json'), fetchBoth('/api/plan', 'plan.json')]);
+        state.goals = goals; state.plan = plan;
+        setSource(); renderGoals(); renderSeg(); renderPlan(); renderTop();
+        loadCompare();
+      } catch (e) {
+        $('src-t').textContent = 'Нет связи с API';
+        $('finding').textContent = 'Не удалось загрузить данные диагностики.';
+        $('kpis').innerHTML = '';
+        errBox(gl, 'Не удалось загрузить данные. Проверьте интернет и попробуйте ещё раз.', () => location.reload());
+        errBox(pb, 'План часов недоступен без данных.', () => location.reload());
+        $('compare-body').innerHTML = '';
+      }
+    };
+    loadAll();
+  }
+  </script>
+</body>
+</html>
