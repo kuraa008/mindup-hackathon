@@ -44,6 +44,11 @@ def goal_stats() -> pd.DataFrame:
     return out
 
 
+@app.get("/")
+def root():
+    return {"status": "ok", "docs": "/docs", "endpoints": ["/api/goals", "/api/compare?goal=5.1.2.16", "/api/plan"]}
+
+
 @app.get("/api/goals")
 def goals():
     s = goal_stats()
