@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 import analytics
 import recommend
 import schedule
+import builder
 import yearplan
 
 warnings.filterwarnings("ignore", message="pandas only supports SQLAlchemy")
@@ -62,7 +63,7 @@ def root():
             "endpoints": ["/api/goals", "/api/compare?goal=5.1.2.16", "/api/plan", "/api/analysis", "/api/recommend",
                           "/api/compare_all", "/api/teachers", "/api/schedule", "/api/schedule/history",
                           "POST /api/schedule/apply", "POST /api/schedule/set", "POST /api/schedule/reset",
-                          "/api/schedule/export.xlsx", "/api/year/teachers", "/api/year/schedule?teacher_id=1",
+                          "/api/schedule/export.xlsx", "/api/year/teachers", "/api/year/schedule?teacher_id=1", "/api/build/topics?teacher_id=7&class_name=8A",
                           "POST /api/explain"]}
 
 
@@ -238,6 +239,65 @@ def year_schedule(teacher_id: int):
     if not res:
         raise HTTPException(404, f"Учителя с id={teacher_id} нет")
     return res
+
+
+# ---------------------------------------------------------------- раздел «Создать график» (builder.py)
+class BuildBody(BaseModel):
+    teacher_id: int
+    class_name: str
+    goal_codes: list[str] = Field(default_factory=list, max_length=200)   # порядок тем
+    hours: dict[str, int] = Field(default_factory=dict)                  # {код цели: часов}
+    year_hours: Optional[int] = None                                     # «Сколько часов за год» (для автораспределения)
+
+
+def _build_db(fn):
+    if not os.getenv("DATABASE_URL"):
+        raise HTTPException(503, "Создание графика работает только с базой данных (DATABASE_URL)")
+    try:
+        with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+            return fn(conn)
+    except builder.BuildError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/build/topics")
+def build_topics(teacher_id: int, class_name: str):
+    """Темы параллели класса: доля освоивших, уровень сложности, часов в текущем графике; всего уроков у класса за год."""
+    df, g = load_data()
+    return _build_db(lambda c: builder.topics(c, teacher_id, class_name, analytics.goal_mastery(df, g)))
+
+
+@app.post("/api/build/distribute")
+def build_distribute(body: BuildBody):
+    """Автораспределение: минимум 1 ч на тему, остальное — по трудности (1 − доля освоивших). Сумма = year_hours."""
+    df, g = load_data()
+    shares = {x["goal_code"]: x["mastery_share"] for x in analytics.goal_mastery(df, g)}
+
+    def run(c):
+        info = builder.topics(c, body.teacher_id, body.class_name, [])
+        yh = body.year_hours if body.year_hours is not None else info["total_lessons"]
+        if yh > info["total_lessons"]:
+            raise builder.BuildError(f"Часов {yh}, а уроков у класса за год только {info['total_lessons']}")
+        return {"year_hours": yh, "hours": builder.distribute(list(dict.fromkeys(body.goal_codes)), yh, shares)}
+    return _build_db(run)
+
+
+@app.post("/api/build/preview")
+def build_preview(body: BuildBody):
+    """График класса по выбранным темам и часам, без сохранения (формат как у /api/year/schedule)."""
+    return _build_db(lambda c: builder.preview(c, body.teacher_id, body.class_name, body.hours, body.goal_codes))
+
+
+@app.post("/api/build/save")
+def build_save(body: BuildBody):
+    """Сохраняет график класса в профиль учителя (year_lessons) и пишет историю для отмены."""
+    return _build_db(lambda c: builder.save(c, body.teacher_id, body.class_name, body.hours, body.goal_codes))
+
+
+@app.post("/api/build/undo")
+def build_undo(body: BuildBody):
+    """Возвращает график класса, который был до последнего сохранения."""
+    return _build_db(lambda c: builder.undo(c, body.teacher_id, body.class_name))
 
 
 # ---------- ИИ-объяснение для методиста ----------

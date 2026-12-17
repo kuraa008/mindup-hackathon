@@ -26,7 +26,7 @@ from main import load_data  # noqa: E402
 LETTERS = {"A": ("ru", "A"), "B": ("ru", "B"), "V": ("kz", "A"), "G": ("kz", "B")}
 
 DDL = [
-    "DROP TABLE IF EXISTS year_lessons", "DROP TABLE IF EXISTS teacher_classes",
+    "DROP TABLE IF EXISTS year_changes", "DROP TABLE IF EXISTS year_lessons", "DROP TABLE IF EXISTS teacher_classes",
     "DROP TABLE IF EXISTS school_teachers", "DROP TABLE IF EXISTS school_classes",
     "CREATE TABLE school_classes(name text PRIMARY KEY, grade int, language text, edition text)",
     "CREATE TABLE school_teachers(id int PRIMARY KEY, name text, subject text)",
