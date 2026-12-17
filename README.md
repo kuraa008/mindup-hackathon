@@ -18,8 +18,12 @@
 │   ├── event-info.md
 │   ├── program-day1.md
 │   ├── program-day2.md
-│   └── deadlines.md
-├── cases/           # AI-кейсы от организаторов (презентация 17.12, 11:00)
+│   ├── deadlines.md
+│   └── api-contract.md
+├── cases/           # AI-кейсы (наш: кейс 02 Data-Driven Curriculum)
+├── data/            # синтетические данные и генератор
+├── backend/         # сервер (API)
+├── frontend/        # дашборд
 ├── teams/           # по одной папке на команду
 │   └── _TEMPLATE/   # шаблон папки команды
 ├── submissions/     # итоговые материалы (сдача 18.12, 15:30–16:00)
