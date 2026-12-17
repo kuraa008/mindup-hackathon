@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f2ec">
+  <title>Анализ изданий — методика обучения на основе данных</title>
+  <meta name="description" content="Три анализа по диагностике математики 5 класса: трудные темы, сравнение изданий учебника, тема × издание и рекомендация часов повторения.">
+  <style>
+    :root {
+      --bg: #f4f2ec; --card: #fffefa; --ink: #201a38; --muted: #6f6a7e; --line: #e4e0e8;
+      --violet: #5b4bd6; --violet-soft: #ebe8fb; --night: #282046;
+      --sun: #ffd36d; --sun-soft: #fff1cc; --coral: #e2604c; --coral-soft: #fde7e2;
+      --ok: #2f7a4f; --ok-soft: #e2f1e8;
+      --ease: cubic-bezier(.16,1,.3,1);
+      --sans: Inter, "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; line-height: 1.45; }
+    a { color: var(--violet); }
+    .shell { width: min(1100px, calc(100% - 40px)); margin: 0 auto; }
+    .top { padding: 18px 0 6px; }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 0 12px 0 18px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+    .mark { width: 32px; height: 32px; border-radius: 10px; background: var(--night); color: var(--sun); display: grid; place-items: center; font-size: 15px; }
+    .nav a.back { font-size: 13px; font-weight: 650; text-decoration: none; padding: 9px 14px; border-radius: 12px; background: var(--violet-soft); }
+    .nav a.back:hover { background: #dedaf7; }
+    .hero { padding: 34px 0 10px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--violet); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 99px; background: var(--violet); box-shadow: 0 0 0 4px rgba(91,75,214,.12); }
+    h1 { margin: 10px 0 10px; font-size: clamp(28px, 4.4vw, 46px); line-height: 1.08; letter-spacing: -.02em; max-width: 22ch; }
+    .lead { margin: 0; max-width: 62ch; color: var(--muted); font-size: 16px; }
+    .finding { margin: 22px 0 0; padding: 20px 22px; background: var(--night); color: #fff; border-radius: 22px; font-size: clamp(17px, 2.2vw, 22px); font-weight: 650; line-height: 1.35; }
+    .finding b { color: var(--sun); }
+    section.block { margin-top: 38px; }
+    .head h2 { margin: 0; font-size: clamp(21px, 2.6vw, 28px); letter-spacing: -.01em; }
+    .head p { margin: 6px 0 0; color: var(--muted); max-width: 70ch; font-size: 14.5px; }
+    .num { display: inline-grid; place-items: center; width: 26px; height: 26px; margin-right: 8px; border-radius: 9px; background: var(--violet); color: #fff; font-size: 13px; font-weight: 800; vertical-align: 3px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 20px; margin-top: 16px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+
+    /* бейджи — смысл не только цветом, но и текстом */
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 750; white-space: nowrap; }
+    .b-hard { background: var(--coral-soft); color: #a8392a; }
+    .b-mid { background: var(--sun-soft); color: #7a5a00; }
+    .b-easy { background: var(--ok-soft); color: var(--ok); }
+    .b-info { background: var(--violet-soft); color: var(--violet); }
+    .b-warn { background: var(--sun-soft); color: #7a5a00; }
+
+    /* 1. темы */
+    .topic { display: grid; grid-template-columns: minmax(150px, 1.1fr) 3fr auto; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+    .topic:first-child { border-top: 0; }
+    .topic .t { font-weight: 700; } .topic .t small { display: block; color: var(--muted); font-weight: 500; font-size: 12px; }
+    .track { position: relative; height: 16px; background: #efecf3; border-radius: 99px; overflow: hidden; }
+    .fill { height: 100%; width: 0; border-radius: 99px; transition: width .9s var(--ease); }
+    .f-hard { background: var(--coral); } .f-mid { background: var(--sun); } .f-easy { background: var(--ok); }
+    .tick { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(32,26,56,.28); }
+    .pct { font-weight: 800; min-width: 54px; text-align: right; font-variant-numeric: tabular-nums; }
+    .legend { margin: 12px 0 0; color: var(--muted); font-size: 12.5px; }
+    @media (max-width: 640px) { .topic { grid-template-columns: 1fr auto; } .topic .track { grid-column: 1 / -1; order: 3; } }
+
+    /* 2. издания */
+    .ed { position: relative; }
+    .ed .name { font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .ed .big { font-size: 46px; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; margin: 6px 0 2px; }
+    .ed .sub { color: var(--muted); font-size: 13.5px; }
+    .ed.win { border: 2px solid var(--violet); }
+    .ed .crown { position: absolute; top: 16px; right: 16px; }
+    .verdict { margin: 14px 0 0; font-size: 17px; font-weight: 700; }
+
+    /* 3. тема x издание */
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 8px 10px; }
+    td { padding: 11px 10px; border-top: 1px solid var(--line); }
+    td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.row { cursor: pointer; transition: background .2s; }
+    tr.row:hover { background: #faf8ff; }
+    tr.row[aria-selected="true"] { background: var(--violet-soft); }
+    tr.row:focus-visible { outline: 3px solid var(--violet); outline-offset: -3px; }
+    .tablewrap { overflow-x: auto; }
+    .detail h3 { margin: 0 0 4px; font-size: 18px; }
+    .pair { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .pair:first-of-type { border-top: 0; padding-top: 0; }
+    .bar { display: grid; grid-template-columns: 92px 1fr 70px; gap: 10px; align-items: center; margin: 8px 0; font-size: 14px; }
+    .bar .track { height: 20px; }
+    .f-a { background: #a9a2e9; } .f-b { background: var(--violet); }
+    .bar .v { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .meta { color: var(--muted); font-size: 12.5px; margin: 2px 0 0 102px; }
+    @media (max-width: 560px) { .meta { margin-left: 0; } .bar { grid-template-columns: 74px 1fr 56px; } }
+    .concl { margin: 14px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--violet-soft); font-size: 14.5px; }
+
+    /* 4. рекомендация */
+    .rec { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; }
+    .rec .hours { min-width: 150px; text-align: center; padding: 18px 20px; border-radius: 20px; background: var(--night); color: #fff; }
+    .rec .hours .n { font-size: 56px; font-weight: 800; line-height: 1; color: var(--sun); }
+    .rec .hours .u { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; margin-top: 6px; }
+    .rec.zero .hours .n { color: #fff; }
+    @media (max-width: 640px) { .rec { grid-template-columns: 1fr; } }
+    .plan { margin-top: 16px; }
+    .plan .r { display: grid; grid-template-columns: 1.6fr 70px 24px 70px; gap: 8px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+    .plan .r.ch { background: linear-gradient(90deg, var(--sun-soft), transparent); border-radius: 10px; }
+    .plan .r > span:nth-child(2), .plan .r > span:nth-child(4) { text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .plan .r.head { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; border-top: 0; }
+    .delta { font-weight: 800; font-size: 12.5px; }
+    .why { margin: 14px 0 0; padding: 14px 16px; background: var(--violet-soft); border-radius: 14px; font-size: 14.5px; }
+    .rule { margin: 12px 0 0; color: var(--muted); font-size: 12.5px; }
+
+    .state { padding: 28px; text-align: center; color: var(--muted); }
+    .state button { margin-top: 10px; font: inherit; font-weight: 700; padding: 10px 18px; border: 0; border-radius: 12px; background: var(--violet); color: #fff; cursor: pointer; }
+    footer { margin: 44px 0 34px; color: var(--muted); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .fill { transition: none; } html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <nav class="nav" aria-label="Навигация">
+        <div class="brand"><span class="mark" aria-hidden="true">∑</span>Методика на данных</div>
+        <a class="back" href="./index.html">← Общий дашборд</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="hero">
+        <span class="eyebrow">Раздел · Анализ изданий</span>
+        <h1>Где какое издание учебника работает лучше</h1>
+        <p class="lead">Математика 5 класса. Три анализа по результатам диагностики и автоматическая рекомендация, сколько часов повторения перенести на трудную тему. Данные синтетические, формат кейса 02.</p>
+        <p class="finding" id="finding" aria-live="polite">Считаем результаты…</p>
+      </div>
+
+      <section class="block" id="topics">
+        <div class="head"><h2><span class="num">1</span>Анализ тем: что трудно, что легко</h2>
+          <p>Доля учеников, набравших на итоговой диагностике 60 баллов и больше. Чем меньше доля, тем труднее тема.</p></div>
+        <div class="card" id="topicsBox"><div class="state">Загрузка…</div></div>
+      </section>
+
+      <section class="block" id="editions">
+        <div class="head"><h2><span class="num">2</span>Анализ изданий: какое лучше в целом</h2>
+          <p>Прирост баллов (итоговый минус входной) по всем темам. Сравниваются только классы с одним языком обучения и близкими входными баллами.</p></div>
+        <div id="edBox" class="grid2"><div class="card state">Загрузка…</div></div>
+        <p class="verdict" id="edVerdict"></p>
+      </section>
+
+      <section class="block" id="matrix">
+        <div class="head"><h2><span class="num">3</span>Тема × издание: где кто лучше</h2>
+          <p>Выберите тему в таблице, чтобы увидеть сравнение изданий A и B подробно: прирост, часы и размер выборки.</p></div>
+        <div class="card tablewrap" id="matrixBox"><div class="state">Загрузка…</div></div>
+        <div class="card detail" id="detail" aria-live="polite"><div class="state">Выберите тему в таблице.</div></div>
+      </section>
+
+      <section class="block" id="rec">
+        <div class="head"><h2><span class="num">4</span>Рекомендация: сколько часов перенести</h2>
+          <p>Система сама решает, нужен ли перенос. Если трудных тем нет или забрать час не у кого, рекомендация будет 0 часов.</p></div>
+        <div class="card" id="recBox"><div class="state">Загрузка…</div></div>
+      </section>
+    </main>
+
+    <footer>Данные: <a href="https://mindup-api.vercel.app/docs" target="_blank" rel="noopener">mindup-api.vercel.app</a> · синтетическая выборка · вывод по малым выборкам предварительный</footer>
+  </div>
+
+<script>
+  const API = 'https://mindup-api.vercel.app';
+  const $ = (s) => document.querySelector(s);
+  const pct = (x) => Math.round(x * 100) + '%';
+  const sign = (x) => (x > 0 ? '+' : '') + x;
+
+  // безопасное создание элементов (textContent, без innerHTML)
+  function h(tag, cls, ...kids) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    for (const k of kids) if (k != null) e.append(k.nodeType ? k : document.createTextNode(String(k)));
+    return e;
+  }
+  const badge = (cls, text) => h('span', 'badge ' + cls, text);
+  const LEVEL = { 'трудная': ['b-hard', 'f-hard'], 'средняя': ['b-mid', 'f-mid'], 'лёгкая': ['b-easy', 'f-easy'] };
+
+  async function get(path) {
+    const c = new AbortController(); const t = setTimeout(() => c.abort(), 20000);
+    try { const r = await fetch(API + path, { signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+    finally { clearTimeout(t); }
+  }
+  function fail(box, retry) {
+    const b = h('button', null, 'Повторить'); b.onclick = retry;
+    box.replaceChildren(h('div', 'state', 'Не удалось загрузить данные. Проверьте интернет и попробуйте ещё раз.', h('br'), b));
+  }
+
+  function renderTopics(topics) {
+    const box = $('#topicsBox'); box.replaceChildren();
+    for (const t of topics) {
+      const [bc, fc] = LEVEL[t.level];
+      const track = h('div', 'track', h('div', 'fill ' + fc), h('span', 'tick'), h('span', 'tick'));
+      track.children[1].style.left = '50%'; track.children[2].style.left = '80%';
+      track.setAttribute('role', 'img'); track.setAttribute('aria-label', `${t.title}: ${pct(t.mastery_share)} освоили`);
+      box.append(h('div', 'topic',
+        h('div', 't', t.title, h('small', null, `Цель ${t.goal_code} · n=${t.n}${t.small_sample ? ' · мало данных' : ''}`)),
+        track,
+        h('div', null, h('span', 'pct', pct(t.mastery_share)), ' ', badge(bc, t.level))));
+      requestAnimationFrame(() => requestAnimationFrame(() => { track.firstChild.style.width = pct(t.mastery_share); }));
+    }
+    box.append(h('p', 'legend', 'Отметки на шкале: 50% — ниже трудная тема, 80% — выше лёгкая. Порог освоения: 60 баллов из 100.'));
+  }
+
+  function renderEditions(ed) {
+    const box = $('#edBox'); box.replaceChildren();
+    if (!ed.A || !ed.B) { box.append(h('div', 'card state', 'Недостаточно данных для сравнения изданий.')); return; }
+    for (const k of ['A', 'B']) {
+      const e = ed[k], win = ed.better === k;
+      const card = h('div', 'card ed' + (win ? ' win' : ''),
+        win ? h('span', 'crown', badge('b-info', 'лучше в целом')) : null,
+        h('div', 'name', 'Издание ' + k),
+        h('div', 'big', sign(e.mean_gain) + ' б.'),
+        h('div', 'sub', `средний прирост баллов · освоили ${pct(e.mastery_share)} · n=${e.n}`),
+        ed.wins ? h('div', 'sub', `Лучше в ${ed.wins[k]} из ${ed.wins.A + ed.wins.B} тем`) : null);
+      box.append(card);
+    }
+    $('#edVerdict').textContent = ed.text ? ed.text.charAt(0).toUpperCase() + ed.text.slice(1) + '.' : '';
+  }
+
+  let selected = null;
+  function renderMatrix(rows) {
+    const box = $('#matrixBox');
+    const tb = h('tbody');
+    for (const r of rows) {
+      const tr = h('tr', 'row'); tr.tabIndex = 0; tr.dataset.code = r.goal_code; tr.setAttribute('aria-selected', 'false');
+      const verdict = r.better ? badge('b-info', `лучше ${r.better}`) : badge('b-mid', 'примерно равны');
+      tr.append(
+        h('td', null, h('b', null, r.title), h('div', 'legend', 'Цель ' + r.goal_code)),
+        h('td', 'n', r.A ? sign(r.A.mean_gain) : '—'),
+        h('td', 'n', r.B ? sign(r.B.mean_gain) : '—'),
+        h('td', null, verdict, r.reliable === false ? ' ' : null, r.reliable === false ? badge('b-warn', 'мало данных') : null));
+      const pick = () => selectTopic(r.goal_code);
+      tr.onclick = pick; tr.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
+      tb.append(tr);
+    }
+    const table = h('table', null,
+      h('thead', null, h('tr', null, h('th', null, 'Тема'), h('th', 'n', 'Прирост A'), h('th', 'n', 'Прирост B'), h('th', null, 'Итог'))), tb);
+    table.setAttribute('aria-label', 'Сравнение изданий по темам');
+    box.replaceChildren(table);
+  }
+
+  async function selectTopic(code) {
+    selected = code;
+    document.querySelectorAll('tr.row').forEach((r) => r.setAttribute('aria-selected', String(r.dataset.code === code)));
+    const d = $('#detail'); d.replaceChildren(h('div', 'state', 'Загрузка…'));
+    try {
+      const c = await get('/api/compare?goal=' + encodeURIComponent(code));
+      if (selected !== code) return;
+      d.replaceChildren(h('h3', null, c.title || ('Цель ' + code)));
+      d.append(h('p', 'legend', `Цель ${c.goal_code}. Сравнение внутри одного языка обучения, классы с близкими входными баллами.`));
+      const LANG = { ru: 'Русский язык обучения', kz: 'Казахский язык обучения' };
+      const max = Math.max(1, ...c.pairs.flatMap((p) => [p.A.mean_gain, p.B.mean_gain]));
+      for (const p of c.pairs) {
+        const pair = h('div', 'pair', h('b', null, LANG[p.language] || p.language), ' ',
+          p.small_sample ? badge('b-warn', 'малая выборка') : null);
+        for (const k of ['A', 'B']) {
+          const s = p[k];
+          const track = h('div', 'track', h('div', 'fill f-' + k.toLowerCase()));
+          pair.append(h('div', 'bar', h('span', null, 'Издание ' + k), track, h('span', 'v', sign(s.mean_gain))));
+          pair.append(h('div', 'meta', `классы ${s.classes.join(', ')} · n=${s.n} · ${s.hours} ч · входной балл ${s.mean_pre}${s.small_sample ? ' · мало данных' : ''}`));
+          requestAnimationFrame(() => requestAnimationFrame(() => { track.firstChild.style.width = Math.max(2, (s.mean_gain / max) * 100) + '%'; }));
+        }
+        if (p.note) pair.append(h('div', 'meta', 'Внимание: ' + p.note));
+        d.append(pair);
+      }
+      if (c.conclusion) d.append(h('p', 'concl', c.conclusion));
+    } catch (e) { fail(d, () => selectTopic(code)); }
+  }
+
+  function renderRec(rec, titles) {
+    const box = $('#recBox'); box.replaceChildren();
+    const name = (c) => (c ? `${titles[c] || c}` : '');
+    const wrap = h('div', 'rec' + (rec.hours === 0 ? ' zero' : ''));
+    wrap.append(h('div', 'hours', h('div', 'n', String(rec.hours)), h('div', 'u', rec.hours === 0 ? 'часов · перенос не нужен' : 'ч перенести')));
+    const right = h('div');
+    right.append(h('b', null, rec.hours > 0 ? `С темы «${name(rec.from)}» на тему «${name(rec.to)}»` : 'Перераспределять часы не нужно'));
+    right.append(h('p', 'why', rec.reason));
+    wrap.append(right);
+    box.append(wrap);
+
+    const plan = h('div', 'plan', h('div', 'r head', h('span', null, 'Тема'), h('span', null, 'До'), h('span'), h('span', null, 'После')));
+    for (const code of Object.keys(rec.before)) {
+      const b = rec.before[code], a = rec.after[code], ch = a - b;
+      plan.append(h('div', 'r' + (ch ? ' ch' : ''), h('span', null, titles[code] || code), h('span', null, b + ' ч'),
+        h('span', 'delta', ch ? (ch > 0 ? '→' : '→') : ''), h('span', null, a + ' ч' + (ch ? ` (${sign(ch)})` : ''))));
+    }
+    box.append(plan);
+    if (rec.evidence) box.append(h('p', 'legend', `Освоение: ${pct(rec.evidence.from_mastery_share)} (n=${rec.evidence.from_n}) у темы-источника против ${pct(rec.evidence.to_mastery_share)} (n=${rec.evidence.to_n}) у трудной темы. Оценка эффекта: около +${rec.evidence.expected_extra_gain} балла (линейное допущение).`));
+    const r = rec.rule;
+    box.append(h('p', 'rule', `Правило: тема трудная, если освоили меньше ${pct(r.hard_below)}; лёгкая — от ${pct(r.easy_from)}; у темы-источника остаётся не меньше ${r.min_keep} ч; переносим не больше ${r.max_move} ч за раз.`));
+  }
+
+  function renderFinding(a, titles) {
+    const rec = a.recommendation, ed = a.editions, f = $('#finding'); f.replaceChildren();
+    const hardest = a.topics.find((t) => t.is_hardest);
+    const parts = [];
+    if (hardest) parts.push(`Самая трудная тема: «${hardest.title}», её освоили ${pct(hardest.mastery_share)}. `);
+    if (ed.better) parts.push(`В целом лучше издание ${ed.better}. `);
+    if (rec.hours > 0) f.append(...parts, 'Рекомендация: ', h('b', null, `перенести ${rec.hours} ч`), ` на «${titles[rec.to]}».`);
+    else f.append(...parts, 'Рекомендация: ', h('b', null, 'перенос часов не нужен'), '.');
+  }
+
+  async function load() {
+    try {
+      const a = await get('/api/analysis');
+      const titles = Object.fromEntries(a.topics.map((t) => [t.goal_code, t.title]));
+      renderFinding(a, titles); renderTopics(a.topics); renderEditions(a.editions);
+      renderMatrix(a.matrix); renderRec(a.recommendation, titles);
+      const first = a.matrix.find((r) => r.goal_code === (a.recommendation.to || '')) || a.matrix[0];
+      if (first) selectTopic(first.goal_code);
+    } catch (e) {
+      $('#finding').textContent = 'Не удалось получить данные с сервера.';
+      for (const id of ['#topicsBox', '#matrixBox', '#recBox']) fail($(id), load);
+      fail($('#edBox'), load);
+    }
+  }
+  load();
+</script>
+</body>
+</html>
