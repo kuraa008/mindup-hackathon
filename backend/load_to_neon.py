@@ -11,6 +11,10 @@ url = os.environ["DATABASE_URL"]
 data = Path(__file__).parent.parent / "data"
 results = pd.read_csv(data / "synthetic_math5.csv", dtype={"goal_code": str})
 goals = pd.read_csv(data / "goals.csv", dtype={"goal_code": str})
+extra = data / "extra"   # 50 дополнительных тем (generate_extra_topics.py)
+if (extra / "results_extra.csv").exists():
+    results = pd.concat([results, pd.read_csv(extra / "results_extra.csv", dtype={"goal_code": str})], ignore_index=True)
+    goals = pd.concat([goals, pd.read_csv(extra / "goals_extra.csv", dtype={"goal_code": str})], ignore_index=True)
 
 with psycopg.connect(url) as conn, conn.cursor() as cur:
     cur.execute("DROP TABLE IF EXISTS results")

@@ -188,6 +188,11 @@
     .page-h { padding: clamp(28px, 4vw, 48px) 0 26px; }
     .page-h h1 { font-size: clamp(34px, 4.6vw, 56px); line-height: 1.04; font-weight: 800; letter-spacing: -.045em; }
     .page-h .gname { margin-bottom: 12px; }
+    .grades { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+    .grades button { min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .3s ease, color .3s ease, border-color .3s ease; }
+    .grades button:hover { border-color: var(--violet); }
+    .grades button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .grades button:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
     .tlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .tcard { display: grid; gap: 14px; color: inherit; text-decoration: none; transition: translate .5s var(--ease), box-shadow .5s var(--ease), border-color .3s ease; }
     .tcard:hover { translate: 0 -4px; border-color: #cfc8f2; box-shadow: 0 20px 40px rgba(32,26,56,.09); }
@@ -310,6 +315,14 @@
     .hp-foot .pool.free { color: #8a5d00; }
     .hp-btns { display: flex; gap: 8px; flex-wrap: wrap; }
     .hp-btns .btn { min-height: 40px; font-size: 14px; }
+    .to-cal { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .to-cal .btn:disabled { opacity: .6; cursor: wait; scale: 1; }
+    .to-cal-note { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+    .to-cal-msg:empty { display: none; }
+    .to-cal-msg { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: #f3f1f7; font-size: 14.5px; line-height: 1.5; }
+    .to-cal-msg.good { background: #e2f1e8; color: #2f7a4f; }
+    .to-cal-msg.bad { background: #fde7e2; color: #a8392a; }
+    .to-cal-msg a { color: inherit; font-weight: 800; }
     .hp-gain { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--sun-soft); font-size: 15px; font-weight: 600; }
     .gname a { color: inherit; text-decoration: none; background: linear-gradient(var(--violet), var(--violet)) 0 100% / 0 2px no-repeat; transition: background-size .4s var(--ease), color .3s ease; }
     .gname a:hover { color: var(--violet); background-size: 100% 2px; }
@@ -385,6 +398,7 @@
     .pop-l small { color: var(--muted); font-size: 13px; }
     .pop-l .new b { color: var(--violet); }
     .pop-l .empty { margin: 8px 12px; font-size: 14px; }
+    .pop-g { position: sticky; top: 0; z-index: 1; margin: 6px 0 2px; padding: 6px 12px; border-radius: 10px; background: var(--bg); color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
     /* ответ ИИ */
     .an-ai { position: relative; margin-top: 16px; overflow: hidden; }
     .an-ai::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--violet), #9b8cff, var(--coral)); background-size: 200% 100%; animation: aiLine 3s linear infinite; }
@@ -422,6 +436,8 @@
     .sb-f .btn { min-height: 46px; }
     .sb-count { color: var(--muted); font-weight: 700; font-size: 15px; }
     .sb-cols { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+    .sb-grades { margin: 12px 0 0; gap: 6px; }
+    .sb-grades button { min-height: 34px; padding: 0 12px; font-size: 13px; }
     .sb-quick { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
     .chip { min-height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font-size: 13px; font-weight: 700; cursor: pointer; transition: border-color .3s ease, background .3s ease; }
     .chip:hover { border-color: var(--violet); background: var(--violet-soft); }
@@ -559,7 +575,7 @@
     <div class="wrap">
       <div class="brand"><span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 17.5 9.1 12l3.5 3.3L20 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.8 7H20v4.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <span>Учебная аналитика<small>Дашборд методиста, математика 5 класс</small></span></div>
-      <nav class="nav" id="nav" aria-label="Разделы сайта"><i class="pill" aria-hidden="true"></i><a href="#/" data-nav="home">Главная</a><a href="#/topics" data-nav="topics">Темы</a><a href="#/analysis" data-nav="analysis">Анализ</a></nav>
+      <nav class="nav" id="nav" aria-label="Разделы сайта"><i class="pill" aria-hidden="true"></i><a href="#/" data-nav="home">Главная</a><a href="#/topics" data-nav="topics">Темы</a><a href="#/analysis" data-nav="analysis">Анализ</a><a href="./schedule.html" data-nav="calendar" id="nav-cal">Календарь</a></nav>
       <div class="bar-r">
         <span class="src" id="src"><i></i><span id="src-t">Загружаем данные…</span></span>
         <button class="qbtn" id="help-btn" type="button" aria-haspopup="dialog" aria-label="Что означают обозначения на сайте" title="Что означают обозначения">?</button>
@@ -653,8 +669,9 @@
 
    <div class="view" id="v-topics" hidden>
     <div class="page-h"><h1>Темы</h1>
-      <p class="lead">Четыре цели типовой программы в порядке изучения: сколько учеников освоили каждую, какой прирост дают издания A и B и сколько часов повторения отведено. Откройте тему, чтобы увидеть всё по классам.</p></div>
+      <p class="lead">Темы математики с 5 по 11 класс, по 20 на класс: сколько учеников освоили каждую, какой прирост дают издания A и B и сколько часов повторения отведено. Выберите класс. Часы повторения пока распределены между четырьмя основными темами 5 класса, остальные темы добавлены для сравнения (данные синтетические, коды целей условные). Откройте тему, чтобы увидеть всё по классам.</p></div>
     <div class="tbar"><label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="t-q" type="search" placeholder="Поиск темы: название или код" autocomplete="off" aria-label="Поиск темы"></label><span class="muted" id="t-count" aria-live="polite"></span><button class="btn dark" id="t-sched" type="button">Собрать график</button></div>
+    <div class="grades" id="grades" role="group" aria-label="Класс"></div>
     <div class="tlist" id="topics-list"><div class="sk" style="height:240px"></div><div class="sk" style="height:240px"></div></div>
     <section class="block" id="compare">
       <div class="head"><div><h2>Какое издание учебника даёт больший прирост</h2>
@@ -691,7 +708,10 @@
   </footer>
   <script>
   {
-    const API = 'https://mindup-api.vercel.app';
+    // ?api=http://127.0.0.1:8000 — только для локальной проверки сервера
+    const QAPI = new URLSearchParams(location.search).get('api');
+    const API = QAPI && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(QAPI) ? QAPI : 'https://mindup-api.vercel.app';
+    const withApi = (url) => (API === QAPI ? url + (url.includes('?') ? '&' : '?') + 'api=' + encodeURIComponent(QAPI) : url);
     const LOCAL = 'data/';
     const FOCUS = '5.1.2.16';
     const THRESHOLD = 60;          // порог освоения в API (analytics.MASTERY_THRESHOLD)
@@ -948,12 +968,31 @@
       const max = Math.max(s.A.mean_gain, s.B.mean_gain, 1) * 1.1, w = s.B.mean_gain >= s.A.mean_gain ? 'B' : 'A';
       return '<div class="teds"><small>Прирост по изданиям учебника</small>' + ['A', 'B'].map((e) => '<div class="ted' + (e === w ? ' win' : '') + '"><span>Издание ' + e + '</span><div class="bar2"><i style="width:' + Math.max(3, s[e].mean_gain / max * 100) + '%"></i></div><b>' + esc(sgn(s[e].mean_gain)) + '</b></div>').join('') + '</div>';
     };
+    // класс темы = первое число кода цели (5.1.2.16 -> 5)
+    const gradeOf = (code) => String(code).split('.')[0];
+    // порядок кодов по числам: 5.1.1.4 раньше 5.1.1.10
+    const byCode = (a, b) => { const x = a.goal_code.split('.').map(Number), y = b.goal_code.split('.').map(Number);
+      for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
+    let topicGrade = '5';
+    const renderGrades = () => {
+      const grades = [...new Set((state.goals || []).map((x) => gradeOf(x.goal_code)))].sort((a, b) => a - b);
+      const box = $('grades');
+      if (grades.length < 2) { box.innerHTML = ''; return; }
+      box.innerHTML = grades.map((gr) => '<button type="button" data-grade="' + esc(gr) + '" aria-pressed="' + (gr === topicGrade) + '">' + esc(gr) + ' класс</button>').join('') +
+        '<button type="button" data-grade="all" aria-pressed="' + (topicGrade === 'all') + '">Все классы</button>';
+    };
+    $('grades').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-grade]'); if (!b) return;
+      topicGrade = b.dataset.grade; $('t-q').value = ''; renderTopics();
+    });
     const renderTopics = () => {
-      const g = state.goals, list = $('topics-list');
-      if (!g || !g.length) { list.innerHTML = '<p class="empty">Нет данных по целям.</p>'; return; }
+      const all = state.goals, list = $('topics-list');
+      if (!all || !all.length) { list.innerHTML = '<p class="empty">Нет данных по целям.</p>'; return; }
+      renderGrades();
+      const g = [...all].sort(byCode);
       list.innerHTML = g.map((x) => {
         const r = planRow(x.goal_code);
-        return '<a class="card tcard' + (x.is_hardest ? ' hard' : '') + '" href="#/topic/' + esc(x.goal_code) + '" data-q="' + esc(x.goal_code + ' ' + x.title) + '">' +
+        return '<a class="card tcard' + (x.is_hardest ? ' hard' : '') + '" href="#/topic/' + esc(x.goal_code) + '" data-grade="' + esc(gradeOf(x.goal_code)) + '" data-q="' + esc(x.goal_code + ' ' + x.title) + '">' +
           '<div class="top"><div><code>' + esc(x.goal_code) + '</code><h3>' + esc(x.title) + '</h3></div><div class="big">' + esc(pct(x.mastery_share)) + '</div></div>' +
           '<div class="mini" role="img" aria-label="Освоили ' + esc(pct(x.mastery_share)) + '"><i style="width:' + (x.mastery_share * 100) + '%"></i></div>' +
           '<div class="facts"><span>Освоили <b>' + esc(x.mastered ?? Math.round(x.mastery_share * x.n)) + ' из ' + esc(x.n) + '</b></span><span>Прирост <b>' + esc(sgn(x.mean_gain)) + '</b></span>' +
@@ -970,7 +1009,8 @@
       const inp = $('t-q'), list = $('topics-list'); if (!inp || !state.goals) return;
       const q = inp.value.trim(), k = norm(q);
       let shown = 0;
-      list.querySelectorAll('.tcard').forEach((c) => { const on = !k || norm(c.dataset.q).includes(k); c.hidden = !on; if (on) shown++; });
+      // с поиском ищем во всех классах, без поиска показываем выбранный класс
+      list.querySelectorAll('.tcard').forEach((c) => { const on = k ? norm(c.dataset.q).includes(k) : (topicGrade === 'all' || !c.dataset.grade || c.dataset.grade === topicGrade); c.hidden = !on; if (on && k) shown++; });
       const exact = allTopics().some((t) => norm(t.title) === k);
       let add = list.querySelector('.tadd');
       if (k && !exact) {
@@ -978,7 +1018,8 @@
         add.innerHTML = '<div><b>' + (shown ? 'Точной темы «' + esc(q) + '» нет' : 'Тема «' + esc(q) + '» не найдена') + '</b><small>В данных диагностики её нет. Можно добавить свою тему: чисел по ней не будет, но её можно сравнить в «Анализе» и включить в график повторения.</small></div>' +
           '<button type="button" class="btn dark" data-add>+ Добавить тему «' + esc(q.length > 40 ? q.slice(0, 40) + '…' : q) + '»</button>';
       } else if (add) add.remove();
-      $('t-count').textContent = k ? 'Найдено: ' + shown : '';
+      $('t-count').textContent = k ? 'Найдено во всех классах: ' + shown : '';
+      $('grades').style.opacity = k ? '.45' : '';
     };
     $('t-q').addEventListener('input', tFilter);
     $('topics-list').addEventListener('click', (e) => {
@@ -986,7 +1027,7 @@
       if (b.hasAttribute('data-add')) { const code = addCustom($('t-q').value); $('t-q').value = ''; tFilter(); const c = [...$('topics-list').querySelectorAll('.tcard.custom')].pop(); if (c && code) c.animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)' }); }
       if (b.dataset.rm) removeCustom(b.dataset.rm);
     });
-    $('t-sched').addEventListener('click', (e) => openSched(e.currentTarget, null));
+    $('t-sched').addEventListener('click', (e) => openSched(e.currentTarget, (state.goals || []).filter((x) => topicGrade === 'all' ? gradeOf(x.goal_code) === '5' : gradeOf(x.goal_code) === topicGrade).map((x) => x.goal_code)));
 
     // ---------- страница одной темы ----------
     const LANG_S = { ru: 'рус.', kz: 'каз.' };
@@ -1055,7 +1096,7 @@
     const saveCustom = () => { try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(custom)); } catch (e) { /* без сохранения */ } };
     const isCustom = (code) => String(code).startsWith('c:');
     const norm = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
-    const allTopics = () => [...(state.goals || []).map((g) => ({ code: g.goal_code, title: g.title, g })), ...custom.map((c) => ({ code: c.code, title: c.title, g: null }))];
+    const allTopics = () => [...[...(state.goals || [])].sort(byCode).map((g) => ({ code: g.goal_code, title: g.title, g, grade: gradeOf(g.goal_code) })), ...custom.map((c) => ({ code: c.code, title: c.title, g: null, grade: null }))];
     const titleOf = (code) => { const t = allTopics().find((x) => x.code === code); return t ? t.title : code; };
     const findTopics = (q) => { const k = norm(q); return allTopics().filter((t) => !k || norm(t.title).includes(k) || t.code.includes(k)); };
     // уровни трудности — те же правила, что в backend/recommend.py
@@ -1086,17 +1127,21 @@
     const popItem = (t) => {
       const g = t.g, lv = g ? LV(g.mastery_share) : null;
       return '<button type="button" role="option" data-code="' + esc(t.code) + '"><span><b>' + esc(t.title) + '</b><small>' +
-        (g ? esc(t.code) + ' · освоили ' + esc(pct(g.mastery_share)) : 'своя тема, нет данных') + '</small></span>' +
+        (g ? esc(t.grade) + ' кл. · ' + esc(t.code) + ' · освоили ' + esc(pct(g.mastery_share)) : 'своя тема, нет данных') + '</small></span>' +
         (lv ? '<i class="lvl ' + lv[0] + '">' + lv[1] + '</i>' : '<i class="lvl">без данных</i>') + '</button>';
     };
     const fillPop = () => {
       const q = popSrc.value.trim(), list = findTopics(q), exact = list.some((t) => norm(t.title) === norm(q));
-      popL.innerHTML = list.map(popItem).join('') + (q && !exact ? '<button type="button" class="new" data-new="1"><span><b>+ Добавить тему «' + esc(q) + '»</b><small>' +
+      let last = null;
+      popL.innerHTML = list.map((t) => { const h = !q && t.grade !== last ? '<p class="pop-g">' + (t.grade ? esc(t.grade) + ' класс' : 'Свои темы') + '</p>' : ''; last = t.grade; return h + popItem(t); }).join('') + (q && !exact ? '<button type="button" class="new" data-new="1"><span><b>+ Добавить тему «' + esc(q) + '»</b><small>' +
         (list.length ? 'точного совпадения нет; ' : 'в данных такой темы нет; ') + 'добавится без чисел</small></span></button>' : '') || '<p class="empty">Тем нет</p>';
     };
     const placePop = () => {
       if (!popAnchor || pop.hidden) return;
-      const r = popAnchor.getBoundingClientRect(), w = Math.min(Math.max(r.width, 330), innerWidth - 16);
+      let r = popAnchor.getBoundingClientRect();
+      // у высокой плитки «+» список открываем от её середины
+      if (r.height > 120) { const c = r.top + r.height / 2; r = { left: r.left, width: r.width, top: c - 30, bottom: c - 22 }; }
+      const w = Math.min(Math.max(r.width, 330), innerWidth - 16);
       const below = innerHeight - r.bottom - 16, above = r.top - 16, up = below < 280 && above > below;
       const mh = Math.max(180, Math.min(440, up ? above : below));
       Object.assign(pop.style, { width: w + 'px', left: Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px', maxHeight: mh + 'px', top: up ? 'auto' : (r.bottom + 8) + 'px', bottom: up ? (innerHeight - r.top + 8) + 'px' : 'auto' });
@@ -1185,7 +1230,7 @@
       const es = col.querySelector('[data-k=ed]'); es.value = pk.ed; es.disabled = cu;
       col.querySelector('.an-card').innerHTML = cu ? customCard(pk.goal) : state.compare[pk.goal] ? anCard(edStats(pk.goal, pk.ed)) : '<div class="sk" style="height:320px"></div>';
     };
-    const syncRm = () => anCols().forEach((c) => { c.querySelector('[data-k=rm]').disabled = AN.pick.length < 2; });
+    const syncRm = () => { anCols().forEach((c) => { c.querySelector('[data-k=rm]').disabled = AN.pick.length < 2; }); syncAll(); };
     // смена темы: карточка сжимается в маленький квадрат и уходит влево,
     // новая въезжает справа маленьким квадратом и вырастает на её место
     const flyCopy = (card, r) => {
@@ -1230,6 +1275,7 @@
       const c0 = card.getBoundingClientRect(), ga = flyCopy(card, c0);
       col.dataset.busy = 1; AN.pick[i].goal = code;
       if (isCustom(code)) AN.pick[i].ed = 'AB';
+      syncAll();
       card.style.visibility = 'hidden';
       renderAnCard(i);
       const c1 = card.getBoundingClientRect(), gb = flyCopy(card, c1), away = Math.min(220, c0.width / 2);
@@ -1279,8 +1325,10 @@
       flip([...cols.filter((c) => c !== col), $('an-plus')], () => col.remove());
       syncRm(); renderSummaryAll(); aiStale();
     };
+    const anGrade = () => { const p = AN.pick.find((x) => !isCustom(x.goal)); return p ? gradeOf(p.goal) : '5'; };
+    const syncAll = () => { const b = $('an-all'); if (b) b.textContent = 'Все темы ' + anGrade() + ' класса'; };
     const selectAll = () => {
-      const want = (state.goals || []).map((g) => ({ goal: g.goal_code, ed: 'AB' }));
+      const gr = anGrade(), want = [...(state.goals || [])].filter((g) => gradeOf(g.goal_code) === gr).sort(byCode).map((g) => ({ goal: g.goal_code, ed: 'AB' }));
       if (JSON.stringify(want) === JSON.stringify(AN.pick)) return false;
       AN.pick = want; buildGrid(true); renderSummaryAll(); aiStale();
       return true;
@@ -1318,7 +1366,9 @@
         head = per.length === 2 ? 'Тему «' + hard.title + '» освоили хуже: ' + pct(hard.mastery) + ' против ' + pct(easy.mastery)
           : 'Хуже всех освоили «' + hard.title + '» (' + pct(hard.mastery) + '), лучше всех — «' + easy.title + '» (' + pct(easy.mastery) + ')';
         const both = codes.filter((c) => st.some((x) => x.code === c && x.ed === 'A') && st.some((x) => x.code === c && x.ed === 'B'));
-        text = 'Доля освоивших — по всем классам темы. Прирост за 1 час: ' + per.map((x) => '«' + x.title + '» ' + (x.gph != null ? sgn(x.gph) : 'нет данных')).join(', ') + '. ' +
+        const gp = per.filter((x) => x.gph != null).sort((a, b) => b.gph - a.gph), f = (x) => '«' + x.title + '» ' + sgn(x.gph);
+        text = 'Доля освоивших — по всем классам темы. ' + (gp.length > 5 ? 'Больше всего прирост за 1 час: ' + gp.slice(0, 3).map(f).join(', ') + '; меньше всего: ' + gp.slice(-2).map(f).join(', ') + '. '
+          : 'Прирост за 1 час: ' + per.map((x) => '«' + x.title + '» ' + (x.gph != null ? sgn(x.gph) : 'нет данных')).join(', ') + '. ') +
           (both.length ? both.map((c) => { const a = edStats(c, 'A'), b = edStats(c, 'B'), w = b.gain >= a.gain ? b : a, l = w === b ? a : b; return 'По теме «' + a.title + '» издание ' + w.ed + ' даёт больше на ' + n1(w.gain - l.gain) + ' балла.'; }).join(' ')
             : 'Издания сравниваем внутри одной темы: добавьте ту же тему с другим изданием.');
       }
@@ -1372,11 +1422,12 @@
         else out.push('Разница между изданиями по теме «' + L.title + '» небольшая (' + n1(d) + ' балла). Здесь издание учебника — не главное, смотреть стоит на часы и методику.');
         (state.compare[code].pairs || []).filter((p) => p.small_sample).forEach((p) => out.push('По теме «' + L.title + '» в классах ' + (LANG_IN[p.language] || p.language) + ' мало учеников, вывод по ним предварительный.'));
       });
-      codes.forEach((code) => {
-        const g = goalBy(code); if (!g) return;
-        if (g.mastery_share < .6) out.push('Тему «' + g.title + '» освоили только ' + pct(g.mastery_share) + ' учеников (n = ' + g.n + '). Ей нужны дополнительные часы повторения' + (topicGph(code) ? ': по данным, 1 час даёт около ' + sgn(topicGph(code)) + ' балла.' : '.'));
-        else if (g.mastery_share >= .85) out.push('Тему «' + g.title + '» освоили ' + pct(g.mastery_share) + ' учеников. С неё можно забрать час повторения для трудной темы.');
-      });
+      const gs = codes.map(goalBy).filter(Boolean), low = gs.filter((g) => g.mastery_share < .6).sort((x, y) => x.mastery_share - y.mastery_share), high = gs.filter((g) => g.mastery_share >= .85);
+      const nm = (g) => '«' + g.title + '» (' + pct(g.mastery_share) + ')';
+      if (low.length > 2) out.push('Освоили меньше 60% учеников по ' + low.length + ' ' + plural(low.length, 'теме', 'темам', 'темам') + ', хуже всего: ' + low.slice(0, 4).map(nm).join(', ') + '. Им нужны дополнительные часы повторения.');
+      else low.forEach((g) => out.push('Тему «' + g.title + '» освоили только ' + pct(g.mastery_share) + ' учеников (n = ' + g.n + '). Ей нужны дополнительные часы повторения' + (topicGph(g.goal_code) ? ': по данным, 1 час даёт около ' + sgn(topicGph(g.goal_code)) + ' балла.' : '.')));
+      if (high.length > 2) out.push('Хорошо освоены (85% и выше) ' + high.length + ' ' + plural(high.length, 'тема', 'темы', 'тем') + ': ' + high.slice(0, 4).map(nm).join(', ') + '. С них можно забрать часы для трудных тем.');
+      else high.forEach((g) => out.push('Тему «' + g.title + '» освоили ' + pct(g.mastery_share) + ' учеников. С неё можно забрать час повторения для трудной темы.'));
       all.filter((x) => x && x.custom).forEach((x) => out.push('По теме «' + x.title + '» нет данных диагностики. Чтобы её сравнить, нужны результаты входной и итоговой работы.'));
       out.push('Данные синтетические: это повод обсудить, а не доказательство влияния учебника.');
       $('an-advice').innerHTML = '<h3>Итог и совет</h3><ul>' + out.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul><small>Советы собраны по правилам из чисел на этой странице, ничего не придумано.</small>';
@@ -1430,7 +1481,7 @@
       const tag = box.querySelector('.ai-tag');
       tag.className = 'ai-tag' + (ai ? ' ai' : ''); tag.textContent = ai ? 'ИИ · только по данным API' : 'ИИ недоступен — объяснение по правилам';
       typeInto(box.querySelector('.ai-body'), list);
-      box.insertAdjacentHTML('beforeend', '<div class="ai-f"><button type="button" class="btn" data-ai="again">Спросить ещё раз</button><button type="button" class="btn" data-ai="all">Объяснить все темы</button><small>' +
+      box.insertAdjacentHTML('beforeend', '<div class="ai-f"><button type="button" class="btn" data-ai="again">Спросить ещё раз</button><button type="button" class="btn" data-ai="all">Все темы ' + esc(anGrade()) + ' класса</button><small>' +
         (ai ? 'ИИ видит только числа из API и не придумывает новых. Это подсказка — решение за методистом.' : 'Сервер ИИ сейчас не ответил, поэтому текст собран по правилам из чисел на странице. Включить ИИ: добавить ключ ANTHROPIC_API_KEY в настройки сервера API.') + '</small></div>');
       AI.busy = false;
     };
@@ -1482,9 +1533,13 @@
         '<div class="total"><div><b>Всего часов повторения</b><small class="total-note"></small></div>' + stepper('__total', 'всего часов') + '</div>' +
         '<div class="pv-tabs" role="group" aria-label="Вариант графика">' + PV.map((t, k) => '<button type="button" data-v="' + k + '">' + t + '</button>').join('') + '</div>' +
         '<div class="pv"></div>' +
-        '<div class="hp-foot"><span class="pool"></span><div class="hp-btns"><button class="btn" type="button" data-set="after">Как в плане</button><button class="btn" type="button" data-set="before">Как было</button></div></div><div class="hp-gain"></div>';
+        '<div class="hp-foot"><span class="pool"></span><div class="hp-btns"><button class="btn" type="button" data-set="after">Как в плане</button><button class="btn" type="button" data-set="before">Как было</button></div></div><div class="hp-gain"></div>' +
+        '<div class="to-cal"><button class="btn main" type="button" data-apply="1">Добавить в месячный график</button>' +
+        '<p class="to-cal-note">Календарь учителей математики изменится автоматически: у одних тем уроки повторения уберутся, у других добавятся.</p>' +
+        '<div class="to-cal-msg" role="status" aria-live="polite"></div></div>';
       box.addEventListener('click', (e) => {
         const b = e.target.closest('button'); if (!b || b.disabled) return;
+        if (b.dataset.apply) { applyToSchedule(b); return; }
         if (b.dataset.v != null) { if (+b.dataset.v === AN.variant) return; AN.variant = +b.dataset.v; try { localStorage.setItem('mindup-plan-view2', AN.variant); } catch (er) { /* без сохранения */ } renderPV(true); return; }
         if (b.dataset.set) { AN.total = p.total_hours; p.rows.forEach((r) => { AN.draft[r.goal_code] = r[b.dataset.set]; }); }
         else {
@@ -1540,10 +1595,49 @@
         : (known ? 'По сравнению с исходными часами ожидаемый прирост, если сложить по темам, меняется примерно на ' + sgn(gain) + ' балла' : 'Для части тем нет данных о приросте за час') +
           '. Считаем, что каждый час по теме даёт её средний прирост за 1 ч.' + (pool > 0 ? ' Ещё ' + pool + ' ч не распределены.' : '');
     };
+    // кнопка «Добавить в месячный график»: план из блока выше меняет календарь учителей (frontend/schedule.html)
+    $('nav-cal').href = withApi('./schedule.html');
+    const applyToSchedule = async (btn) => {
+      const box = $('an-plan'), msg = box.querySelector('.to-cal-msg'), d = AN.draft;
+      const pool = AN.total - Object.values(d).reduce((a, v) => a + v, 0);
+      if (pool > 0) { msg.className = 'to-cal-msg bad'; msg.textContent = 'Сначала распределите все часы: свободно ещё ' + pool + ' ч.'; return; }
+      btn.disabled = true; msg.className = 'to-cal-msg'; msg.textContent = 'Меняем график…';
+      const c = new AbortController(), t = setTimeout(() => c.abort(), 30000);
+      try {
+        const r = await fetch(API + '/api/schedule/set', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ hours: d }), signal: c.signal });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.detail || 'HTTP ' + r.status);
+        const links = '<br><a href="' + esc(withApi('./schedule.html?added=1')) + '">Открыть календарь учителей</a> · <a href="' + esc(API + '/api/schedule/export.xlsx') + '">Скачать график в Excel</a>';
+        if (j.ok) {
+          const ex = j.results.find((x) => x.changes.length)?.changes[0];
+          const dm = (s) => s.date.slice(8) + '.' + s.date.slice(5, 7);
+          const exText = ex ? ' Например: ' + [ex.removed ? dm(ex.removed) + ' убран урок «' + ex.removed.title + '»' : '', ex.added ? dm(ex.added) + ' добавлен «' + ex.added.title + '»' : ''].filter(Boolean).join(', ') + '.' : '';
+          msg.className = 'to-cal-msg good';
+          msg.innerHTML = '<b>✓ ' + esc(j.message) + '</b><br>Учителей с изменениями: ' + esc(j.results.filter((x) => x.applied).length) + ', перенесено уроков повторения: ' + esc(j.applied) + '.' + esc(exText) +
+            (j.errors.length ? '<br>' + esc(j.errors[0]) : '') + links;
+        } else {
+          msg.className = 'to-cal-msg'; msg.innerHTML = esc(j.message) + '.' + links;
+        }
+      } catch (er) {
+        msg.className = 'to-cal-msg bad'; msg.textContent = 'Не удалось изменить график: ' + (er.name === 'AbortError' ? 'сервер долго не отвечает' : er.message);
+      } finally { clearTimeout(t); btn.disabled = false; }
+    };
+    // сравнение изданий по всем темам одним запросом (тем больше сотни); если не вышло — по одной теме, как раньше
+    let allCmp = null;
+    const fetchAllCompares = () => allCmp || (allCmp = (async () => {
+      try {
+        const all = await getJSON(API + '/api/compare_all', 25000);
+        for (const [code, c] of Object.entries(all)) if (!state.compare[code]) state.compare[code] = c;
+      } catch (e) {
+        allCmp = null;
+        await Promise.all((state.goals || []).map((g) => state.compare[g.goal_code] ? null :
+          fetchBoth('/api/compare?goal=' + encodeURIComponent(g.goal_code), 'compare_' + g.goal_code + '.json').then((c) => { state.compare[g.goal_code] = c; }).catch(() => {})));
+      }
+    })());
     const loadAnalysis = async () => {
       renderAnalysis();
-      await Promise.all((state.goals || []).map((g) => state.compare[g.goal_code] ? null :
-        fetchBoth('/api/compare?goal=' + encodeURIComponent(g.goal_code), 'compare_' + g.goal_code + '.json').then((c) => { state.compare[g.goal_code] = c; }).catch(() => {})));
+      await fetchAllCompares();
       setSource(); renderAnalysis();
     };
 
@@ -1707,7 +1801,7 @@
     const sched = $('sched'), sbB = $('sb-b'), sbF = $('sb-f');
     const SBM = morphDialog(sched, sched.querySelector('.sb-in'));
     $('sched-x').addEventListener('click', SBM.close);
-    const SB = { step: 0, sel: new Set(), q: '', period: 'month', start: null, total: null, mode: 'need', plan: null, ai0: null };
+    const SB = { step: 0, grade: '5', sel: new Set(), q: '', period: 'month', start: null, total: null, mode: 'need', plan: null, ai0: null };
     const MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
     const MONTHS_G = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
     const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
@@ -1717,7 +1811,7 @@
     const defStart = () => (SB.period === 'month' ? monthOpts()[today.getDate() > 15 ? 1 : 0].v : yearOpts()[0].v);
     const periodName = () => (SB.period === 'month' ? monthOpts() : yearOpts()).find((o) => o.v === SB.start).t;
     const baseTotal = () => (state.plan && state.plan.total_hours) || 6;
-    const defTotal = () => (SB.period === 'month' ? baseTotal() : baseTotal() * 9);
+    const defTotal = () => Math.max(SB.period === 'month' ? baseTotal() : baseTotal() * 9, SB.sel.size);
     const TOTAL_MAX = 300;
     const buckets = () => {
       if (SB.period === 'month') {
@@ -1784,8 +1878,9 @@
       if (!state.goals) return;
       closePop();
       const pre = (codes || []).filter((c) => allTopics().some((t) => t.code === c));
-      SB.sel = new Set(pre.length ? pre : allTopics().map((t) => t.code));
-      Object.assign(SB, { step: 0, q: '', ai0: null });
+      SB.sel = new Set(pre.length ? pre : allTopics().filter((t) => t.grade === '5').map((t) => t.code));
+      const fg = pre.find((c) => !isCustom(c)); SB.grade = fg ? gradeOf(fg) : '5';
+      Object.assign(SB, { step: 0, q: '', ai0: null, touched: false });
       if (!SB.start) SB.start = defStart();
       sbRender(); sbB.scrollTop = 0;
       SBM.open(btn);
@@ -1807,18 +1902,20 @@
     // шаг 1: темы
     const sbStep0 = () => {
       sbB.innerHTML = '<div class="sb-cols"><div><label class="search" style="max-width:none">' + SRCH + '<input type="search" id="sb-q" placeholder="Найти тему или ввести свою" autocomplete="off" aria-label="Найти тему"></label>' +
-        '<div class="sb-quick"><button type="button" class="chip" data-q="all">Выбрать все</button><button type="button" class="chip" data-q="hard">Только трудные и средние</button><button type="button" class="chip" data-q="none">Снять все</button></div>' +
+        '<div class="grades sb-grades">' + [...new Set(allTopics().filter((t) => t.grade).map((t) => t.grade))].sort((a, b) => a - b).map((gr) => '<button type="button" data-sbg="' + gr + '" aria-pressed="' + (gr === SB.grade) + '">' + gr + ' кл.</button>').join('') + '<button type="button" data-sbg="all" aria-pressed="' + (SB.grade === 'all') + '">Все</button></div>' +
+        '<div class="sb-quick"><button type="button" class="chip" data-q="all">Выбрать все в списке</button><button type="button" class="chip" data-q="hard">Только трудные и средние</button><button type="button" class="chip" data-q="none">Снять все</button></div>' +
         '<div class="sb-list" id="sb-list"></div></div><aside class="sb-an" id="sb-an"></aside></div>';
       $('sb-q').value = SB.q; sbList(); sbAn();
       sbF.innerHTML = '<span class="sb-count" id="sb-count"></span><button type="button" class="btn dark" data-go="1">Далее: период и часы →</button>';
       sbCount();
     };
     const sbList = () => {
-      const q = SB.q.trim(), list = findTopics(q), exact = list.some((t) => norm(t.title) === norm(q));
+      const q = SB.q.trim(), exact = findTopics(q).some((t) => norm(t.title) === norm(q));
+      const list = findTopics(q).filter((t) => q || SB.grade === 'all' || !t.grade || t.grade === SB.grade || SB.sel.has(t.code));
       $('sb-list').innerHTML = list.map((t) => {
         const g = t.g, lv = g ? LV(g.mastery_share) : null;
         return '<label class="sb-row"><input type="checkbox" value="' + esc(t.code) + '"' + (SB.sel.has(t.code) ? ' checked' : '') + '><span class="ck"></span>' +
-          '<span class="nm"><b>' + esc(t.title) + '</b><small>' + (g ? esc(t.code) + ' · освоили ' + esc(pct(g.mastery_share)) + ' (n = ' + esc(g.n) + ')' : 'своя тема, нет данных') + '</small></span>' +
+          '<span class="nm"><b>' + esc(t.title) + '</b><small>' + (g ? esc(t.grade) + ' кл. · ' + esc(t.code) + ' · освоили ' + esc(pct(g.mastery_share)) + ' (n = ' + esc(g.n) + ')' : 'своя тема, нет данных') + '</small></span>' +
           (g ? '<span class="mini"><i style="width:' + g.mastery_share * 100 + '%"></i></span><i class="lvl ' + lv[0] + '">' + lv[1] + '</i>' : '<span class="mini" style="visibility:hidden"></span><i class="lvl">без данных</i>') + '</label>';
       }).join('') + (q && !exact ? '<button type="button" class="sb-new" data-new>+ Добавить тему «' + esc(q) + '»<small>' + (list.length ? 'точного совпадения нет; ' : 'в данных такой темы нет; ') + 'войдёт в график со средним весом, без чисел</small></button>' : '');
     };
@@ -1873,7 +1970,8 @@
       const st = sbB.querySelector('.step');
       if (st) { st.querySelector('output').textContent = SB.total + ' ч'; st.querySelector('[data-d="-1"]').disabled = SB.total <= 1; st.querySelector('[data-d="1"]').disabled = SB.total >= TOTAL_MAX; }
       const tn = $('sb-tnote'), base = defTotal();
-      if (tn) tn.textContent = SB.total === base ? (SB.period === 'month' ? 'как в плане повторения: ' + baseTotal() + ' ч' : baseTotal() + ' ч в месяц × 9 месяцев — допущение, можно поменять') : (SB.total > base ? 'на ' + (SB.total - base) : 'на ' + (base - SB.total)) + ' ч ' + (SB.total > base ? 'больше' : 'меньше') + ', чем ' + base + ' ч по плану';
+      const def0 = SB.period === 'month' ? baseTotal() : baseTotal() * 9;
+      if (tn) tn.textContent = SB.total === base ? (base > def0 ? 'по 1 ч на каждую из ' + SB.sel.size + ' тем, чтобы каждая попала в график; можно поменять' : SB.period === 'month' ? 'как в плане повторения: ' + baseTotal() + ' ч' : baseTotal() + ' ч в месяц × 9 месяцев — допущение, можно поменять') : (SB.total > base ? 'на ' + (SB.total - base) : 'на ' + (base - SB.total)) + ' ч ' + (SB.total > base ? 'больше' : 'меньше') + ', чем ' + base + ' ч по плану';
       const an = $('sb-anote');
       if (an) an.textContent = SB.total < codes.length ? 'Часов меньше, чем тем: часть тем останется без повторения, часы первыми получают трудные темы.' : 'Чем меньше учеников освоили тему, тем длиннее её полоса.';
     };
@@ -1932,17 +2030,19 @@
     });
     sbB.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.sbg) { SB.grade = b.dataset.sbg; sbB.querySelectorAll('[data-sbg]').forEach((x) => x.setAttribute('aria-pressed', x === b)); sbList(); return; }
       if (b.dataset.q) {
-        const codes = allTopics().map((t) => t.code);
-        SB.sel = new Set(b.dataset.q === 'all' ? codes : b.dataset.q === 'hard' ? codes.filter((c) => !goalBy(c) || goalBy(c).mastery_share < .8) : []);
+        const codes = [...$('sb-list').querySelectorAll('input')].map((x) => x.value);
+        if (b.dataset.q === 'none') codes.forEach((c) => SB.sel.delete(c));
+        else { codes.forEach((c) => SB.sel.delete(c)); (b.dataset.q === 'all' ? codes : codes.filter((c) => !goalBy(c) || goalBy(c).mastery_share < .8)).forEach((c) => SB.sel.add(c)); }
         SB.ai0 = null; sbList(); sbCount(); sbAn();
       }
       if (b.hasAttribute('data-new')) { const c = addCustom(SB.q); if (c) SB.sel.add(c); SB.q = ''; $('sb-q').value = ''; SB.ai0 = null; sbList(); sbCount(); sbAn(); }
       if (b.dataset.ai === 'topics') sbAskTopics(b);
       if (b.dataset.ai === 'plan') sbAskPlan(b);
-      if (b.dataset.period && b.dataset.period !== SB.period) { SB.period = b.dataset.period; SB.start = defStart(); SB.total = defTotal(); sbStep1(); }
+      if (b.dataset.period && b.dataset.period !== SB.period) { SB.period = b.dataset.period; SB.start = defStart(); SB.touched = false; SB.total = defTotal(); sbStep1(); }
       if (b.dataset.mode && b.dataset.mode !== SB.mode) { SB.mode = b.dataset.mode; sbStep1(); }
-      if (b.closest('.step')) { SB.total = Math.max(1, Math.min(TOTAL_MAX, SB.total + +b.dataset.d)); sbAlloc(); }
+      if (b.closest('.step')) { SB.touched = true; SB.total = Math.max(1, Math.min(TOTAL_MAX, SB.total + +b.dataset.d)); sbAlloc(); }
       if (b.dataset.row && SB.plan.noteAuto) setTimeout(() => { if (SB.plan && $('sb-note')) { SB.plan.note = planWhy(SB.plan); $('sb-note').value = SB.plan.note; } }, 260);
       if (b.dataset.row === 'add') {
         SB.plan.rows.push({ code: null, title: 'Новая тема', hours: SB.plan.buckets.map(() => 0), note: '' });
@@ -1961,6 +2061,7 @@
       if (b.dataset.go) {
         const to = +b.dataset.go;
         if (to === 1 && !SB.sel.size) return;
+        if (to === 1 && !SB.touched) SB.total = defTotal();
         if (to === 2) buildPlan();
         sbGo(to);
       }
@@ -2117,8 +2218,7 @@
     window.__mindupExport = { toXlsx, toDocx, planHTML, allocate, spread };
 
     const preloadCompares = async () => {
-      await Promise.all((state.goals || []).map((g) => state.compare[g.goal_code] ? null :
-        fetchBoth('/api/compare?goal=' + encodeURIComponent(g.goal_code), 'compare_' + g.goal_code + '.json').then((c) => { state.compare[g.goal_code] = c; }).catch(() => {})));
+      await fetchAllCompares();
       setSource(); renderTopics();
     };
     // ---------- старт ----------

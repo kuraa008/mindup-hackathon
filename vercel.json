@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/", "destination": "/frontend/index.html", "permanent": false },
+    { "source": "/calendar", "destination": "/frontend/schedule.html", "permanent": false }
+  ]
+}

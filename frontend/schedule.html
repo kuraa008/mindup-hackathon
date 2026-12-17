@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f2ec">
+  <title>Календарь учителей — месячный график занятий</title>
+  <meta name="description" content="Месячные графики учителей математики: день, время, класс и тема. Перенос часов из анализа меняет график автоматически.">
+  <style>
+    :root {
+      --bg: #f4f2ec; --card: #fffefa; --ink: #201a38; --muted: #6f6a7e; --line: #e4e0e8;
+      --violet: #5b4bd6; --violet-soft: #ebe8fb; --night: #282046;
+      --sun: #ffd36d; --sun-soft: #fff1cc; --coral: #e2604c; --coral-soft: #fde7e2;
+      --ok: #2f7a4f; --ok-soft: #e2f1e8;
+      --ease: cubic-bezier(.16,1,.3,1);
+      --sans: Inter, "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; line-height: 1.45; }
+    a { color: var(--violet); }
+    .shell { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
+    .top { padding: 18px 0 6px; }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-height: 60px; padding: 8px 12px 8px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+    .mark { width: 32px; height: 32px; border-radius: 10px; background: var(--night); color: var(--sun); display: grid; place-items: center; font-size: 15px; }
+    .links { display: flex; gap: 6px; flex-wrap: wrap; }
+    .links a { font-size: 13px; font-weight: 650; text-decoration: none; padding: 9px 14px; border-radius: 12px; background: var(--violet-soft); }
+    .links a:hover { background: #dedaf7; }
+    .links a[aria-current="page"] { background: var(--night); color: #fff; }
+    .hero { padding: 30px 0 6px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--violet); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 99px; background: var(--violet); box-shadow: 0 0 0 4px rgba(91,75,214,.12); }
+    h1 { margin: 10px 0 10px; font-size: clamp(28px, 4.4vw, 44px); line-height: 1.08; letter-spacing: -.02em; }
+    .lead { margin: 0; max-width: 68ch; color: var(--muted); font-size: 16px; }
+
+    .bar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-top: 22px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; }
+    .field label { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 5px 2px; }
+    select { font: inherit; font-weight: 650; color: var(--ink); padding: 11px 38px 11px 14px; border: 2px solid var(--ink); border-radius: 14px; background: var(--card); cursor: pointer; min-width: 260px; max-width: 100%; }
+    select:focus-visible, .btn:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+    .spacer { flex: 1; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-weight: 700; font-size: 14px; padding: 11px 16px; border-radius: 14px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; text-decoration: none; }
+    .btn:hover { filter: brightness(.96); }
+    .btn.pri { background: var(--violet); color: #fff; border-color: var(--violet); }
+    .btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .btn:disabled { opacity: .5; cursor: wait; }
+
+    .toast { margin-top: 14px; padding: 14px 16px; border-radius: 16px; font-weight: 650; display: none; }
+    .toast.show { display: block; }
+    .toast.good { background: var(--ok-soft); color: var(--ok); }
+    .toast.bad { background: var(--coral-soft); color: #a8392a; }
+
+    .sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
+    .sum .c { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; }
+    .sum .c b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; }
+    .sum .c span { color: var(--muted); font-size: 13px; }
+    .sum .c .d { font-weight: 800; font-size: 13px; margin-left: 6px; }
+    .d.up { color: var(--ok); } .d.down { color: #a8392a; }
+    @media (max-width: 760px) { .sum { grid-template-columns: 1fr 1fr; } }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 18px 0 8px; color: var(--muted); font-size: 13px; }
+    .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; }
+
+    .cal { background: var(--card); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
+    .cal .head, .cal .week { display: grid; grid-template-columns: 92px repeat(5, 1fr); }
+    .cal .head div { padding: 10px 12px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: #f7f5fb; }
+    .cal .week { border-top: 1px solid var(--line); }
+    .wk { padding: 12px; font-size: 12.5px; color: var(--muted); font-weight: 700; background: #faf9fc; }
+    .day { padding: 10px; border-left: 1px solid var(--line); min-height: 112px; }
+    .day .dn { font-size: 12.5px; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
+    .day .dn .wd { display: none; }
+    .ls { border-radius: 10px; padding: 6px 8px; margin-bottom: 6px; font-size: 12.5px; line-height: 1.3; border: 1px solid transparent; }
+    .ls .tm { font-weight: 800; font-variant-numeric: tabular-nums; }
+    .ls .who { color: var(--muted); font-size: 11.5px; }
+    .ls.study { background: var(--violet-soft); }
+    .ls.review { background: var(--sun-soft); }
+    .ls.added { background: var(--ok-soft); border-color: var(--ok); }
+    .ls.removed { background: var(--coral-soft); color: #a8392a; text-decoration: line-through; opacity: .85; }
+    .tag { display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 1px 6px; border-radius: 6px; margin-top: 3px; text-decoration: none; }
+    .tag.r { background: var(--sun); color: #5a4300; } .tag.a { background: var(--ok); color: #fff; } .tag.x { background: var(--coral); color: #fff; }
+    @media (max-width: 860px) {
+      .cal .head { display: none; }
+      .cal .week { grid-template-columns: 1fr; }
+      .wk { border-bottom: 1px solid var(--line); }
+      .day { border-left: 0; border-top: 1px solid var(--line); min-height: 0; }
+      .day .dn .wd { display: inline; }
+      .day.empty { display: none; }
+    }
+
+    .hist { margin-top: 26px; }
+    .hist h2 { margin: 0 0 6px; font-size: clamp(20px, 2.4vw, 26px); }
+    .hist .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 8px 18px; }
+    .hrow { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px; }
+    .hrow:first-child { border-top: 0; }
+    .hrow .when { color: var(--muted); font-size: 12.5px; }
+    .hrow .why { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+    @media (max-width: 600px) { .hrow { grid-template-columns: 1fr; gap: 2px; } }
+    .state { padding: 28px; text-align: center; color: var(--muted); }
+    footer { margin: 40px 0 34px; color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <nav class="nav" aria-label="Навигация">
+        <div class="brand"><span class="mark" aria-hidden="true">∑</span>Методика на данных</div>
+        <div class="links">
+          <a href="./index.html#/">Дашборд</a>
+          <a href="./index.html#/analysis">Анализ</a>
+          <a href="./schedule.html" aria-current="page">Календарь учителей</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <div class="hero">
+        <span class="eyebrow">Раздел · Календарь учителей</span>
+        <h1 id="title">Месячный график занятий</h1>
+        <p class="lead">Графики учителей математики 5 класса: в какой день и час урок, с каким классом и по какой теме. Когда в разделе «Анализ» нажимают «Добавить в месячный график», часы повторения переносятся здесь автоматически. Учителя и расписание условные (демо).</p>
+      </div>
+
+      <div class="bar">
+        <div class="field">
+          <label for="teacher">Учитель</label>
+          <select id="teacher"><option value="">Все учителя</option></select>
+        </div>
+        <div class="spacer"></div>
+        <a class="btn ok" id="excel" href="#" download>⬇ Скачать в Excel</a>
+        <button class="btn" id="reset" type="button">Вернуть базовый план</button>
+      </div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+      <div class="sum" id="sum" aria-label="Часы повторения по темам"></div>
+
+      <div class="legend" aria-hidden="true">
+        <span><i style="background:var(--violet-soft)"></i>новый материал</span>
+        <span><i style="background:var(--sun-soft)"></i>повторение темы</span>
+        <span><i style="background:var(--ok-soft);border:1px solid var(--ok)"></i>добавлено переносом</span>
+        <span><i style="background:var(--coral-soft)"></i>убрано переносом</span>
+      </div>
+      <div class="cal" id="cal"><div class="state">Загрузка графика…</div></div>
+
+      <section class="hist">
+        <h2>История изменений</h2>
+        <div class="card" id="hist"><div class="state">Загрузка…</div></div>
+      </section>
+    </main>
+
+    <footer>Данные: <a href="https://mindup-api.vercel.app/docs" target="_blank" rel="noopener">mindup-api.vercel.app</a> · график хранится в базе Neon · учителя и расписание условные</footer>
+  </div>
+
+<script>
+  // ?api=http://127.0.0.1:8000 — только для локальной проверки
+  const qp = new URLSearchParams(location.search).get('api');
+  const API = qp && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(qp) ? qp : 'https://mindup-api.vercel.app';
+  const $ = (s) => document.querySelector(s);
+  const DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'];
+  const BASE = { '5.1.1.1': 2, '5.1.2.16': 1, '5.1.2.20': 2, '5.2.1.3': 1 };
+
+  function h(tag, cls, ...kids) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    for (const k of kids.flat()) if (k != null && k !== false) e.append(k.nodeType ? k : document.createTextNode(String(k)));
+    return e;
+  }
+  const ddmm = (iso) => iso.slice(8, 10) + '.' + iso.slice(5, 7);
+  async function call(path, opts = {}) {
+    const c = new AbortController(); const t = setTimeout(() => c.abort(), 25000);
+    try {
+      const r = await fetch(API + path, { ...opts, signal: c.signal });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.detail || 'HTTP ' + r.status);
+      return j;
+    } finally { clearTimeout(t); }
+  }
+  function toast(text, good = true) {
+    const t = $('#toast'); t.textContent = text; t.className = 'toast show ' + (good ? 'good' : 'bad');
+  }
+
+  let teacherId = new URLSearchParams(location.search).get('teacher') || '';
+  let titles = {};
+
+  function render(data) {
+    const all = !teacherId;
+    titles = {}; for (const l of data.lessons) if (l.goal_code) titles[l.goal_code] = l.title;
+    for (const c of data.changes) { if (c.from_goal) titles[c.from_goal] = c.from_title; if (c.to_goal) titles[c.to_goal] = c.to_title; }
+    const who = all ? 'всех учителей' : data.teachers.find((t) => String(t.id) === teacherId)?.name;
+    $('#title').textContent = `График ${who || ''}: ${data.month}`;
+
+    // сводка часов повторения
+    const n = all ? data.teachers.length : 1, sum = $('#sum'); sum.replaceChildren();
+    for (const code of Object.keys(BASE)) {
+      const now = data.review_hours[code] || 0, was = BASE[code] * n, d = now - was;
+      sum.append(h('div', 'c', h('b', null, now + ' ч', d ? h('span', 'd ' + (d > 0 ? 'up' : 'down'), (d > 0 ? '+' : '') + d) : null),
+        h('span', null, 'повторение: ' + (titles[code] || code))));
+    }
+
+    // журнал: что добавлено и убрано
+    const added = new Set(data.changes.map((c) => c.added_lesson_id));
+    const removed = {};
+    for (const c of data.changes) if (c.removed_date) (removed[c.removed_date] ||= []).push(c);
+
+    const cal = $('#cal'); cal.replaceChildren(h('div', 'head', h('div', null, 'Неделя'), DAYS.map((d) => h('div', null, d))));
+    const start = new Date(data.start + 'T00:00:00');
+    for (let w = 0; w < 4; w++) {
+      const row = h('div', 'week', h('div', 'wk', 'Неделя ' + (w + 1)));
+      for (let k = 0; k < 5; k++) {
+        const d = new Date(start); d.setDate(start.getDate() + w * 7 + k);
+        const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const items = data.lessons.filter((l) => l.date === iso);
+        const gone = removed[iso] || [];
+        const cell = h('div', 'day' + (items.length || gone.length ? '' : ' empty'), h('div', 'dn', h('span', 'wd', DAYS[k] + ', '), ddmm(iso)));
+        for (const l of items) {
+          const isNew = added.has(l.id);
+          cell.append(h('div', 'ls ' + (isNew ? 'added' : l.kind),
+            h('div', null, h('span', 'tm', l.time), ` · ${l.class} · ${l.title}`),
+            all ? h('div', 'who', l.teacher) : null,
+            isNew ? h('span', 'tag a', 'добавлено') : l.kind === 'review' ? h('span', 'tag r', 'повторение') : null));
+        }
+        for (const c of gone) {
+          cell.append(h('div', 'ls removed', h('div', null, h('span', 'tm', c.removed_time), ` · ${c.from_title}`),
+            all ? h('div', 'who', c.teacher) : null, h('span', 'tag x', 'убрано')));
+        }
+        row.append(cell);
+      }
+      cal.append(row);
+    }
+
+    // история
+    const hist = $('#hist'); hist.replaceChildren();
+    if (!data.changes.length) hist.append(h('div', 'state', 'Изменений пока нет: график совпадает с базовым планом.'));
+    for (const c of data.changes) {
+      const when = new Date(c.changed_at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      hist.append(h('div', 'hrow', h('div', 'when', when, h('br'), c.teacher),
+        h('div', null, [c.removed_date ? `Убрано повторение «${c.from_title}» ${ddmm(c.removed_date)} в ${c.removed_time}` : null,
+                        c.added_date ? `добавлено «${c.to_title}» ${ddmm(c.added_date)} в ${c.added_time}` : null].filter(Boolean).join('; ') + '.',
+          c.reason ? h('div', 'why', 'Причина: ' + c.reason) : null)));
+    }
+    $('#excel').href = API + '/api/schedule/export.xlsx' + (teacherId ? '?teacher_id=' + teacherId : '');
+  }
+
+  async function load() {
+    try {
+      const data = await call('/api/schedule' + (teacherId ? '?teacher_id=' + encodeURIComponent(teacherId) : ''));
+      const sel = $('#teacher');
+      if (sel.options.length === 1) {
+        for (const t of data.teachers) { const o = h('option', null, `${t.name} · ${t.class_name}`); o.value = t.id; sel.append(o); }
+      }
+      sel.value = teacherId;
+      render(data);
+    } catch (e) {
+      $('#cal').replaceChildren(h('div', 'state', 'Не удалось загрузить график: ' + e.message));
+    }
+  }
+
+  $('#teacher').onchange = (e) => {
+    teacherId = e.target.value;
+    const u = new URL(location.href); teacherId ? u.searchParams.set('teacher', teacherId) : u.searchParams.delete('teacher');
+    history.replaceState(null, '', u); load();
+  };
+  $('#reset').onclick = async (e) => {
+    if (!confirm('Вернуть график всех учителей к базовому плану? История изменений будет очищена.')) return;
+    e.target.disabled = true;
+    try { const r = await call('/api/schedule/reset', { method: 'POST' }); toast(r.message); await load(); }
+    catch (err) { toast('Не удалось: ' + err.message, false); }
+    finally { e.target.disabled = false; }
+  };
+  if (qp && API === qp) for (const a of document.querySelectorAll('.links a')) { const u = new URL(a.href); u.searchParams.set('api', qp); a.href = u; }
+  if (new URLSearchParams(location.search).get('added')) toast('Успешно добавлено в график. Изменения подсвечены зелёным и красным.');
+  load();
+</script>
+</body>
+</html>
