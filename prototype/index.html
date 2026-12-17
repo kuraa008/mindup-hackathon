@@ -287,8 +287,9 @@
 
     /* карточка дашборда: лёгкое парение и наклон за курсором */
     .tilt { position: relative; z-index: 1; width: min(91%, 525px); display: grid; place-items: center; transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
-    .tilt .dashboard { width: 100%; animation: card-enter .9s .1s var(--ease) both, float 9s 1.2s ease-in-out infinite; }
-    @keyframes float { 0%,100% { translate: 0 0; } 50% { translate: 0 -7px; } }
+    .tilt .dashboard { width: 100%; animation: card-enter .9s .1s var(--ease) both, float 7s 1.2s ease-in-out infinite, sway 11s 1.2s ease-in-out infinite; }
+    @keyframes float { 0%,100% { translate: 0 0; } 50% { translate: 0 -16px; } }
+    @keyframes sway { 0%,100% { rotate: -1.2deg; } 50% { rotate: 1.2deg; } }
     .float-note { position: absolute; z-index: 2; display: flex; align-items: center; gap: 9px; padding: 10px 12px; border: 1px solid rgba(255,255,255,.9);
       border-radius: 13px; background: rgba(255,254,250,.96); box-shadow: 0 14px 34px rgba(32,27,57,.10); font-size: 10px; font-weight: 750; line-height: 1.3; }
     .float-note small { display: block; color: var(--muted); font-size: 8px; font-weight: 650; }
@@ -297,7 +298,7 @@
     .note-bottom { bottom: 22px; left: 20px; animation: note-in .9s 1.8s var(--ease) both, bob 10s 2.7s ease-in-out infinite reverse; }
     .note-bottom .note-icon { background: var(--blue-soft); color: #b2513f; }
     @keyframes note-in { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
-    @keyframes bob { 0%,100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+    @keyframes bob { 0%,100% { translate: 0 0; } 50% { translate: 0 -12px; } }
 
     /* полоски: медленное заполнение и редкий блик */
     .meter i { position: relative; overflow: hidden; animation-duration: 1.8s; animation-delay: .9s; }
@@ -427,6 +428,41 @@
       .footer-row { display: block; }
       .footer-links { margin-top: 13px; }
     }
+    /* ===== Живые кнопки: плывут, растут при наведении, раскрываются в «Скоро» ===== */
+    .button, .nav-cta, .platform, .course-link { will-change: translate, scale;
+      transition: scale .6s var(--ease), transform .6s var(--ease), box-shadow .5s ease, background .4s ease, color .4s ease, border-color .4s ease, opacity .3s ease; }
+    .nav-cta, .hero-actions .button:not(.button-light), .closing-card .button { animation: cta-glow 6s ease-in-out infinite, btn-float 6.5s ease-in-out infinite; }
+    .button-light { animation: btn-float 7.5s -2s ease-in-out infinite; }
+    .platform { animation: btn-float 8s ease-in-out infinite; }
+    .platform:nth-child(2) { animation-duration: 9s; animation-delay: -3s; }
+    .course-link { animation: btn-float 7s ease-in-out infinite; }
+    .course-card:nth-child(2) .course-link { animation-delay: -2.5s; }
+    @keyframes btn-float { 0%, 100% { translate: 0 0; } 30% { translate: 1.5px -3px; } 65% { translate: -1.5px -1px; } }
+    .button:hover, .nav-cta:hover, .platform:hover, .course-link:hover { scale: 1.06; }
+    .button:active, .nav-cta:active, .platform:active, .course-link:active { scale: 1.1; }
+    .is-opening { scale: 1.16 !important; opacity: 0; }
+
+    .soon { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; }
+    .soon[hidden] { display: none; }
+    .soon-back { position: absolute; inset: 0; background: rgba(32,26,56,.42); backdrop-filter: blur(6px); }
+    .soon-card { position: relative; width: min(440px, 100%); padding: 38px 30px 30px; border-radius: 26px; text-align: center; overflow: hidden;
+      background: var(--white); color: var(--ink); box-shadow: 0 30px 90px rgba(20,14,48,.35); transform-origin: center; }
+    .soon-card::before { content: ""; position: absolute; width: 300px; height: 300px; left: 50%; top: -190px; margin-left: -150px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(102,83,223,.22), rgba(102,83,223,0) 70%); animation: breathe 6s ease-in-out infinite alternate; pointer-events: none; }
+    .soon-inner { position: relative; }
+    .soon-badge { display: inline-flex; padding: 7px 11px; border-radius: 99px; background: var(--mint-soft); color: #7a5a00; font-size: 12px; font-weight: 800; }
+    .soon-card h3 { margin: 16px 0 10px; font-size: clamp(40px, 9vw, 56px); line-height: 1; letter-spacing: -.05em; color: var(--green); }
+    .soon-card p { max-width: 330px; margin: 0 auto; color: var(--muted); font-size: 15px; line-height: 1.6; }
+    .soon-dots { display: flex; justify-content: center; gap: 7px; margin: 20px 0 22px; }
+    .soon-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: dot 1.6s ease-in-out infinite; }
+    .soon-dots i:nth-child(2) { animation-delay: .2s; } .soon-dots i:nth-child(3) { animation-delay: .4s; }
+    @keyframes dot { 0%, 100% { opacity: .25; translate: 0 0; } 40% { opacity: 1; translate: 0 -5px; } }
+    .soon-close { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border: 0; border-radius: 12px; background: #f1eff5; color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
+    .soon-close:hover { background: #e6e2ee; }
+    .soon-close:focus-visible, .soon-ok:focus-visible { outline: 3px solid rgba(102,83,223,.45); outline-offset: 2px; }
+    .soon-ok { min-height: 46px; padding: 0 22px; border: 0; border-radius: 13px; background: var(--green); color: #fff; font: inherit; font-size: 14px; font-weight: 750; cursor: pointer; }
+    .soon-ok:hover { background: var(--green-dark); }
+
     /* Анимация выключена кнопкой «Анимация» */
     html.calm, html.calm *, html.calm *::before, html.calm *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; translate: none !important; }
     html.calm .reveal { opacity: 1; transform: none; }
@@ -599,8 +635,8 @@
           </div>
           <div>
             <div class="platforms">
-              <button class="platform android-platform" type="button" data-toast="Android-версия показана в прототипе. APK подключим после сборки приложения."><span class="platform-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7.2 3.8 5.8 1.5a.6.6 0 0 1 1-.6l1.5 2.5a9 9 0 0 1 7.4 0l1.5-2.5a.6.6 0 1 1 1 .6l-1.4 2.3A8.4 8.4 0 0 1 21 10H3a8.4 8.4 0 0 1 4.2-6.2ZM8 6.6a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Zm8 0a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6ZM3 11.5h18v7a2 2 0 0 1-2 2h-1v2a1.5 1.5 0 0 1-3 0v-2H9v2a1.5 1.5 0 0 1-3 0v-2H5a2 2 0 0 1-2-2v-7Zm-2 1.2a1.5 1.5 0 0 1 3 0v4.8a1.5 1.5 0 0 1-3 0v-4.8Zm19 0a1.5 1.5 0 0 1 3 0v4.8a1.5 1.5 0 0 1-3 0v-4.8Z"/></svg></span><span><b>Приложение для Android</b><small>Android 10+ · APK</small></span></button>
-              <button class="platform guide-platform" type="button" data-toast="В прототипе показан сценарий установки. Инструкция будет доступна вместе с приложением."><span class="platform-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8"/><path d="M14 3v5h5M8 13h8M8 17h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b>Установка за минуту</b><small>Пошаговая инструкция</small></span></button>
+              <button class="platform android-platform" type="button" data-soon="Android-версия показана в прототипе. APK подключим после сборки приложения."><span class="platform-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7.2 3.8 5.8 1.5a.6.6 0 0 1 1-.6l1.5 2.5a9 9 0 0 1 7.4 0l1.5-2.5a.6.6 0 1 1 1 .6l-1.4 2.3A8.4 8.4 0 0 1 21 10H3a8.4 8.4 0 0 1 4.2-6.2ZM8 6.6a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Zm8 0a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6ZM3 11.5h18v7a2 2 0 0 1-2 2h-1v2a1.5 1.5 0 0 1-3 0v-2H9v2a1.5 1.5 0 0 1-3 0v-2H5a2 2 0 0 1-2-2v-7Zm-2 1.2a1.5 1.5 0 0 1 3 0v4.8a1.5 1.5 0 0 1-3 0v-4.8Zm19 0a1.5 1.5 0 0 1 3 0v4.8a1.5 1.5 0 0 1-3 0v-4.8Z"/></svg></span><span><b>Приложение для Android</b><small>Android 10+ · APK</small></span></button>
+              <button class="platform guide-platform" type="button" data-soon="В прототипе показан сценарий установки. Инструкция будет доступна вместе с приложением."><span class="platform-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8"/><path d="M14 3v5h5M8 13h8M8 17h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b>Установка за минуту</b><small>Пошаговая инструкция</small></span></button>
             </div>
             <div class="install-note">Только Android. Установочный APK появится после сборки приложения.</div>
           </div>
@@ -647,6 +683,19 @@
     <div class="shell footer-row"><span>Методика обучения на основе данных · Демонстрационный прототип</span><div class="footer-links"><a href="#solution">Возможности</a><a href="#install">Приложение</a><a href="#learning">Обучение</a></div></div>
   </footer>
   <div class="toast" role="status" aria-live="polite"></div>
+  <div class="soon" id="soon" hidden>
+    <div class="soon-back" data-close></div>
+    <div class="soon-card" role="dialog" aria-modal="true" aria-labelledby="soon-title" aria-describedby="soon-text">
+      <button class="soon-close" type="button" aria-label="Закрыть" data-close>×</button>
+      <div class="soon-inner">
+        <span class="soon-badge" id="soon-label">Раздел</span>
+        <h3 id="soon-title">СКОРО</h3>
+        <p id="soon-text">Этот раздел уже в работе и появится совсем скоро.</p>
+        <div class="soon-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <button class="soon-ok" type="button" data-close>Хорошо, жду</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const toast = document.querySelector('.toast');
@@ -679,6 +728,63 @@
       const root = document.documentElement;
       const isCalm = () => root.classList.contains('calm');
       const calm = isCalm();
+
+      // кнопки раскрываются в окно «СКОРО»
+      const soon = document.getElementById('soon');
+      const card = soon.querySelector('.soon-card');
+      const inner = soon.querySelector('.soon-inner');
+      const back = soon.querySelector('.soon-back');
+      const ease = 'cubic-bezier(.16,1,.3,1)';
+      let opener = null, closing = false;
+      const fromRect = (el) => {
+        const a = el.getBoundingClientRect(), b = card.getBoundingClientRect();
+        const dx = (a.left + a.width / 2) - (b.left + b.width / 2), dy = (a.top + a.height / 2) - (b.top + b.height / 2);
+        return `translate(${dx}px, ${dy}px) scale(${a.width / b.width}, ${a.height / b.height})`;
+      };
+      const openSoon = (btn) => {
+        opener = btn;
+        const label = btn.textContent.replace(/[↗→]/g, '').trim();
+        document.getElementById('soon-label').textContent = label;
+        document.getElementById('soon-text').textContent = btn.dataset.soon || 'Этот раздел уже в работе и появится совсем скоро.';
+        soon.hidden = false;
+        document.body.style.overflow = 'hidden';
+        if (!isCalm()) {
+          btn.classList.add('is-opening');
+          card.animate([{ transform: fromRect(btn), borderRadius: '14px' }, { transform: 'none', borderRadius: '26px' }], { duration: 700, easing: ease });
+          inner.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: 260, easing: ease, fill: 'backwards' });
+          back.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease' });
+        }
+        soon.querySelector('.soon-close').focus({ preventScroll: true });
+      };
+      const closeSoon = () => {
+        if (soon.hidden || closing) return;
+        const done = () => {
+          soon.hidden = true; closing = false;
+          document.body.style.overflow = '';
+          if (opener) { opener.classList.remove('is-opening'); opener.focus({ preventScroll: true }); }
+        };
+        if (isCalm() || !opener) return done();
+        closing = true;
+        inner.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' }).finished.then(() => inner.getAnimations().forEach((a) => a.cancel()));
+        back.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, easing: 'ease', fill: 'forwards' });
+        opener.classList.remove('is-opening');
+        card.animate([{ transform: 'none', borderRadius: '26px', opacity: 1 }, { transform: fromRect(opener), borderRadius: '14px', opacity: .2 }], { duration: 550, easing: ease })
+          .finished.then(() => { back.getAnimations().forEach((a) => a.cancel()); done(); });
+      };
+      document.querySelectorAll('.button, .nav-cta, .platform, .course-link').forEach((btn) => {
+        btn.addEventListener('click', (e) => { e.preventDefault(); openSoon(btn); });
+      });
+      soon.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', closeSoon));
+      addEventListener('keydown', (e) => {
+        if (soon.hidden) return;
+        if (e.key === 'Escape') closeSoon();
+        if (e.key === 'Tab') {
+          const f = [...soon.querySelectorAll('button')];
+          const i = f.indexOf(document.activeElement);
+          if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+          else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+        }
+      });
 
       // переключатель анимации (запоминается в браузере)
       const tgl = document.getElementById('motion-toggle');
@@ -738,7 +844,7 @@
         if (art && tilt && matchMedia('(pointer: fine)').matches) {
           let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
           const loop = () => {
-            cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06;
+            cx += (tx - cx) * 0.07; cy += (ty - cy) * 0.07;
             tilt.style.setProperty('--rx', cy.toFixed(3) + 'deg');
             tilt.style.setProperty('--ry', cx.toFixed(3) + 'deg');
             raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.01 ? requestAnimationFrame(loop) : 0;
@@ -747,8 +853,8 @@
           art.addEventListener('pointermove', (e) => {
             if (isCalm()) return;
             const r = art.getBoundingClientRect();
-            tx = ((e.clientX - r.left) / r.width - 0.5) * 6;
-            ty = -((e.clientY - r.top) / r.height - 0.5) * 5;
+            tx = ((e.clientX - r.left) / r.width - 0.5) * 12;
+            ty = -((e.clientY - r.top) / r.height - 0.5) * 10;
             kick();
           });
           art.addEventListener('pointerleave', () => { tx = 0; ty = 0; kick(); });
