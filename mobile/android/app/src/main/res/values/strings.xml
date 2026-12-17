@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Учебная аналитика</string>
+    <string name="title_activity_main">Учебная аналитика</string>
+    <string name="package_name">kz.mindup.metodist</string>
+    <string name="custom_url_scheme">kz.mindup.metodist</string>
+</resources>

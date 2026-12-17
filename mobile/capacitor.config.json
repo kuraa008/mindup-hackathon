@@ -1,0 +1,10 @@
+{
+  "appId": "kz.mindup.metodist",
+  "appName": "Учебная аналитика",
+  "webDir": "www",
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#6653DF"
+    }
+  }
+}
