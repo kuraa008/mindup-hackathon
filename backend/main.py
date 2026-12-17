@@ -41,6 +41,13 @@ def load_data():
         df["mastered"] = df["post_score"] >= analytics.MASTERY_THRESHOLD
     else:
         df, goals = analytics.load(DATA_DIR)
+        extra = DATA_DIR / "extra"   # 50 дополнительных тем (generate_extra_topics.py)
+        if (extra / "results_extra.csv").exists():
+            ex = pd.read_csv(extra / "results_extra.csv", dtype={"goal_code": str})
+            ex["gain"] = ex["post_score"] - ex["pre_score"]
+            ex["mastered"] = ex["post_score"] >= analytics.MASTERY_THRESHOLD
+            df = pd.concat([df, ex], ignore_index=True)
+            goals = pd.concat([goals, pd.read_csv(extra / "goals_extra.csv", dtype={"goal_code": str})], ignore_index=True)
     _cache.update(t=time.time(), df=df, goals=goals)
     return df, goals
 
@@ -68,23 +75,36 @@ def compare(goal: str = analytics.FOCUS_GOAL):
     return res
 
 
+def _only_review(plan: dict) -> dict:
+    """План часов показываем только по темам, у которых есть часы повторения (до или после переноса):
+    50 дополнительных тем участвуют в анализе, но часов повторения у них нет."""
+    keep = {c for c in plan["before"] if plan["before"][c] or plan["after"][c]}
+    plan = {**plan, "before": {c: v for c, v in plan["before"].items() if c in keep},
+            "after": {c: v for c, v in plan["after"].items() if c in keep}}
+    if "rows" in plan:
+        plan["rows"] = [r for r in plan["rows"] if r["goal_code"] in keep]
+    return plan
+
+
 @app.get("/api/plan")
 def plan():
     df, g = load_data()
-    return analytics.hours_plan(df, g)
+    return _only_review(analytics.hours_plan(df, g))
 
 
 @app.get("/api/analysis")
 def analysis():
     """Три анализа (темы, издания, тема x издание) и рекомендация часов."""
     df, g = load_data()
-    return recommend.analysis(df, g)
+    res = recommend.analysis(df, g)
+    res["recommendation"] = _only_review(res["recommendation"])
+    return res
 
 
 @app.get("/api/recommend")
 def recommend_hours():
     df, g = load_data()
-    return recommend.recommendation(df, g)
+    return _only_review(recommend.recommendation(df, g))
 
 
 # ---------------------------------------------------------------- календарь учителей
