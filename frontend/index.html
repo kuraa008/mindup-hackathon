@@ -308,6 +308,14 @@
     .hp-foot .pool.free { color: #8a5d00; }
     .hp-btns { display: flex; gap: 8px; flex-wrap: wrap; }
     .hp-btns .btn { min-height: 40px; font-size: 14px; }
+    .to-cal { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .to-cal .btn:disabled { opacity: .6; cursor: wait; scale: 1; }
+    .to-cal-note { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+    .to-cal-msg:empty { display: none; }
+    .to-cal-msg { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: #f3f1f7; font-size: 14.5px; line-height: 1.5; }
+    .to-cal-msg.good { background: #e2f1e8; color: #2f7a4f; }
+    .to-cal-msg.bad { background: #fde7e2; color: #a8392a; }
+    .to-cal-msg a { color: inherit; font-weight: 800; }
     .hp-gain { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--sun-soft); font-size: 15px; font-weight: 600; }
     .gname a { color: inherit; text-decoration: none; background: linear-gradient(var(--violet), var(--violet)) 0 100% / 0 2px no-repeat; transition: background-size .4s var(--ease), color .3s ease; }
     .gname a:hover { color: var(--violet); background-size: 100% 2px; }
@@ -383,7 +391,7 @@
     <div class="wrap">
       <div class="brand"><span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 17.5 9.1 12l3.5 3.3L20 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.8 7H20v4.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <span>Учебная аналитика<small>Дашборд методиста, математика 5 класс</small></span></div>
-      <nav class="nav" id="nav" aria-label="Разделы сайта"><i class="pill" aria-hidden="true"></i><a href="#/" data-nav="home">Главная</a><a href="#/topics" data-nav="topics">Темы</a><a href="#/analysis" data-nav="analysis">Анализ</a></nav>
+      <nav class="nav" id="nav" aria-label="Разделы сайта"><i class="pill" aria-hidden="true"></i><a href="#/" data-nav="home">Главная</a><a href="#/topics" data-nav="topics">Темы</a><a href="#/analysis" data-nav="analysis">Анализ</a><a href="./schedule.html" data-nav="calendar" id="nav-cal">Календарь</a></nav>
       <div class="bar-r">
         <span class="src" id="src"><i></i><span id="src-t">Загружаем данные…</span></span>
         <button class="qbtn" id="help-btn" type="button" aria-haspopup="dialog" aria-label="Что означают обозначения на сайте" title="Что означают обозначения">?</button>
@@ -492,7 +500,10 @@
   </footer>
   <script>
   {
-    const API = 'https://mindup-api.vercel.app';
+    // ?api=http://127.0.0.1:8000 — только для локальной проверки сервера
+    const QAPI = new URLSearchParams(location.search).get('api');
+    const API = QAPI && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(QAPI) ? QAPI : 'https://mindup-api.vercel.app';
+    const withApi = (url) => (API === QAPI ? url + (url.includes('?') ? '&' : '?') + 'api=' + encodeURIComponent(QAPI) : url);
     const LOCAL = 'data/';
     const FOCUS = '5.1.2.16';
     const THRESHOLD = 60;          // порог освоения в API (analytics.MASTERY_THRESHOLD)
@@ -1009,9 +1020,13 @@
         '<div class="total"><div><b>Всего часов повторения</b><small class="total-note"></small></div>' + stepper('__total', 'всего часов') + '</div>' +
         '<div class="pv-tabs" role="group" aria-label="Вариант графика">' + PV.map((t, k) => '<button type="button" data-v="' + k + '">' + t + '</button>').join('') + '</div>' +
         '<div class="pv"></div>' +
-        '<div class="hp-foot"><span class="pool"></span><div class="hp-btns"><button class="btn" type="button" data-set="after">Как в плане</button><button class="btn" type="button" data-set="before">Как было</button></div></div><div class="hp-gain"></div>';
+        '<div class="hp-foot"><span class="pool"></span><div class="hp-btns"><button class="btn" type="button" data-set="after">Как в плане</button><button class="btn" type="button" data-set="before">Как было</button></div></div><div class="hp-gain"></div>' +
+        '<div class="to-cal"><button class="btn main" type="button" data-apply="1">Добавить в месячный график</button>' +
+        '<p class="to-cal-note">Календарь учителей математики изменится автоматически: у одних тем уроки повторения уберутся, у других добавятся.</p>' +
+        '<div class="to-cal-msg" role="status" aria-live="polite"></div></div>';
       box.addEventListener('click', (e) => {
         const b = e.target.closest('button'); if (!b || b.disabled) return;
+        if (b.dataset.apply) { applyToSchedule(b); return; }
         if (b.dataset.v != null) { if (+b.dataset.v === AN.variant) return; AN.variant = +b.dataset.v; try { localStorage.setItem('mindup-plan-view2', AN.variant); } catch (er) { /* без сохранения */ } renderPV(true); return; }
         if (b.dataset.set) { AN.total = p.total_hours; p.rows.forEach((r) => { AN.draft[r.goal_code] = r[b.dataset.set]; }); }
         else {
@@ -1064,6 +1079,34 @@
       box.querySelector('.hp-gain').textContent = !moved.length ? 'Часы как в исходном плане, изменений нет.'
         : (known ? 'По сравнению с исходными часами ожидаемый прирост, если сложить по темам, меняется примерно на ' + sgn(gain) + ' балла' : 'Для части тем нет данных о приросте за час') +
           '. Считаем, что каждый час по теме даёт её средний прирост за 1 ч.' + (pool > 0 ? ' Ещё ' + pool + ' ч не распределены.' : '');
+    };
+    // кнопка «Добавить в месячный график»: план из блока выше меняет календарь учителей (frontend/schedule.html)
+    $('nav-cal').href = withApi('./schedule.html');
+    const applyToSchedule = async (btn) => {
+      const box = $('an-plan'), msg = box.querySelector('.to-cal-msg'), d = AN.draft;
+      const pool = AN.total - Object.values(d).reduce((a, v) => a + v, 0);
+      if (pool > 0) { msg.className = 'to-cal-msg bad'; msg.textContent = 'Сначала распределите все часы: свободно ещё ' + pool + ' ч.'; return; }
+      btn.disabled = true; msg.className = 'to-cal-msg'; msg.textContent = 'Меняем график…';
+      const c = new AbortController(), t = setTimeout(() => c.abort(), 30000);
+      try {
+        const r = await fetch(API + '/api/schedule/set', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ hours: d }), signal: c.signal });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.detail || 'HTTP ' + r.status);
+        const links = '<br><a href="' + esc(withApi('./schedule.html?added=1')) + '">Открыть календарь учителей</a> · <a href="' + esc(API + '/api/schedule/export.xlsx') + '">Скачать график в Excel</a>';
+        if (j.ok) {
+          const ex = j.results.find((x) => x.changes.length)?.changes[0];
+          const dm = (s) => s.date.slice(8) + '.' + s.date.slice(5, 7);
+          const exText = ex ? ' Например: ' + [ex.removed ? dm(ex.removed) + ' убран урок «' + ex.removed.title + '»' : '', ex.added ? dm(ex.added) + ' добавлен «' + ex.added.title + '»' : ''].filter(Boolean).join(', ') + '.' : '';
+          msg.className = 'to-cal-msg good';
+          msg.innerHTML = '<b>✓ ' + esc(j.message) + '</b><br>Учителей с изменениями: ' + esc(j.results.filter((x) => x.applied).length) + ', перенесено уроков повторения: ' + esc(j.applied) + '.' + esc(exText) +
+            (j.errors.length ? '<br>' + esc(j.errors[0]) : '') + links;
+        } else {
+          msg.className = 'to-cal-msg'; msg.innerHTML = esc(j.message) + '.' + links;
+        }
+      } catch (er) {
+        msg.className = 'to-cal-msg bad'; msg.textContent = 'Не удалось изменить график: ' + (er.name === 'AbortError' ? 'сервер долго не отвечает' : er.message);
+      } finally { clearTimeout(t); btn.disabled = false; }
     };
     const loadAnalysis = async () => {
       renderAnalysis();

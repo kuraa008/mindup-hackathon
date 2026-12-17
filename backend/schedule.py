@@ -123,10 +123,11 @@ def history(conn, teacher_id=None, limit=100):
                     "teacher": tmap.get(r["teacher_id"], {}).get("name", "?"),
                     "from_goal": r["from_goal"], "from_title": tt.get(r["from_goal"], r["from_goal"]),
                     "to_goal": r["to_goal"], "to_title": tt.get(r["to_goal"], r["to_goal"]),
-                    "removed_date": r["removed_date"].isoformat(), "removed_slot": r["removed_slot"],
-                    "removed_time": SLOT_TIMES[r["removed_slot"]],
-                    "added_date": r["added_date"].isoformat(), "added_slot": r["added_slot"],
-                    "added_time": SLOT_TIMES[r["added_slot"]], "added_lesson_id": r["added_lesson_id"],
+                    "removed_date": r["removed_date"].isoformat() if r["removed_date"] else None,
+                    "removed_slot": r["removed_slot"], "removed_time": SLOT_TIMES.get(r["removed_slot"]),
+                    "added_date": r["added_date"].isoformat() if r["added_date"] else None,
+                    "added_slot": r["added_slot"], "added_time": SLOT_TIMES.get(r["added_slot"]),
+                    "added_lesson_id": r["added_lesson_id"],
                     "reason": r["reason"]})
     return out
 
@@ -176,6 +177,57 @@ def apply_transfer(conn, from_goal, to_goal, hours, teacher_id=None, reason=""):
             res["applied"] += 1
             res["changes"].append({"removed": {"date": src["lesson_date"].isoformat(), "time": SLOT_TIMES[src["slot"]], "title": tt[from_goal]},
                                    "added": {"date": target.isoformat(), "time": SLOT_TIMES[t["slot"]], "title": tt[to_goal]}})
+        results.append(res)
+    return results
+
+
+def set_plan(conn, hours: dict, teacher_id=None, reason=""):
+    """Приводит часы повторения каждого учителя к плану {код цели: часов}, который методист выставил сам.
+    Лишние занятия повторения убираются (самые поздние), недостающие ставятся в ближайшие свободные слоты.
+    Убранное и добавленное записывается парами «откуда → куда»; если общий объём изменился, остаток пишется без пары."""
+    tt = titles(conn)
+    bad = [g for g in hours if g not in tt]
+    if bad:
+        raise ScheduleError("Неизвестный код цели: " + ", ".join(bad))
+    if any(not isinstance(v, int) or v < 0 or v > 12 for v in hours.values()):
+        raise ScheduleError("Часы по теме должны быть целым числом от 0 до 12")
+    scope = [t for t in teachers(conn) if teacher_id in (None, t["id"])]
+    if not scope:
+        raise ScheduleError("Учитель не найден")
+    results = []
+    for t in scope:
+        res = {"teacher_id": t["id"], "teacher": t["name"], "applied": 0, "changes": [], "error": None}
+        cur = {g: conn.execute("SELECT count(*) AS n FROM lessons WHERE teacher_id=%s AND kind='review' AND goal_code=%s",
+                               (t["id"], g)).fetchone()["n"] for g in hours}
+        removed, added = [], []
+        for g, want in hours.items():
+            for _ in range(max(0, cur[g] - want)):
+                src = conn.execute("SELECT * FROM lessons WHERE teacher_id=%s AND kind='review' AND goal_code=%s "
+                                   "ORDER BY lesson_date DESC, slot DESC LIMIT 1", (t["id"], g)).fetchone()
+                conn.execute("DELETE FROM lessons WHERE id=%s", (src["id"],))
+                removed.append((g, src["lesson_date"], src["slot"]))
+        busy = {r["lesson_date"] for r in conn.execute(
+            "SELECT lesson_date FROM lessons WHERE teacher_id=%s AND slot=%s", (t["id"], t["slot"]))}
+        for g, want in hours.items():
+            for _ in range(max(0, want - cur[g])):
+                target = next((d for d in _workdays() if d not in busy), None)
+                if target is None:
+                    res["error"] = "В месяце не осталось свободных уроков: часть часов не добавлена"
+                    break
+                new = conn.execute("INSERT INTO lessons(teacher_id, lesson_date, slot, class_name, goal_code, kind) "
+                                   "VALUES (%s,%s,%s,%s,%s,'review') RETURNING id",
+                                   (t["id"], target, t["slot"], t["class_name"], g)).fetchone()
+                busy.add(target)
+                added.append((g, target, t["slot"], new["id"]))
+        for k in range(max(len(removed), len(added))):
+            rm = removed[k] if k < len(removed) else (None, None, None)
+            ad = added[k] if k < len(added) else (None, None, None, None)
+            conn.execute("INSERT INTO schedule_changes(teacher_id, from_goal, to_goal, removed_date, removed_slot, added_date, added_slot, added_lesson_id, reason) "
+                         "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)", (t["id"], rm[0], ad[0], rm[1], rm[2], ad[1], ad[2], ad[3], reason[:500]))
+            res["changes"].append({
+                "removed": {"date": rm[1].isoformat(), "time": SLOT_TIMES[rm[2]], "title": tt[rm[0]]} if rm[0] else None,
+                "added": {"date": ad[1].isoformat(), "time": SLOT_TIMES[ad[2]], "title": tt[ad[0]]} if ad[0] else None})
+        res["applied"] = max(len(removed), len(added))
         results.append(res)
     return results
 
@@ -273,9 +325,9 @@ def build_xlsx(conn, teacher_id=None) -> bytes:
     header(wc, 1, ["№", "Когда", "Учитель", "Убрано (тема)", "Убрано (дата, время)", "Добавлено (тема)", "Добавлено (дата, время)", "Причина"])
     for i, h in enumerate(reversed(data["changes"]), start=2):
         local = datetime.fromisoformat(h["changed_at"]).astimezone(LOCAL_TZ).strftime("%d.%m.%Y %H:%M")
-        vals = [i - 1, local, h["teacher"], h["from_title"],
-                f"{date.fromisoformat(h['removed_date']).strftime('%d.%m.%Y')} {h['removed_time']}", h["to_title"],
-                f"{date.fromisoformat(h['added_date']).strftime('%d.%m.%Y')} {h['added_time']}", h["reason"] or ""]
+        when = lambda d, t: f"{date.fromisoformat(d).strftime('%d.%m.%Y')} {t}" if d else "—"
+        vals = [i - 1, local, h["teacher"], h["from_title"] or "—", when(h["removed_date"], h["removed_time"]),
+                h["to_title"] or "—", when(h["added_date"], h["added_time"]), h["reason"] or ""]
         for j, v in enumerate(vals, start=1):
             c = wc.cell(row=i, column=j, value=v); c.font = FA(); c.border = border; c.alignment = Alignment(wrap_text=True, vertical="top")
     if not data["changes"]:

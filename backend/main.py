@@ -138,6 +138,23 @@ def schedule_apply(body: Transfer):
             "message": "Успешно добавлено в график" if applied else "График не изменён", "results": results}
 
 
+class PlanBody(BaseModel):
+    hours: dict[str, int]              # {код цели: часов повторения} — план из блока «Куда сколько часов»
+    teacher_id: Optional[int] = None   # None = все учителя
+    reason: Optional[str] = None
+
+
+@app.post("/api/schedule/set")
+def schedule_set(body: PlanBody):
+    """Приводит календарь к плану часов, который методист выставил сам в разделе «Анализ»."""
+    results = _with_db(lambda c: schedule.set_plan(c, body.hours, body.teacher_id,
+                                                   body.reason or "План часов из раздела «Анализ»"))
+    applied = sum(r["applied"] for r in results)
+    errs = [r["error"] for r in results if r["error"]]
+    return {"ok": applied > 0, "applied": applied, "errors": errs,
+            "message": "Успешно добавлено в график" if applied else "График уже совпадает с этим планом", "results": results}
+
+
 @app.post("/api/schedule/reset")
 def schedule_reset():
     """Возвращает календарь к базовому плану (для повторного показа демо)."""

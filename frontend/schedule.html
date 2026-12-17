@@ -104,8 +104,8 @@
       <nav class="nav" aria-label="Навигация">
         <div class="brand"><span class="mark" aria-hidden="true">∑</span>Методика на данных</div>
         <div class="links">
-          <a href="./index.html">Дашборд</a>
-          <a href="./analysis.html">Анализ изданий</a>
+          <a href="./index.html#/">Дашборд</a>
+          <a href="./index.html#/analysis">Анализ</a>
           <a href="./schedule.html" aria-current="page">Календарь учителей</a>
         </div>
       </nav>
@@ -115,7 +115,7 @@
       <div class="hero">
         <span class="eyebrow">Раздел · Календарь учителей</span>
         <h1 id="title">Месячный график занятий</h1>
-        <p class="lead">Графики учителей математики 5 класса: в какой день и час урок, с каким классом и по какой теме. Когда в разделе «Анализ изданий» нажимают «Добавить в график», часы повторения переносятся здесь автоматически. Учителя и расписание условные (демо).</p>
+        <p class="lead">Графики учителей математики 5 класса: в какой день и час урок, с каким классом и по какой теме. Когда в разделе «Анализ» нажимают «Добавить в месячный график», часы повторения переносятся здесь автоматически. Учителя и расписание условные (демо).</p>
       </div>
 
       <div class="bar">
@@ -182,7 +182,7 @@
   function render(data) {
     const all = !teacherId;
     titles = {}; for (const l of data.lessons) if (l.goal_code) titles[l.goal_code] = l.title;
-    for (const c of data.changes) { titles[c.from_goal] = c.from_title; titles[c.to_goal] = c.to_title; }
+    for (const c of data.changes) { if (c.from_goal) titles[c.from_goal] = c.from_title; if (c.to_goal) titles[c.to_goal] = c.to_title; }
     const who = all ? 'всех учителей' : data.teachers.find((t) => String(t.id) === teacherId)?.name;
     $('#title').textContent = `График ${who || ''}: ${data.month}`;
 
@@ -197,7 +197,7 @@
     // журнал: что добавлено и убрано
     const added = new Set(data.changes.map((c) => c.added_lesson_id));
     const removed = {};
-    for (const c of data.changes) (removed[c.removed_date] ||= []).push(c);
+    for (const c of data.changes) if (c.removed_date) (removed[c.removed_date] ||= []).push(c);
 
     const cal = $('#cal'); cal.replaceChildren(h('div', 'head', h('div', null, 'Неделя'), DAYS.map((d) => h('div', null, d))));
     const start = new Date(data.start + 'T00:00:00');
@@ -231,7 +231,8 @@
     for (const c of data.changes) {
       const when = new Date(c.changed_at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
       hist.append(h('div', 'hrow', h('div', 'when', when, h('br'), c.teacher),
-        h('div', null, `Убрано повторение «${c.from_title}» ${ddmm(c.removed_date)} в ${c.removed_time}; добавлено «${c.to_title}» ${ddmm(c.added_date)} в ${c.added_time}.`,
+        h('div', null, [c.removed_date ? `Убрано повторение «${c.from_title}» ${ddmm(c.removed_date)} в ${c.removed_time}` : null,
+                        c.added_date ? `добавлено «${c.to_title}» ${ddmm(c.added_date)} в ${c.added_time}` : null].filter(Boolean).join('; ') + '.',
           c.reason ? h('div', 'why', 'Причина: ' + c.reason) : null)));
     }
     $('#excel').href = API + '/api/schedule/export.xlsx' + (teacherId ? '?teacher_id=' + teacherId : '');
@@ -263,7 +264,7 @@
     catch (err) { toast('Не удалось: ' + err.message, false); }
     finally { e.target.disabled = false; }
   };
-  if (qp && API === qp) for (const a of document.querySelectorAll('.links a')) a.href += '?api=' + encodeURIComponent(qp);
+  if (qp && API === qp) for (const a of document.querySelectorAll('.links a')) { const u = new URL(a.href); u.searchParams.set('api', qp); a.href = u; }
   if (new URLSearchParams(location.search).get('added')) toast('Успешно добавлено в график. Изменения подсвечены зелёным и красным.');
   load();
 </script>
