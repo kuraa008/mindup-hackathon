@@ -329,6 +329,165 @@
     .ev span { color: var(--muted); font-size: 14px; }
     .ev .from b { color: var(--ok); } .ev .to b { color: var(--coral); }
 
+    /* ---------- поиск, свои темы, сравнение N тем ---------- */
+    .btn.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .btn.dark:hover { background: #3a3160; }
+    .btn.ai-b { display: inline-flex; align-items: center; gap: 8px; border-color: #cfc8f5; background: var(--violet-soft); color: var(--violet); }
+    .btn.ai-b:hover { border-color: var(--violet); }
+    .spark { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 9px; background: var(--card); color: var(--violet); font-style: normal; font-size: 14px; line-height: 1; }
+    .search { position: relative; display: flex; align-items: center; flex: 1 1 320px; max-width: 520px; }
+    .search svg { position: absolute; left: 15px; color: var(--muted); pointer-events: none; }
+    .search input, .inp { width: 100%; min-height: 48px; padding: 0 14px 0 44px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font: 600 15px Onest, sans-serif; outline: none; transition: border-color .3s ease, box-shadow .3s ease; }
+    .inp { padding-left: 14px; }
+    .search input:focus, .inp:focus { border-color: var(--violet); box-shadow: 0 0 0 4px rgba(91,75,214,.12); }
+    .tbar, .an-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-bottom: 18px; }
+    .tbar .muted { font-size: 14px; font-weight: 600; }
+    .tbar .btn, .an-btns .btn { min-height: 48px; }
+    .an-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+    .tcard.custom { border-style: dashed; }
+    .tcard.custom .big { color: #b9b3c7; }
+    .tcard.custom p { margin: 0; font-size: 14px; }
+    .tc-act { display: flex; gap: 8px; }
+    .tc-act .btn { min-height: 38px; font-size: 14px; }
+    .tadd { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; border-style: dashed; }
+    .tadd b { display: block; font-size: 18px; }
+    .tadd small { display: block; color: var(--muted); font-size: 14px; max-width: 62ch; }
+    .lvl { flex: none; padding: 3px 9px; border-radius: 8px; background: var(--bg); color: var(--muted); font-size: 12px; font-weight: 800; font-style: normal; white-space: nowrap; }
+    .lvl.hard { background: var(--coral-soft); color: #b23a27; }
+    .lvl.mid { background: var(--violet-soft); color: var(--violet); }
+    .lvl.easy { background: var(--ok-soft); color: var(--ok); }
+    .an-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+    .an-pick { grid-template-columns: minmax(0, 1fr) 112px 44px; align-items: end; }
+    .an-pick [data-k=ed] { padding: 0 30px 0 12px; background-position: right 10px center; }
+    .tsel { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tsel span { pointer-events: none; }
+    .xbtn { width: 44px; min-height: 48px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; transition: color .3s ease, border-color .3s ease, scale .4s var(--ease), opacity .3s ease; }
+    .xbtn:hover:not(:disabled) { color: var(--coral); border-color: var(--coral); scale: 1.06; }
+    .xbtn:disabled { opacity: .3; cursor: default; }
+    .an-plus { display: grid; place-content: center; justify-items: center; gap: 4px; min-height: 280px; margin-top: 60px; padding: 20px; border: 2px dashed #d5cfe0; border-radius: 24px; background: transparent; color: var(--muted); text-align: center; cursor: pointer; transition: border-color .3s ease, color .3s ease, background .3s ease; }
+    .an-plus i { display: grid; place-items: center; width: 58px; height: 58px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--violet); font: 800 32px/1 Onest, sans-serif; font-style: normal; transition: scale .5s var(--ease), rotate .6s var(--ease), background .3s ease, color .3s ease; }
+    .an-plus b { color: var(--ink); font-size: 17px; }
+    .an-plus small { font-size: 13px; }
+    .an-plus:hover { border-color: var(--violet); background: rgba(91,75,214,.04); }
+    .an-plus:hover i { scale: 1.08; rotate: 90deg; background: var(--violet); color: #fff; }
+    .an-col .an-card { transform-origin: 0 0; }
+    .empty-card p { margin: 0; color: var(--muted); }
+    .vs .r span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* выпадающий список тем с поиском */
+    .pop { position: fixed; z-index: 60; display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 8px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: 0 24px 60px rgba(32,26,56,.2); transform-origin: top left; }
+    .pop[hidden] { display: none; }
+    .pop .inp { margin-bottom: 6px; min-height: 44px; }
+    .pop.ext .inp { display: none; }
+    .pop-l { overflow: auto; display: grid; gap: 2px; align-content: start; }
+    .pop-l button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 10px 12px; border: 0; border-radius: 12px; background: transparent; text-align: left; cursor: pointer; transition: background .2s ease; }
+    .pop-l button:hover, .pop-l button:focus-visible { background: var(--bg); outline: none; }
+    .pop-l b { display: block; font-size: 15px; line-height: 1.3; }
+    .pop-l small { color: var(--muted); font-size: 13px; }
+    .pop-l .new b { color: var(--violet); }
+    .pop-l .empty { margin: 8px 12px; font-size: 14px; }
+    /* ответ ИИ */
+    .an-ai { position: relative; margin-top: 16px; overflow: hidden; }
+    .an-ai::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--violet), #9b8cff, var(--coral)); background-size: 200% 100%; animation: aiLine 3s linear infinite; }
+    @keyframes aiLine { to { background-position: -200% 0; } }
+    .ai-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .ai-h h3 { display: flex; align-items: center; gap: 10px; font-size: 22px; }
+    .ai-h .spark { width: 32px; height: 32px; background: var(--violet-soft); }
+    .ai-body { transition: opacity .3s ease; }
+    .ai-body p { margin: 0 0 10px; max-width: 78ch; }
+    .ai-body .w { animation: wIn .5s var(--ease) both; }
+    @keyframes wIn { from { opacity: 0; filter: blur(3px); } }
+    .ai-load { display: flex; gap: 6px; margin: 6px 0 12px; }
+    .ai-load i { width: 10px; height: 10px; border-radius: 50%; background: var(--violet); animation: dot 1s ease-in-out infinite; }
+    .ai-load i:nth-child(2) { animation-delay: .15s; } .ai-load i:nth-child(3) { animation-delay: .3s; }
+    @keyframes dot { 50% { transform: translateY(-6px); opacity: .4; } }
+    .ai-f { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-top: 14px; border-top: 1px dashed var(--line); }
+    .ai-f .btn { min-height: 40px; font-size: 14px; }
+    .ai-f small { flex: 1 1 260px; color: var(--muted); font-size: 13px; }
+    .an-ai.stale .ai-body { opacity: .5; }
+    /* конструктор графика */
+    dialog.sched { width: min(1100px, 100% - 24px); height: min(90vh, 880px); max-height: none; padding: 0; border: 0; border-radius: 26px; background: var(--card); color: var(--ink); box-shadow: 0 40px 90px rgba(32,26,56,.3); overflow: hidden; }
+    dialog.sched::backdrop { background: rgba(32,26,56,.38); backdrop-filter: blur(3px); }
+    .sb-in { display: flex; flex-direction: column; height: 100%; }
+    .sb-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; padding: 22px 24px 16px; border-bottom: 1px solid var(--line); }
+    .sb-h h2 { font-size: clamp(22px, 2.6vw, 28px); }
+    .sb-steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; counter-reset: s; }
+    .sb-steps li { counter-increment: s; display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 999px; background: var(--bg); color: var(--muted); font-size: 14px; font-weight: 700; transition: background .35s ease, color .35s ease; }
+    .sb-steps li::before { content: counter(s); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--card); font-size: 13px; transition: background .35s ease, color .35s ease; }
+    .sb-steps li.on { background: var(--ink); color: #fff; }
+    .sb-steps li.on::before { background: var(--violet); color: #fff; }
+    .sb-steps li.done { color: var(--ink); }
+    .sb-steps li.done::before { content: "✓"; background: var(--ok-soft); color: var(--ok); }
+    .sb-b { flex: 1; overflow: auto; padding: 20px 24px 24px; }
+    .sb-f { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 24px; border-top: 1px solid var(--line); }
+    .sb-f .btn { min-height: 46px; }
+    .sb-count { color: var(--muted); font-weight: 700; font-size: 15px; }
+    .sb-cols { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+    .sb-quick { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+    .chip { min-height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font-size: 13px; font-weight: 700; cursor: pointer; transition: border-color .3s ease, background .3s ease; }
+    .chip:hover { border-color: var(--violet); background: var(--violet-soft); }
+    .sb-list { display: grid; gap: 6px; }
+    .sb-row { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr) 70px auto; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; cursor: pointer; transition: border-color .3s ease, background .3s ease; }
+    .sb-row:hover { border-color: #cfc8f5; }
+    .sb-row:has(input:checked) { border-color: var(--violet); background: #f7f6fe; }
+    .sb-row input { position: absolute; opacity: 0; pointer-events: none; }
+    .sb-row .ck { width: 24px; height: 24px; border: 2px solid #cfcad8; border-radius: 8px; display: grid; place-items: center; transition: background .25s ease, border-color .25s ease; }
+    .sb-row .ck::after { content: ""; width: 10px; height: 6px; margin-top: -3px; border: solid #fff; border-width: 0 0 3px 3px; rotate: -45deg; scale: 0; transition: scale .3s var(--ease); }
+    .sb-row input:checked + .ck { background: var(--violet); border-color: var(--violet); }
+    .sb-row input:checked + .ck::after { scale: 1; }
+    .sb-row input:focus-visible + .ck { box-shadow: 0 0 0 4px rgba(91,75,214,.2); }
+    .sb-row .mini { height: 8px; border-radius: 9px; background: #eeebf3; overflow: hidden; }
+    .sb-row .mini i { display: block; height: 100%; border-radius: inherit; background: var(--violet); }
+    .sb-new { display: grid; gap: 2px; width: 100%; padding: 14px; border: 2px dashed #cfc8f5; border-radius: 16px; background: transparent; color: var(--violet); font-weight: 800; text-align: left; cursor: pointer; }
+    .sb-new small { color: var(--muted); font-weight: 600; font-size: 13px; }
+    .sb-new:hover { background: var(--violet-soft); }
+    .sb-an { padding: 18px 20px; border-radius: 20px; background: var(--bg); }
+    .sb-an h4 { margin: 0 0 10px; font-size: 17px; }
+    .sb-an ul { margin: 0 0 14px; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 15px; }
+    .sb-an li { padding-left: 16px; position: relative; }
+    .sb-an li::before { content: ""; position: absolute; left: 0; top: .55em; width: 8px; height: 8px; border-radius: 3px; background: var(--violet); }
+    .sb-an li.hard::before { background: var(--coral); } .sb-an li.easy::before { background: var(--ok); }
+    .sb-ai { margin-bottom: 12px; padding: 14px; border-radius: 14px; background: var(--card); font-size: 15px; }
+    .sb-ai:empty { display: none; }
+    .sb-ai p { margin: 0 0 8px; }
+    .sb-ai .ai-tag { display: inline-block; margin-bottom: 8px; }
+    .sb-form { display: grid; gap: 18px; }
+    .fld { display: grid; gap: 8px; }
+    .fld > b { font-size: 15px; }
+    .fld small { color: var(--muted); font-size: 13px; font-weight: 600; }
+    .sb-form .total { margin: 0; }
+    .al-row { display: grid; grid-template-columns: minmax(0, 1fr) 54px; gap: 6px 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+    .al-row:first-child { border-top: 0; }
+    .al-row b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .al-row strong { text-align: right; }
+    .al-row .bar2 { grid-column: 1 / -1; height: 10px; }
+    .al-row .bar2 i { animation: none; transition: width .6s var(--ease); background: var(--violet); }
+    .al-row.hard .bar2 i { background: var(--coral); }
+    .sb-meta { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px; margin-bottom: 16px; }
+    .sb-tw { overflow: auto; border: 1px solid var(--line); border-radius: 16px; }
+    .sb-t { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .sb-t th, .sb-t td { padding: 6px; border-bottom: 1px solid var(--line); text-align: center; vertical-align: middle; }
+    .sb-t thead th { position: sticky; top: 0; z-index: 1; background: #f7f6fe; font-weight: 800; white-space: nowrap; }
+    .sb-t thead small { display: block; color: var(--muted); font-size: 12px; font-weight: 600; }
+    .sb-t .tt { min-width: 260px; text-align: left; }
+    .sb-t .tt { position: sticky; left: 0; z-index: 1; background: var(--card); }
+    .sb-t thead .tt { z-index: 2; background: #f7f6fe; }
+    .sb-t tfoot .tt { background: var(--bg); }
+    .sb-t .nt { min-width: 220px; }
+    .sb-t tfoot th, .sb-t tfoot td { border-bottom: 0; background: var(--bg); font-weight: 800; padding: 10px 6px; }
+    .sb-t .inp { min-height: 38px; padding: 0 10px; border-radius: 10px; font-size: 14px; }
+    .sb-t .inp.h { width: 62px; padding: 0 4px; text-align: center; font-weight: 800; }
+    .sb-t .inp.h.on { border-color: #cfc8f5; background: #f4f2fe; color: var(--violet); }
+    .sb-t .sum { font-weight: 800; white-space: nowrap; }
+    .sb-t .xbtn { width: 36px; min-height: 36px; font-size: 18px; border-radius: 10px; }
+    .sb-under { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin: 12px 0 18px; font-weight: 700; }
+    .sb-why textarea { min-height: 110px; padding: 12px 14px; line-height: 1.5; resize: vertical; }
+    .sb-aiw { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+    .sb-exp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .sb-exp > span { color: var(--muted); font-weight: 700; font-size: 14px; }
+    .sb-exp .btn { display: inline-flex; align-items: center; gap: 8px; }
+    .sb-exp .btn i { width: 10px; height: 10px; border-radius: 3px; }
+    .toast { position: absolute; left: 50%; bottom: 84px; z-index: 5; padding: 10px 16px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 700; translate: -50% 0; pointer-events: none; }
+
     /* ---------- состояния ---------- */
     .sk { border-radius: 16px; background: #e9e6ee; animation: sk 1.4s ease-in-out infinite; }
     @keyframes sk { 50% { opacity: .5; } }
@@ -365,6 +524,21 @@
       .crow .bar2 { grid-column: 1 / -1; grid-row: 2; }
       .help-h, .help-b { padding-inline: 18px; }
       .an-grid, .an-sum, .an-bottom { grid-template-columns: 1fr; }
+      .an-btns { margin-left: 0; width: 100%; }
+      .an-btns .btn { flex: 1 1 auto; }
+      .an-plus { margin-top: 0; min-height: 150px; }
+      .an-pick { grid-template-columns: minmax(0, 1fr) 104px 44px; }
+      dialog.sched { width: calc(100% - 12px); height: calc(100dvh - 24px); border-radius: 20px; }
+      .sb-h, .sb-b, .sb-f { padding-inline: 16px; }
+      .sb-cols, .sb-meta { grid-template-columns: 1fr; }
+      .sb-row { grid-template-columns: 26px minmax(0, 1fr) auto; }
+      .sb-row .mini { display: none; }
+      .tbar .btn { width: 100%; }
+      .sb-t .tt { min-width: 180px; }
+      .sb-f { gap: 8px; padding-block: 10px; }
+      .sb-f .btn { min-height: 40px; padding: 0 12px; font-size: 14px; }
+      .sb-exp > span { display: none; }
+      .sb-steps li { font-size: 13px; }
       .vs .r { grid-template-columns: minmax(0, 1fr) 56px; }
       .vs .bar2 { grid-column: 1 / -1; grid-row: 2; }
       .bar-r { display: contents; }
@@ -426,10 +600,30 @@
         <dd>Прикидка: средний прирост за 1 час по теме, умноженный на число добавленных часов. Считаем, что каждый час даёт одинаково (линейное допущение), поэтому это оценка, а не обещание.</dd>
         <dt>Живые данные и локальная копия</dt>
         <dd>Значок вверху показывает, откуда цифры: прямо с сервера (API) или из копии в самой странице, если сервер недоступен. Цифры в копии те же.</dd>
+        <dt>Оба издания</dt>
+        <dd>В «Анализе» у темы можно выбрать издание A, B или оба сразу. «Оба» — среднее по всем сопоставимым классам темы с учётом числа учеников.</dd>
+        <dt>Своя тема</dt>
+        <dd>Если темы нет в данных, её можно добавить через поиск. Чисел по ней нет и мы их не придумываем: такую тему можно включить в график повторения, в сравнении она показана пустой карточкой.</dd>
+        <dt>ИИ: объяснить</dt>
+        <dd>Языковая модель получает с сервера только числа из API и пишет короткое объяснение для методиста. Если сервер ИИ недоступен, сайт показывает объяснение по правилам и честно об этом пишет.</dd>
+        <dt>Собрать график</dt>
+        <dd>Выберите темы, период (месяц или учебный год) и общее число часов. Часы делятся по трудности: чем меньше доля освоивших, тем больше часов, минимум 1 ч на тему. Затем график можно поправить и скачать в Excel, Word или PDF.</dd>
         <dt>Синтетические данные</dt>
         <dd>Данные созданы по формату кейса и не являются результатами реальных учеников. Выводы — для обсуждения, а не доказательство влияния учебника.</dd>
       </dl>
     </div>
+    </div>
+  </dialog>
+
+  <div class="pop" id="pop" role="dialog" aria-label="Выбор темы" hidden><input class="inp" type="search" placeholder="Найти тему или ввести свою" autocomplete="off" aria-label="Поиск темы"><div class="pop-l" role="listbox"></div></div>
+
+  <dialog class="sched" id="sched" aria-labelledby="sched-title">
+    <div class="sb-in">
+      <div class="sb-h"><div><h2 id="sched-title">Собрать график повторения</h2>
+        <ol class="sb-steps"><li>Темы</li><li>Период и часы</li><li>Предпросмотр и экспорт</li></ol></div>
+        <button class="qbtn" id="sched-x" type="button" aria-label="Закрыть">✕</button></div>
+      <div class="sb-b" id="sb-b"></div>
+      <div class="sb-f" id="sb-f"></div>
     </div>
   </dialog>
 
@@ -460,6 +654,7 @@
    <div class="view" id="v-topics" hidden>
     <div class="page-h"><h1>Темы</h1>
       <p class="lead">Четыре цели типовой программы в порядке изучения: сколько учеников освоили каждую, какой прирост дают издания A и B и сколько часов повторения отведено. Откройте тему, чтобы увидеть всё по классам.</p></div>
+    <div class="tbar"><label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="t-q" type="search" placeholder="Поиск темы: название или код" autocomplete="off" aria-label="Поиск темы"></label><span class="muted" id="t-count" aria-live="polite"></span><button class="btn dark" id="t-sched" type="button">Собрать график</button></div>
     <div class="tlist" id="topics-list"><div class="sk" style="height:240px"></div><div class="sk" style="height:240px"></div></div>
     <section class="block" id="compare">
       <div class="head"><div><h2>Какое издание учебника даёт больший прирост</h2>
@@ -473,12 +668,14 @@
 
    <div class="view" id="v-analysis" hidden>
     <div class="page-h"><h1>Анализ</h1>
-      <p class="lead">Выберите тему и издание учебника слева и справа. Ниже — общий результат, итог с советом и план часов повторения, который можно поменять самому.</p></div>
-    <div class="an-grid">
-      <div class="an-col" data-side="0"><div class="an-pick"><label>Тема<select class="sel" data-k="goal"></select></label><label>Издание<select class="sel" data-k="ed"><option value="A">Издание A</option><option value="B">Издание B</option></select></label></div><div class="card an-card"></div></div>
-      <div class="an-col" data-side="1"><div class="an-pick"><label>Тема<select class="sel" data-k="goal"></select></label><label>Издание<select class="sel" data-k="ed"><option value="A">Издание A</option><option value="B">Издание B</option></select></label></div><div class="card an-card"></div></div>
+      <p class="lead">Выберите темы и издания учебника. Кнопка «+» добавляет ещё одну тему в сравнение, «Все темы» — сразу все. Ниже — общий результат, объяснение ИИ, совет и план часов повторения.</p></div>
+    <div class="an-tools">
+      <label class="search" id="an-sw"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="an-q" type="search" placeholder="Найти тему и добавить в сравнение" autocomplete="off" aria-label="Найти тему и добавить в сравнение" aria-haspopup="listbox"></label>
+      <div class="an-btns"><button class="btn" id="an-all" type="button">Все темы</button><button class="btn ai-b" id="an-ai-btn" type="button"><i class="spark">✦</i>ИИ: объяснить</button><button class="btn dark" id="an-sched" type="button">Собрать график</button></div>
     </div>
+    <div class="an-grid" id="an-grid"></div>
     <div class="card an-sum" id="an-sum"></div>
+    <div class="card an-ai" id="an-ai" hidden aria-live="polite"></div>
     <div class="an-bottom">
       <div class="an-advice" id="an-advice"></div>
       <div class="card an-plan" id="an-plan"></div>
@@ -757,15 +954,40 @@
       if (!g || !g.length) { list.innerHTML = '<p class="empty">Нет данных по целям.</p>'; return; }
       list.innerHTML = g.map((x) => {
         const r = planRow(x.goal_code);
-        return '<a class="card tcard' + (x.is_hardest ? ' hard' : '') + '" href="#/topic/' + esc(x.goal_code) + '">' +
+        return '<a class="card tcard' + (x.is_hardest ? ' hard' : '') + '" href="#/topic/' + esc(x.goal_code) + '" data-q="' + esc(x.goal_code + ' ' + x.title) + '">' +
           '<div class="top"><div><code>' + esc(x.goal_code) + '</code><h3>' + esc(x.title) + '</h3></div><div class="big">' + esc(pct(x.mastery_share)) + '</div></div>' +
           '<div class="mini" role="img" aria-label="Освоили ' + esc(pct(x.mastery_share)) + '"><i style="width:' + (x.mastery_share * 100) + '%"></i></div>' +
           '<div class="facts"><span>Освоили <b>' + esc(x.mastered ?? Math.round(x.mastery_share * x.n)) + ' из ' + esc(x.n) + '</b></span><span>Прирост <b>' + esc(sgn(x.mean_gain)) + '</b></span>' +
             (r ? '<span>Повторение <b>' + esc(r.before) + ' ч' + (r.after !== r.before ? ' → ' + esc(r.after) + ' ч' : '') + '</b></span>' : '') + flags(x) + '</div>' +
           tEds(x.goal_code) +
           '<span class="open">Открыть тему</span></a>';
-      }).join('');
+      }).join('') + custom.map((t) => '<div class="card tcard custom" data-q="' + esc(t.title) + '"><div class="top"><div><code>своя тема</code><h3>' + esc(t.title) + '</h3></div><div class="big">—</div></div>' +
+        '<p class="muted">Данных диагностики по этой теме нет, поэтому чисел нет. Её можно добавить в сравнение в «Анализе» и включить в график повторения.</p>' +
+        '<div class="tc-act"><button type="button" class="btn" data-rm="' + esc(t.code) + '">Удалить тему</button></div></div>').join('');
+      tFilter();
     };
+    // поиск по темам: прячем лишние карточки; если темы нет — предлагаем добавить свою
+    const tFilter = () => {
+      const inp = $('t-q'), list = $('topics-list'); if (!inp || !state.goals) return;
+      const q = inp.value.trim(), k = norm(q);
+      let shown = 0;
+      list.querySelectorAll('.tcard').forEach((c) => { const on = !k || norm(c.dataset.q).includes(k); c.hidden = !on; if (on) shown++; });
+      const exact = allTopics().some((t) => norm(t.title) === k);
+      let add = list.querySelector('.tadd');
+      if (k && !exact) {
+        if (!add) { add = document.createElement('div'); add.className = 'card tadd'; list.appendChild(add); add.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' }); }
+        add.innerHTML = '<div><b>' + (shown ? 'Точной темы «' + esc(q) + '» нет' : 'Тема «' + esc(q) + '» не найдена') + '</b><small>В данных диагностики её нет. Можно добавить свою тему: чисел по ней не будет, но её можно сравнить в «Анализе» и включить в график повторения.</small></div>' +
+          '<button type="button" class="btn dark" data-add>+ Добавить тему «' + esc(q.length > 40 ? q.slice(0, 40) + '…' : q) + '»</button>';
+      } else if (add) add.remove();
+      $('t-count').textContent = k ? 'Найдено: ' + shown : '';
+    };
+    $('t-q').addEventListener('input', tFilter);
+    $('topics-list').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-add')) { const code = addCustom($('t-q').value); $('t-q').value = ''; tFilter(); const c = [...$('topics-list').querySelectorAll('.tcard.custom')].pop(); if (c && code) c.animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)' }); }
+      if (b.dataset.rm) removeCustom(b.dataset.rm);
+    });
+    $('t-sched').addEventListener('click', (e) => openSched(e.currentTarget, null));
 
     // ---------- страница одной темы ----------
     const LANG_S = { ru: 'рус.', kz: 'каз.' };
@@ -827,16 +1049,109 @@
       }
     };
 
-    // ---------- раздел «Анализ»: две выборки «тема + издание», итог и свой план часов ----------
+    // ---------- свои темы: тема, которой нет в данных, добавляется без чисел ----------
+    const CUSTOM_KEY = 'mindup-custom-topics';
+    let custom = [];
+    try { custom = (JSON.parse(localStorage.getItem(CUSTOM_KEY)) || []).filter((t) => t && t.code && t.title); } catch (e) { custom = []; }
+    const saveCustom = () => { try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(custom)); } catch (e) { /* без сохранения */ } };
+    const isCustom = (code) => String(code).startsWith('c:');
+    const norm = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+    const allTopics = () => [...(state.goals || []).map((g) => ({ code: g.goal_code, title: g.title, g })), ...custom.map((c) => ({ code: c.code, title: c.title, g: null }))];
+    const titleOf = (code) => { const t = allTopics().find((x) => x.code === code); return t ? t.title : code; };
+    const findTopics = (q) => { const k = norm(q); return allTopics().filter((t) => !k || norm(t.title).includes(k) || t.code.includes(k)); };
+    // уровни трудности — те же правила, что в backend/recommend.py
+    const LV = (share) => share < .5 ? ['hard', 'трудная'] : share >= .8 ? ['easy', 'лёгкая'] : ['mid', 'средняя'];
+    const plural = (n, a, b, c) => (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c);
+    const addCustom = (title) => {
+      title = String(title || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+      if (!title) return null;
+      const ex = allTopics().find((t) => norm(t.title) === norm(title));
+      if (ex) return ex.code;
+      const code = 'c:' + Date.now().toString(36);
+      custom.push({ code, title }); saveCustom(); renderTopics();
+      return code;
+    };
+    const removeCustom = (code) => {
+      custom = custom.filter((c) => c.code !== code); saveCustom(); renderTopics();
+      SB.sel.delete(code);
+      if (AN.wired && AN.pick.some((p) => p.goal === code)) {
+        AN.pick = AN.pick.filter((p) => p.goal !== code);
+        if (!AN.pick.length) AN.pick = [{ goal: FOCUS, ed: 'AB' }];
+        buildGrid(false); renderSummaryAll();
+      }
+    };
+
+    // ---------- выпадающий список тем с поиском (одна штука на всю страницу) ----------
+    const pop = $('pop'), popQ = pop.querySelector('.inp'), popL = pop.querySelector('.pop-l');
+    let popCb = null, popSrc = popQ, popAnchor = null;
+    const popItem = (t) => {
+      const g = t.g, lv = g ? LV(g.mastery_share) : null;
+      return '<button type="button" role="option" data-code="' + esc(t.code) + '"><span><b>' + esc(t.title) + '</b><small>' +
+        (g ? esc(t.code) + ' · освоили ' + esc(pct(g.mastery_share)) : 'своя тема, нет данных') + '</small></span>' +
+        (lv ? '<i class="lvl ' + lv[0] + '">' + lv[1] + '</i>' : '<i class="lvl">без данных</i>') + '</button>';
+    };
+    const fillPop = () => {
+      const q = popSrc.value.trim(), list = findTopics(q), exact = list.some((t) => norm(t.title) === norm(q));
+      popL.innerHTML = list.map(popItem).join('') + (q && !exact ? '<button type="button" class="new" data-new="1"><span><b>+ Добавить тему «' + esc(q) + '»</b><small>' +
+        (list.length ? 'точного совпадения нет; ' : 'в данных такой темы нет; ') + 'добавится без чисел</small></span></button>' : '') || '<p class="empty">Тем нет</p>';
+    };
+    const placePop = () => {
+      if (!popAnchor || pop.hidden) return;
+      const r = popAnchor.getBoundingClientRect(), w = Math.min(Math.max(r.width, 330), innerWidth - 16);
+      const below = innerHeight - r.bottom - 16, above = r.top - 16, up = below < 280 && above > below;
+      const mh = Math.max(180, Math.min(440, up ? above : below));
+      Object.assign(pop.style, { width: w + 'px', left: Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px', maxHeight: mh + 'px', top: up ? 'auto' : (r.bottom + 8) + 'px', bottom: up ? (innerHeight - r.top + 8) + 'px' : 'auto' });
+      pop.style.transformOrigin = up ? 'bottom left' : 'top left';
+    };
+    const openPop = (anchor, cb, input) => {
+      popCb = cb; popAnchor = anchor; popSrc = input || popQ;
+      pop.classList.toggle('ext', !!input);
+      if (!input) popQ.value = '';
+      const was = !pop.hidden, ar = anchor.getBoundingClientRect();
+      if (ar.bottom > innerHeight || ar.top < 0) anchor.scrollIntoView({ block: 'center' });
+      pop.hidden = false; fillPop(); placePop();
+      if (!input) popQ.focus({ preventScroll: true });
+      if (!was) pop.animate([{ opacity: 0, transform: 'translateY(-8px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.16,1,.3,1)' });
+    };
+    const closePop = () => { if (!pop.hidden) { pop.hidden = true; popCb = null; } };
+    const pickPop = (b) => {
+      const cb = popCb, code = b.dataset.new ? addCustom(popSrc.value) : b.dataset.code;
+      closePop();
+      if (popSrc !== popQ) popSrc.value = '';
+      if (cb && code) cb(code);
+    };
+    const popKeys = (e) => {
+      if (pop.hidden) return;
+      const bs = [...popL.querySelectorAll('button')], i = bs.indexOf(document.activeElement);
+      if (e.key === 'Escape') { e.preventDefault(); closePop(); if (popSrc !== popQ) popSrc.focus(); else if (popAnchor) popAnchor.focus(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); (bs[i + 1] || bs[0] || popSrc).focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); (i <= 0 ? popSrc : bs[i - 1]).focus(); }
+      else if (e.key === 'Enter' && e.target === popSrc && bs[0]) { e.preventDefault(); pickPop(bs[0]); }
+    };
+    popL.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pickPop(b); });
+    popQ.addEventListener('input', fillPop);
+    pop.addEventListener('keydown', popKeys);
+    document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !pop.contains(e.target) && e.target !== popSrc && !(popAnchor && popAnchor.contains(e.target))) closePop(); });
+    window.addEventListener('resize', closePop);
+    window.addEventListener('scroll', placePop, { passive: true });
+    window.addEventListener('hashchange', closePop);
+
+    // ---------- раздел «Анализ»: сколько угодно выборок «тема + издание», итог, ИИ и свой план часов ----------
     const AN = { pick: [{ goal: FOCUS, ed: 'A' }, { goal: FOCUS, ed: 'B' }], draft: null, wired: false };
+    const ED_N = { A: 'издание A', B: 'издание B', AB: 'оба издания' };
     const edStats = (code, ed) => {
+      if (isCustom(code)) return { code, ed, custom: true, title: titleOf(code) };
       const c = state.compare[code], x = goalBy(code);
-      if (!c || !c.summary || !c.summary[ed]) return null;
-      const s = c.summary[ed], sides = (c.pairs || []).map((p) => Object.assign({ language: p.language }, p[ed]));
-      const nn = sides.reduce((a, v) => a + v.n, 0) || 1;
-      return { code, ed, title: x ? x.title : code, goal: x, n: s.n, gain: s.mean_gain, hours: s.hours, mastery: s.mastery_share,
+      if (!c || !c.summary) return null;
+      const eds = ed === 'AB' ? ['A', 'B'] : [ed];
+      if (eds.some((e) => !c.summary[e])) return null;
+      const ss = eds.map((e) => c.summary[e]), n = ss.reduce((a, s) => a + s.n, 0) || 1;
+      const avg = (k) => ss.reduce((a, s) => a + s[k] * s.n, 0) / n;
+      const sides = (c.pairs || []).flatMap((p) => eds.map((e) => Object.assign({ language: p.language, ed: e }, p[e])));
+      const nn = sides.reduce((a, v) => a + v.n, 0) || 1, gain = avg('mean_gain'), hours = avg('hours');
+      return { code, ed, title: x ? x.title : code, goal: x, n, gain, hours, mastery: avg('mastery_share'),
         pre: sides.reduce((a, v) => a + v.mean_pre * v.n, 0) / nn, post: sides.reduce((a, v) => a + v.mean_post * v.n, 0) / nn,
-        gph: s.hours ? s.mean_gain / s.hours : null, sides, small: sides.some((v) => v.small_sample) };
+        gph: hours ? gain / hours : null, sides, small: sides.some((v) => v.small_sample) };
     };
     const topicGph = (code) => {
       const c = state.compare[code]; if (!c || !c.summary || !c.summary.A || !c.summary.B) return null;
@@ -846,24 +1161,32 @@
     const anCard = (st) => {
       if (!st) return '<p class="empty">Нет данных по этому изданию.</p>';
       const max = Math.max(...st.sides.map((v) => v.mean_gain), 1) * 1.15;
-      return '<div><h3>' + esc(st.title) + '</h3><div class="sub">' + esc(st.code) + ', издание ' + esc(st.ed) + ', n = ' + esc(st.n) + (st.small ? ', есть группа с малой выборкой' : '') + '</div></div>' +
+      return '<div><h3>' + esc(st.title) + '</h3><div class="sub">' + esc(st.code) + ', ' + esc(ED_N[st.ed]) + ', n = ' + esc(st.n) + (st.small ? ', есть группа с малой выборкой' : '') + '</div></div>' +
         '<div class="an-kpi"><div class="hi"><b>' + esc(sgn(st.gain)) + '</b><span>средний прирост, баллов</span></div>' +
           '<div' + (st.mastery < .6 ? ' class="bad"' : '') + '><b>' + esc(pct(st.mastery)) + '</b><span>освоили (порог 60)</span></div>' +
           '<div><b>' + esc(n1(st.pre)) + ' → ' + esc(n1(st.post)) + '</b><span>средний балл: входной и итоговый</span></div>' +
           '<div><b>' + esc(hrs(st.hours)) + '</b><span>на тему; ' + (st.gph != null ? esc(sgn(st.gph)) + ' балла за 1 ч' : '') + '</span></div></div>' +
-        '<div class="an-lang">' + st.sides.map((v) => '<div class="r"><span>' + esc(LANG[v.language] || v.language) + ', класс ' + esc((v.classes || []).join(', ')) + '</span><strong>' + esc(sgn(v.mean_gain)) + '</strong>' +
+        '<div class="an-lang">' + st.sides.map((v) => '<div class="r"><span>' + esc(LANG[v.language] || v.language) + ', класс ' + esc((v.classes || []).join(', ')) + (st.ed === 'AB' ? ', изд. ' + esc(v.ed) : '') + '</span><strong>' + esc(sgn(v.mean_gain)) + '</strong>' +
           '<div class="bar2" style="grid-column:1/-1"><i style="width:' + Math.max(2, v.mean_gain / max * 100) + '%"></i></div><small>n = ' + esc(v.n) + (v.small_sample ? ', мало данных' : '') + '; освоили ' + esc(pct(v.mastery_share)) + '</small></div>').join('') + '</div>';
     };
-    const anLabel = (st) => (st.code === AN.pick[0].goal && st.code === AN.pick[1].goal ? '' : st.title + ', ') + 'изд. ' + st.ed;
-    // квадратики тем под выбором: текущая тема раскрыта в большую карточку, её место — пунктирная ячейка
-    const anCols = () => $('v-analysis').querySelectorAll('.an-col');
-    const fadeIn = (el, dy = 8) => el.animate([{ opacity: 0, transform: 'translateY(' + dy + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
+    const customCard = (code) => '<div><h3>' + esc(titleOf(code)) + '</h3><div class="sub">своя тема</div></div><div class="empty-card"><p>По этой теме нет данных диагностики, поэтому чисел здесь нет — мы их не придумываем. Тему можно включить в график повторения кнопкой «Собрать график».</p></div>';
+    const colHTML = () => '<div class="an-col"><div class="an-pick"><button type="button" class="sel tsel" data-k="goal" aria-haspopup="listbox" title="Сменить тему"><span></span></button>' +
+      '<select class="sel" data-k="ed" aria-label="Издание учебника"><option value="A">Изд. A</option><option value="B">Изд. B</option><option value="AB">Оба</option></select>' +
+      '<button type="button" class="xbtn" data-k="rm" aria-label="Убрать из сравнения" title="Убрать из сравнения">×</button></div><div class="card an-card"></div></div>';
+    const PLUS = '<button type="button" class="an-plus" id="an-plus"><i>+</i><b>Добавить тему</b><small>ещё одну тему или то же тему с другим изданием</small></button>';
+    const grid = () => $('an-grid');
+    const anCols = () => grid().querySelectorAll('.an-col');
+    const colIdx = (el) => [...anCols()].indexOf(el.closest('.an-col'));
+    const fadeIn = (el, dy = 8) => el && el.animate([{ opacity: 0, transform: 'translateY(' + dy + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
     const stagger = (card) => [...card.children].forEach((ch, k) => ch.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: k * 70, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
     const renderAnCard = (i) => {
-      const col = anCols()[i], pk = AN.pick[i];
-      col.querySelector('[data-k=goal]').value = pk.goal; col.querySelector('[data-k=ed]').value = pk.ed;
-      col.querySelector('.an-card').innerHTML = state.compare[pk.goal] ? anCard(edStats(pk.goal, pk.ed)) : '<div class="sk" style="height:320px"></div>';
+      const col = anCols()[i], pk = AN.pick[i], cu = isCustom(pk.goal);
+      col.querySelector('[data-k=goal] span').textContent = titleOf(pk.goal);
+      col.querySelector('[data-k=goal]').title = titleOf(pk.goal) + ' — сменить тему';
+      const es = col.querySelector('[data-k=ed]'); es.value = pk.ed; es.disabled = cu;
+      col.querySelector('.an-card').innerHTML = cu ? customCard(pk.goal) : state.compare[pk.goal] ? anCard(edStats(pk.goal, pk.ed)) : '<div class="sk" style="height:320px"></div>';
     };
+    const syncRm = () => anCols().forEach((c) => { c.querySelector('[data-k=rm]').disabled = AN.pick.length < 2; });
     // смена темы: карточка сжимается в маленький квадрат и уходит влево,
     // новая въезжает справа маленьким квадратом и вырастает на её место
     const flyCopy = (card, r) => {
@@ -872,104 +1195,251 @@
       Object.assign(el.style, { top: r.top + 'px', left: r.left + 'px', width: r.width + 'px', height: r.height + 'px' });
       document.body.appendChild(el); return el;
     };
-    const SQ = 88;
+    const SQ = 88, EZ = 'cubic-bezier(.65,0,.25,1)';
     const sq = (c, dx) => {
       const sx = SQ / c.width, sy = SQ / c.height;
       return { transform: 'translate(' + ((c.width - SQ) / 2 + dx) + 'px,' + ((Math.min(c.height, 360) - SQ) / 2) + 'px) scale(' + sx + ',' + sy + ')', borderRadius: (20 / sx) + 'px / ' + (20 / sy) + 'px' };
     };
-    AN.busy = [false, false];
+    // новая карточка появляется маленьким квадратом и вырастает
+    const growIn = (card, delay = 0) => {
+      const r = card.getBoundingClientRect();
+      return card.animate([Object.assign(sq(r, 0), { opacity: 0 }), Object.assign(sq(r, 0), { opacity: 1, offset: .3, easing: EZ }), { transform: 'none', borderRadius: '24px', opacity: 1 }],
+        { duration: 820, delay, fill: 'backwards' });
+    };
+    // плавная перестановка: элементы едут с прежнего места на новое
+    const flip = (els, change) => {
+      const r0 = els.map((e) => e.getBoundingClientRect());
+      change();
+      els.forEach((e, k) => {
+        if (!e.isConnected) return;
+        const r1 = e.getBoundingClientRect(), dx = r0[k].left - r1.left, dy = r0[k].top - r1.top;
+        if (Math.abs(dx) + Math.abs(dy) > 1) e.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.16,1,.3,1)' });
+      });
+    };
+    const buildGrid = (anim) => {
+      grid().innerHTML = AN.pick.map(colHTML).join('') + PLUS;
+      AN.pick.forEach((_, i) => renderAnCard(i)); syncRm();
+      if (anim) {
+        anCols().forEach((c, k) => { growIn(c.querySelector('.an-card'), k * 80); c.querySelector('.an-pick').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 200 + k * 80, fill: 'backwards' }); });
+        $('an-plus').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 300 + AN.pick.length * 80, fill: 'backwards' });
+      }
+    };
     const switchGoal = (i, code) => {
-      const col = anCols()[i], card = col.querySelector('.an-card'), old = AN.pick[i].goal;
-      if (code === old || AN.busy[i]) { col.querySelector('[data-k=goal]').value = AN.pick[i].goal; return; }
+      const col = anCols()[i]; if (!col) return;
+      const card = col.querySelector('.an-card'), old = AN.pick[i].goal;
+      if (code === old || col.dataset.busy) return;
       const c0 = card.getBoundingClientRect(), ga = flyCopy(card, c0);
-      AN.busy[i] = true; AN.pick[i].goal = code;
+      col.dataset.busy = 1; AN.pick[i].goal = code;
+      if (isCustom(code)) AN.pick[i].ed = 'AB';
       card.style.visibility = 'hidden';
       renderAnCard(i);
       const c1 = card.getBoundingClientRect(), gb = flyCopy(card, c1), away = Math.min(220, c0.width / 2);
-      const E = 'cubic-bezier(.65,0,.25,1)';
       ga.animate([
-        { transform: 'none', borderRadius: '24px', opacity: 1, easing: E },
+        { transform: 'none', borderRadius: '24px', opacity: 1, easing: EZ },
         Object.assign(sq(c0, 0), { opacity: 1, offset: .55, easing: 'cubic-bezier(.55,0,.8,.2)' }),
         Object.assign(sq(c0, -away), { opacity: 0 })
       ], { duration: 820, fill: 'forwards' }).onfinish = () => ga.remove();
       gb.animate([
         Object.assign(sq(c1, away), { opacity: 0, easing: 'cubic-bezier(.2,.8,.3,1)' }),
-        Object.assign(sq(c1, 0), { opacity: 1, offset: .4, easing: E }),
+        Object.assign(sq(c1, 0), { opacity: 1, offset: .4, easing: EZ }),
         { transform: 'none', borderRadius: '24px', opacity: 1 }
-      ], { duration: 900, delay: 380, fill: 'both' }).onfinish = () => { card.style.visibility = ''; gb.remove(); AN.busy[i] = false; };
-      renderSummaryAll();
+      ], { duration: 900, delay: 380, fill: 'both' }).onfinish = () => { card.style.visibility = ''; gb.remove(); delete col.dataset.busy; };
+      renderSummaryAll(); aiStale();
     };
     const switchEd = (i, ed) => {
       const card = anCols()[i].querySelector('.an-card');
       AN.pick[i].ed = ed;
       card.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.98)' }], { duration: 160, easing: 'ease-in' }).onfinish = () => { renderAnCard(i); stagger(card); };
-      renderSummaryAll();
+      renderSummaryAll(); aiStale();
     };
-    const renderSummary = (st) => {
-      const [L, R] = st, sum = $('an-sum');
-      if (!L || !R) { sum.innerHTML = '<div class="sk" style="height:120px;grid-column:1/-1"></div>'; return; }
-      let head, text;
-      const same = L.code === R.code;
-      if (same && L.ed === R.ed) { head = 'Выбрано одно и то же'; text = 'Слева и справа одна тема и одно издание. Поменяйте издание или тему, чтобы сравнить.'; }
-      else if (same) {
-        const w = R.gain >= L.gain ? R : L, l = w === R ? L : R, d = w.gain - l.gain;
-        head = 'Издание ' + w.ed + ' даёт прирост больше на ' + n1(d) + ' балла';
-        text = 'По теме «' + L.title + '»: ' + sgn(w.gain) + ' против ' + sgn(l.gain) + ' при ' + hrs(w.hours) + ' и ' + hrs(l.hours) + ' на тему. Освоили ' + pct(w.mastery) + ' и ' + pct(l.mastery) + '. ' +
-          (L.small || R.small ? 'В одной из групп мало данных, вывод предварительный.' : 'Обе выборки достаточного размера.');
-      } else {
-        const hard = L.mastery <= R.mastery ? L : R, easy = hard === L ? R : L;
-        head = 'Тему «' + hard.title + '» освоили хуже: ' + pct(hard.mastery) + ' против ' + pct(easy.mastery);
-        text = 'Прирост за 1 час: ' + sgn(hard.gph) + ' против ' + sgn(easy.gph) + ' балла. Темы разные, поэтому сравнивать здесь издания нельзя — для этого выберите одну тему слева и справа.';
+    // «+»: новая тема встаёт перед плюсом и вырастает из квадрата, плюс плавно отъезжает
+    const addCol = (code) => {
+      if (!code || AN.pick.length >= 40) return;
+      const used = AN.pick.filter((p) => p.goal === code).map((p) => p.ed);
+      const ed = isCustom(code) ? 'AB' : (['AB', 'A', 'B'].find((e) => !used.includes(e)) || 'AB');
+      const plus = $('an-plus'), tmp = document.createElement('div');
+      tmp.innerHTML = colHTML();
+      const col = tmp.firstChild;
+      AN.pick.push({ goal: code, ed });
+      flip([plus], () => grid().insertBefore(col, plus));
+      renderAnCard(AN.pick.length - 1); syncRm();
+      growIn(col.querySelector('.an-card'));
+      col.querySelector('.an-pick').animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 260, fill: 'backwards' });
+      const r = col.getBoundingClientRect();
+      if (r.top > innerHeight - 120 || r.bottom < 80) col.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      renderSummaryAll(); aiStale();
+    };
+    // «×»: карточка сжимается в квадрат и исчезает, остальные съезжаются на её место
+    const removeCol = (i) => {
+      const cols = [...anCols()], col = cols[i];
+      if (AN.pick.length < 2 || !col || col.dataset.busy) return;
+      const card = col.querySelector('.an-card'), r = card.getBoundingClientRect(), ga = flyCopy(card, r);
+      ga.animate([{ transform: 'none', borderRadius: '24px', opacity: 1, easing: EZ }, Object.assign(sq(r, 0), { opacity: 1, offset: .65 }), Object.assign(sq(r, 0), { opacity: 0 })],
+        { duration: 680, fill: 'forwards' }).onfinish = () => ga.remove();
+      AN.pick.splice(i, 1);
+      flip([...cols.filter((c) => c !== col), $('an-plus')], () => col.remove());
+      syncRm(); renderSummaryAll(); aiStale();
+    };
+    const selectAll = () => {
+      const want = (state.goals || []).map((g) => ({ goal: g.goal_code, ed: 'AB' }));
+      if (JSON.stringify(want) === JSON.stringify(AN.pick)) return false;
+      AN.pick = want; buildGrid(true); renderSummaryAll(); aiStale();
+      return true;
+    };
+    const anLabel = (st, one) => (one ? '' : st.title + ', ') + (st.ed === 'AB' ? 'оба издания' : 'изд. ' + st.ed);
+    const renderSummary = (all) => {
+      const sum = $('an-sum'), st = all.filter((x) => x && !x.custom), cust = all.filter((x) => x && x.custom);
+      if (!st.length) {
+        sum.innerHTML = all.some((x) => x === null) ? '<div class="sk" style="height:120px;grid-column:1/-1"></div>'
+          : '<div class="sum-t" style="grid-column:1/-1"><h3>Сравнивать пока нечего</h3><p>Выбраны только свои темы, по ним нет данных диагностики. Добавьте тему из данных кнопкой «+».</p></div>';
+        return;
       }
+      const codes = [...new Set(st.map((x) => x.code))], one = codes.length === 1;
+      let head, text;
+      if (st.length === 1) {
+        const x = st[0];
+        head = '«' + x.title + '», ' + ED_N[x.ed] + ': прирост ' + sgn(x.gain) + ', освоили ' + pct(x.mastery);
+        text = 'Чтобы сравнить, добавьте ещё одну тему или ту же тему с другим изданием кнопкой «+».';
+      } else if (one) {
+        const A = st.find((x) => x.ed === 'A'), B = st.find((x) => x.ed === 'B'), L = st[0];
+        if (new Set(st.map((x) => x.ed)).size === 1) { head = 'Выбрано одно и то же'; text = 'Везде одна тема и одно издание. Поменяйте издание или тему, чтобы сравнить.'; }
+        else if (A && B) {
+          const w = B.gain >= A.gain ? B : A, l = w === B ? A : B, d = w.gain - l.gain;
+          head = 'Издание ' + w.ed + ' даёт прирост больше на ' + n1(d) + ' балла';
+          text = 'По теме «' + L.title + '»: ' + sgn(w.gain) + ' против ' + sgn(l.gain) + ' при ' + hrs(w.hours) + ' и ' + hrs(l.hours) + ' на тему. Освоили ' + pct(w.mastery) + ' и ' + pct(l.mastery) + '. ' +
+            (A.small || B.small ? 'В одной из групп мало данных, вывод предварительный.' : 'Обе выборки достаточного размера.');
+        } else {
+          const w = st.reduce((a, x) => (x.gain > a.gain ? x : a));
+          head = 'Больше всего прирост: ' + ED_N[w.ed] + ', ' + sgn(w.gain);
+          text = 'По теме «' + L.title + '»: ' + st.map((x) => ED_N[x.ed] + ' ' + sgn(x.gain)).join(', ') + '. «Оба издания» — среднее по всем сопоставимым классам.';
+        }
+      } else {
+        const per = codes.map((c) => { const g = goalBy(c); return { title: g.title, mastery: g.mastery_share, gph: topicGph(c) }; });
+        const hard = per.reduce((a, x) => (x.mastery < a.mastery ? x : a)), easy = per.reduce((a, x) => (x.mastery > a.mastery ? x : a));
+        head = per.length === 2 ? 'Тему «' + hard.title + '» освоили хуже: ' + pct(hard.mastery) + ' против ' + pct(easy.mastery)
+          : 'Хуже всех освоили «' + hard.title + '» (' + pct(hard.mastery) + '), лучше всех — «' + easy.title + '» (' + pct(easy.mastery) + ')';
+        const both = codes.filter((c) => st.some((x) => x.code === c && x.ed === 'A') && st.some((x) => x.code === c && x.ed === 'B'));
+        text = 'Доля освоивших — по всем классам темы. Прирост за 1 час: ' + per.map((x) => '«' + x.title + '» ' + (x.gph != null ? sgn(x.gph) : 'нет данных')).join(', ') + '. ' +
+          (both.length ? both.map((c) => { const a = edStats(c, 'A'), b = edStats(c, 'B'), w = b.gain >= a.gain ? b : a, l = w === b ? a : b; return 'По теме «' + a.title + '» издание ' + w.ed + ' даёт больше на ' + n1(w.gain - l.gain) + ' балла.'; }).join(' ')
+            : 'Издания сравниваем внутри одной темы: добавьте ту же тему с другим изданием.');
+      }
+      if (cust.length) text += ' Свои темы без данных (' + cust.map((x) => '«' + x.title + '»').join(', ') + ') в сравнение не входят.';
       const prevW = [...sum.querySelectorAll('.vs .bar2 i')].map((x) => x.style.width), had = !!sum.querySelector('h3');
-      const max = Math.max(L.gain, R.gain, 1) * 1.15, win = R.gain >= L.gain ? 1 : 0;
+      const max = Math.max(...st.map((x) => x.gain), 1) * 1.15, win = st.indexOf(st.reduce((a, x) => (x.gain > a.gain ? x : a)));
       sum.innerHTML = '<div class="sum-t"><h3>' + esc(head) + '</h3><p>' + esc(text) + '</p></div><div class="vs">' +
-        [L, R].map((x, i) => '<div class="r' + (i === win ? ' win' : '') + '"><span>' + esc(anLabel(x)) + '</span><div class="bar2"><i style="width:' + Math.max(2, x.gain / max * 100) + '%"></i></div><strong>' + esc(sgn(x.gain)) + '</strong></div>').join('') + '</div>';
+        st.map((x, i) => '<div class="r' + (i === win ? ' win' : '') + '"><span title="' + esc(anLabel(x, false)) + '">' + esc(anLabel(x, one)) + '</span><div class="bar2"><i style="width:' + Math.max(2, x.gain / max * 100) + '%"></i></div><strong>' + esc(sgn(x.gain)) + '</strong></div>').join('') + '</div>';
       const bars = [...sum.querySelectorAll('.vs .bar2 i')];
       if (prevW.length === bars.length) bars.forEach((x, k) => { const w = x.style.width; x.style.width = prevW[k]; requestAnimationFrame(() => requestAnimationFrame(() => { x.style.width = w; })); });
       if (had) fadeIn(sum.querySelector('.sum-t'));
     };
+    const pickStats = () => AN.pick.map((pk) => edStats(pk.goal, pk.ed));
     const renderSummaryAll = () => {
-      const st = AN.pick.map((pk) => edStats(pk.goal, pk.ed));
+      const st = pickStats();
       renderSummary(st);
       const adv = $('an-advice'), had = !!adv.querySelector('ul');
       renderAdvice(st);
       if (had) fadeIn(adv.querySelector('ul'), 6);
     };
-    const renderAnalysis = () => {
-      const v = $('v-analysis'); if (!state.goals || !state.plan) return;
-      const cols = anCols();
-      if (!AN.wired) {
-        AN.wired = true;
-        cols.forEach((col, i) => {
-          col.querySelector('[data-k=goal]').innerHTML = state.goals.map((x) => '<option value="' + esc(x.goal_code) + '">' + esc(x.title) + '</option>').join('');
-          col.querySelector('[data-k=goal]').addEventListener('change', (e) => switchGoal(i, e.target.value));
-          col.querySelector('[data-k=ed]').addEventListener('change', (e) => switchEd(i, e.target.value));
-        });
-      }
-      cols.forEach((col, i) => { if (!AN.busy[i]) renderAnCard(i); });
-      const st = AN.pick.map((pk) => edStats(pk.goal, pk.ed));
-      renderSummary(st);
-      renderAdvice(st);
-      renderPlanner();
+    const wireAnalysis = () => {
+      grid().addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.id === 'an-plus') return openPop(b, addCol);
+        if (b.dataset.k === 'goal') return openPop(b, (code) => switchGoal(colIdx(b), code));
+        if (b.dataset.k === 'rm') removeCol(colIdx(b));
+      });
+      grid().addEventListener('change', (e) => { if (e.target.dataset.k === 'ed') switchEd(colIdx(e.target), e.target.value); });
+      const q = $('an-q'), openQ = () => openPop($('an-sw'), addCol, q);
+      q.addEventListener('focus', openQ);
+      q.addEventListener('input', () => (pop.hidden ? openQ() : fillPop()));
+      q.addEventListener('keydown', (e) => { if (pop.hidden && e.key === 'ArrowDown') openQ(); popKeys(e); });
+      $('an-all').addEventListener('click', selectAll);
+      $('an-ai-btn').addEventListener('click', () => runAI());
+      $('an-sched').addEventListener('click', (e) => openSched(e.currentTarget, AN.pick.map((p) => p.goal)));
     };
-    const renderAdvice = (st) => {
-      const [L, R] = st, out = [], seen = {};
-      if (L && R && L.code === R.code && L.ed !== R.ed) {
-        const w = R.gain >= L.gain ? R : L, l = w === R ? L : R, d = w.gain - l.gain;
+    const renderAnalysis = () => {
+      if (!state.goals || !state.plan) return;
+      if (!AN.wired) { AN.wired = true; wireAnalysis(); buildGrid(false); }
+      else anCols().forEach((col, i) => { if (!col.dataset.busy) renderAnCard(i); });
+      const st = pickStats();
+      renderSummary(st); renderAdvice(st); renderPlanner();
+    };
+    const renderAdvice = (all) => {
+      const st = all.filter((x) => x && !x.custom), out = [], codes = [...new Set(st.map((x) => x.code))];
+      codes.forEach((code) => {
+        const eds = st.filter((x) => x.code === code).map((x) => x.ed);
+        if (!eds.includes('A') || !eds.includes('B')) return;
+        const L = edStats(code, 'A'), R = edStats(code, 'B'), w = R.gain >= L.gain ? R : L, l = w === R ? L : R, d = w.gain - l.gain;
         if (d >= 3) out.push('Посмотреть, как тема «' + L.title + '» объясняется в издании ' + w.ed + ': прирост там больше на ' + n1(d) + ' балла при похожем числе часов. Эти приёмы можно перенести в уроки по изданию ' + l.ed + '.');
         else out.push('Разница между изданиями по теме «' + L.title + '» небольшая (' + n1(d) + ' балла). Здесь издание учебника — не главное, смотреть стоит на часы и методику.');
-        (state.compare[L.code].pairs || []).filter((p) => p.small_sample).forEach((p) => out.push('В классах ' + (LANG_IN[p.language] || p.language) + ' мало учеников, вывод по ним предварительный.'));
-      }
-      st.filter(Boolean).forEach((x) => {
-        if (seen[x.code]) return; seen[x.code] = 1;
-        const g = x.goal; if (!g) return;
-        if (g.mastery_share < .6) out.push('Тему «' + g.title + '» освоили только ' + pct(g.mastery_share) + ' учеников (n = ' + g.n + '). Ей нужны дополнительные часы повторения' + (topicGph(g.goal_code) ? ': по данным, 1 час даёт около ' + sgn(topicGph(g.goal_code)) + ' балла.' : '.'));
+        (state.compare[code].pairs || []).filter((p) => p.small_sample).forEach((p) => out.push('По теме «' + L.title + '» в классах ' + (LANG_IN[p.language] || p.language) + ' мало учеников, вывод по ним предварительный.'));
+      });
+      codes.forEach((code) => {
+        const g = goalBy(code); if (!g) return;
+        if (g.mastery_share < .6) out.push('Тему «' + g.title + '» освоили только ' + pct(g.mastery_share) + ' учеников (n = ' + g.n + '). Ей нужны дополнительные часы повторения' + (topicGph(code) ? ': по данным, 1 час даёт около ' + sgn(topicGph(code)) + ' балла.' : '.'));
         else if (g.mastery_share >= .85) out.push('Тему «' + g.title + '» освоили ' + pct(g.mastery_share) + ' учеников. С неё можно забрать час повторения для трудной темы.');
       });
+      all.filter((x) => x && x.custom).forEach((x) => out.push('По теме «' + x.title + '» нет данных диагностики. Чтобы её сравнить, нужны результаты входной и итоговой работы.'));
       out.push('Данные синтетические: это повод обсудить, а не доказательство влияния учебника.');
       $('an-advice').innerHTML = '<h3>Итог и совет</h3><ul>' + out.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul><small>Советы собраны по правилам из чисел на этой странице, ничего не придумано.</small>';
     };
+
+    // ---------- ИИ: объяснение по данным API (ключ только на сервере) ----------
+    const askAI = async (payload) => {
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 55000);
+      try {
+        const r = await fetch(API + '/api/explain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctl.signal });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const d = await r.json();
+        if (!d || !d.text) throw new Error('пустой ответ');
+        return d;
+      } finally { clearTimeout(t); }
+    };
+    const paras = (text) => String(text).split(/\n+/).map((x) => x.trim()).filter(Boolean);
+    // текст «печатается» по словам
+    const typeInto = (el, list) => {
+      let k = 0;
+      el.innerHTML = list.map((p) => '<p>' + p.split(/(\s+)/).map((w) => (/^\s+$/.test(w) ? w : '<span class="w" style="animation-delay:' + Math.min(4200, 22 * k++) + 'ms">' + esc(w) + '</span>')).join('') + '</p>').join('');
+    };
+    const ruleParas = () => {
+      const s = $('an-sum'), h = s.querySelector('h3'), p = s.querySelector('.sum-t p');
+      return [h ? h.textContent + '.' : '', p ? p.textContent : '', ...[...$('an-advice').querySelectorAll('li')].map((li) => li.textContent)].filter(Boolean);
+    };
+    const AI = { busy: false };
+    const aiPayload = () => ({
+      mode: 'compare',
+      picks: AN.pick.filter((p) => !isCustom(p.goal)).map((p) => ({ goal: p.goal, ed: p.ed })),
+      custom_topics: AN.pick.filter((p) => isCustom(p.goal)).map((p) => titleOf(p.goal))
+    });
+    const aiStale = () => {
+      const box = $('an-ai'); if (!box || box.hidden || AI.busy) return;
+      box.classList.add('stale');
+      const tag = box.querySelector('.ai-tag'); if (tag) tag.textContent = 'выбор изменился — спросите ещё раз';
+    };
+    const runAI = async () => {
+      const box = $('an-ai'); if (AI.busy || !state.goals) return;
+      AI.busy = true;
+      const first = box.hidden, n = new Set(AN.pick.map((p) => p.goal)).size;
+      box.hidden = false; box.classList.remove('stale');
+      box.innerHTML = '<div class="ai-h"><h3><i class="spark">✦</i>Мысль ИИ</h3><span class="ai-tag ai">читает данные…</span></div>' +
+        '<div class="ai-body"><div class="ai-load"><i></i><i></i><i></i></div><p class="muted">ИИ смотрит на ' + n + ' ' + plural(n, 'тему', 'темы', 'тем') + ': долю освоивших, прирост по изданиям и малые выборки.</p></div>';
+      if (first) box.animate([{ opacity: 0, transform: 'translateY(16px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)' });
+      const r = box.getBoundingClientRect();
+      if (r.top > innerHeight - 140 || r.top < 0) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      let d = null;
+      try { d = await askAI(aiPayload()); } catch (e) { d = null; }
+      const ai = !!d, list = ai ? paras(d.text) : ruleParas();
+      const tag = box.querySelector('.ai-tag');
+      tag.className = 'ai-tag' + (ai ? ' ai' : ''); tag.textContent = ai ? 'ИИ · только по данным API' : 'ИИ недоступен — объяснение по правилам';
+      typeInto(box.querySelector('.ai-body'), list);
+      box.insertAdjacentHTML('beforeend', '<div class="ai-f"><button type="button" class="btn" data-ai="again">Спросить ещё раз</button><button type="button" class="btn" data-ai="all">Объяснить все темы</button><small>' +
+        (ai ? 'ИИ видит только числа из API и не придумывает новых. Это подсказка — решение за методистом.' : 'Сервер ИИ сейчас не ответил, поэтому текст собран по правилам из чисел на странице. Включить ИИ: добавить ключ ANTHROPIC_API_KEY в настройки сервера API.') + '</small></div>');
+      AI.busy = false;
+    };
+    $('an-ai').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-ai]'); if (!b) return;
+      if (b.dataset.ai === 'all') selectAll();
+      runAI();
+    });
     // свой план часов: два варианта графика и выбор общего числа часов повторения
     const PV = ['Линии', 'Одна полоса'];
     const PCOL = ['#5b4bd6', '#e2604c', '#e9a92c', '#2f9e6e'];
@@ -1192,6 +1662,460 @@
     $('help-x').addEventListener('click', closeHelp);
     help.addEventListener('click', (e) => { if (e.target === help) closeHelp(); });
     help.addEventListener('cancel', (e) => { e.preventDefault(); closeHelp(); });
+
+    // ---------- окно, которое вырастает из кнопки и возвращается в неё ----------
+    const morphDialog = (dlg, inner) => {
+      let busy = false, btn = null;
+      const bd = (a, b, ms) => { try { dlg.animate([{ opacity: a }, { opacity: b }], { duration: ms, pseudoElement: '::backdrop', fill: 'forwards' }); } catch (e) { /* без анимации фона */ } };
+      const reset = () => {
+        try { dlg.getAnimations({ subtree: true }).forEach((x) => x.cancel()); } catch (e) { dlg.getAnimations().forEach((x) => x.cancel()); }
+        if (btn) btn.style.visibility = '';
+        busy = false;
+      };
+      const open = (b) => {
+        if (dlg.open || busy) return;
+        reset(); busy = true; btn = b;
+        const r = b.getBoundingClientRect(), bg = getComputedStyle(b).backgroundColor;
+        dlg.showModal();
+        const d = dlg.getBoundingClientRect();
+        b.style.visibility = 'hidden';
+        const a = dlg.animate([Object.assign(box(r, '14px'), { backgroundColor: bg }), Object.assign(box(d, '26px'), { backgroundColor: getComputedStyle(dlg).backgroundColor })], { duration: 640, easing: 'cubic-bezier(.22,1,.36,1)' });
+        inner.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 360, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+        bd(0, 1, 500);
+        a.onfinish = () => { busy = false; };
+      };
+      const close = () => {
+        if (!dlg.open || busy) return;
+        busy = true;
+        inner.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(8px)' }], { duration: 150, easing: 'ease-in', fill: 'forwards' });
+        setTimeout(() => {
+          if (!dlg.open) return reset();
+          const d = dlg.getBoundingClientRect(), ok = btn && btn.isConnected && btn.getClientRects().length;
+          if (!ok) { dlg.close(); return; }
+          const r = btn.getBoundingClientRect();
+          const a = dlg.animate([box(d, '26px'), Object.assign(box(r, '14px'), { backgroundColor: getComputedStyle(btn).backgroundColor })], { duration: 520, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards' });
+          bd(1, 0, 520);
+          a.onfinish = () => { dlg.close(); reset(); };
+        }, 150);
+      };
+      dlg.addEventListener('close', reset);
+      dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+      dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
+      return { open, close };
+    };
+
+    // ---------- конструктор графика повторения ----------
+    const sched = $('sched'), sbB = $('sb-b'), sbF = $('sb-f');
+    const SBM = morphDialog(sched, sched.querySelector('.sb-in'));
+    $('sched-x').addEventListener('click', SBM.close);
+    const SB = { step: 0, sel: new Set(), q: '', period: 'month', start: null, total: null, mode: 'need', plan: null, ai0: null };
+    const MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+    const MONTHS_G = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+    const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+    const today = new Date();
+    const monthOpts = () => Array.from({ length: 12 }, (_, k) => { const d = new Date(today.getFullYear(), today.getMonth() + k, 1); return { v: d.getFullYear() + '-' + (d.getMonth() + 1), t: cap(MONTHS[d.getMonth()]) + ' ' + d.getFullYear() }; });
+    const yearOpts = () => { const y = today.getMonth() >= 8 ? today.getFullYear() : today.getFullYear() - 1; return [y, y + 1].map((v) => ({ v: String(v), t: v + '/' + (v + 1) + ' учебный год' })); };
+    const defStart = () => (SB.period === 'month' ? monthOpts()[today.getDate() > 15 ? 1 : 0].v : yearOpts()[0].v);
+    const periodName = () => (SB.period === 'month' ? monthOpts() : yearOpts()).find((o) => o.v === SB.start).t;
+    const baseTotal = () => (state.plan && state.plan.total_hours) || 6;
+    const defTotal = () => (SB.period === 'month' ? baseTotal() : baseTotal() * 9);
+    const TOTAL_MAX = 300;
+    const buckets = () => {
+      if (SB.period === 'month') {
+        const [y, m] = SB.start.split('-').map(Number), last = new Date(y, m, 0).getDate(), g = MONTHS_G[m - 1];
+        return [[1, 7], [8, 14], [15, 21], [22, last]].map(([a, b], k) => ({ label: 'Неделя ' + (k + 1), sub: a + '–' + b + ' ' + g }));
+      }
+      const y = +SB.start;
+      return [8, 9, 10, 11, 0, 1, 2, 3, 4].map((m) => ({ label: cap(MONTHS[m]), sub: String(m >= 8 ? y : y + 1) }));
+    };
+    // «нужда» темы: доля тех, кто НЕ освоил; у своей темы без данных — средняя по данным
+    const needOf = (code) => {
+      const g = goalBy(code); if (g) return Math.max(.08, 1 - g.mastery_share);
+      const gs = state.goals || []; return gs.length ? gs.reduce((a, x) => a + Math.max(.08, 1 - x.mastery_share), 0) / gs.length : .5;
+    };
+    // минимум 1 ч на тему, остальное — пропорционально нужде, округление методом наибольших остатков
+    const allocate = (codes, total, mode) => {
+      const h = Object.fromEntries(codes.map((c) => [c, 0]));
+      if (!codes.length) return h;
+      const order = [...codes].sort((a, b) => needOf(b) - needOf(a));
+      if (total < codes.length) { order.slice(0, total).forEach((c) => { h[c] = 1; }); return h; }
+      codes.forEach((c) => { h[c] = 1; });
+      const rest = total - codes.length, w = (c) => (mode === 'even' ? 1 : needOf(c)), W = codes.reduce((a, c) => a + w(c), 0);
+      const raw = codes.map((c) => ({ c, x: rest * w(c) / W }));
+      raw.forEach((r) => { h[r.c] += Math.floor(r.x); });
+      let left = rest - raw.reduce((a, r) => a + Math.floor(r.x), 0);
+      raw.sort((a, b) => (b.x % 1) - (a.x % 1) || needOf(b.c) - needOf(a.c)).forEach((r) => { if (left > 0) { h[r.c]++; left--; } });
+      return h;
+    };
+    // часы темы ставим равномерно по неделям/месяцам, следя, чтобы нагрузка была ровной
+    const spread = (hours, B, codes) => {
+      const load = Array(B).fill(0), out = {};
+      [...codes].sort((a, b) => hours[b] - hours[a]).forEach((c) => {
+        const h = hours[c], row = Array(B).fill(0);
+        for (let j = 0; j < h; j++) {
+          const ideal = (j + .5) * B / h; let best = 0, cost = Infinity;
+          for (let b = 0; b < B; b++) { const k = load[b] + Math.abs(b + .5 - ideal) * .7 + row[b] * 2; if (k < cost) { cost = k; best = b; } }
+          row[best]++; load[best]++;
+        }
+        out[c] = row;
+      });
+      return out;
+    };
+    const selCodes = () => allTopics().map((t) => t.code).filter((c) => SB.sel.has(c));
+    const rowNote = (c) => { const g = goalBy(c); return g ? 'освоили ' + pct(g.mastery_share) + ' (n = ' + g.n + '), ' + LV(g.mastery_share)[1] + ' тема' : 'своя тема, данных диагностики нет'; };
+    const planWhy = (P) => {
+      const h = {}, rows = P.rows.filter((r) => r.code);
+      rows.forEach((r) => { h[r.code] = r.hours.reduce((x, y) => x + y, 0); });
+      const data = rows.map((r) => r.code).filter((c) => goalBy(c)), m = (c) => goalBy(c).mastery_share;
+      const hard = data.filter((c) => m(c) < .5), easy = data.filter((c) => m(c) >= .8), out = [];
+      out.push(P.mode === 'even' ? 'Часы поделены поровну между выбранными темами.' : 'Часы распределены по трудности: чем меньше учеников освоили тему (порог ' + THRESHOLD + ' баллов), тем больше часов повторения. Каждая тема получает минимум 1 ч.');
+      if (hard.length) out.push('Больше всего часов — трудным темам: ' + hard.map((c) => '«' + titleOf(c) + '» (освоили ' + pct(m(c)) + ') — ' + h[c] + ' ч').join('; ') + '.');
+      if (easy.length) out.push('Хорошо освоенные темы повторяем меньше: ' + easy.map((c) => '«' + titleOf(c) + '» (освоили ' + pct(m(c)) + ') — ' + h[c] + ' ч').join('; ') + '.');
+      if (rows.some((r) => isCustom(r.code))) out.push('Для своих тем без данных взят средний вес.');
+      out.push('Всего ' + planSum(P) + ' ч ' + (P.buckets.length === 4 ? 'за месяц, по неделям' : 'за учебный год, по месяцам (сентябрь–май)') + '. Данные синтетические, график — предложение для обсуждения.');
+      return out.join(' ');
+    };
+    const buildPlan = () => {
+      const codes = selCodes(), h = allocate(codes, SB.total, SB.mode), bk = buckets(), g = spread(h, bk.length, codes);
+      SB.plan = { title: 'График повторения по математике, 5 класс — ' + periodName().toLowerCase(), cls: SB.plan ? SB.plan.cls : '', period: periodName(), total: SB.total,
+        buckets: bk, rows: codes.map((c) => ({ code: c, title: titleOf(c), hours: g[c], note: rowNote(c) })), mode: SB.mode, note: '', noteAuto: true, ai: false };
+      SB.plan.note = planWhy(SB.plan);
+    };
+    const openSched = (btn, codes) => {
+      if (!state.goals) return;
+      closePop();
+      const pre = (codes || []).filter((c) => allTopics().some((t) => t.code === c));
+      SB.sel = new Set(pre.length ? pre : allTopics().map((t) => t.code));
+      Object.assign(SB, { step: 0, q: '', ai0: null });
+      if (!SB.start) SB.start = defStart();
+      sbRender(); sbB.scrollTop = 0;
+      SBM.open(btn);
+    };
+    const sbGo = (step) => {
+      const dir = Math.sign(step - SB.step) || 1;
+      sbB.getAnimations().forEach((x) => x.cancel());
+      sbB.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(' + (-dir * 36) + 'px)' }], { duration: 150, easing: 'ease-in', fill: 'forwards' }).onfinish = () => {
+        sbB.getAnimations().forEach((x) => x.cancel());
+        SB.step = step; sbRender(); sbB.scrollTop = 0;
+        sbB.animate([{ opacity: 0, transform: 'translateX(' + (dir * 36) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
+      };
+    };
+    const sbRender = () => {
+      sched.querySelectorAll('.sb-steps li').forEach((li, k) => { li.classList.toggle('on', k === SB.step); li.classList.toggle('done', k < SB.step); });
+      [sbStep0, sbStep1, sbStep2][SB.step]();
+    };
+    const SRCH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    // шаг 1: темы
+    const sbStep0 = () => {
+      sbB.innerHTML = '<div class="sb-cols"><div><label class="search" style="max-width:none">' + SRCH + '<input type="search" id="sb-q" placeholder="Найти тему или ввести свою" autocomplete="off" aria-label="Найти тему"></label>' +
+        '<div class="sb-quick"><button type="button" class="chip" data-q="all">Выбрать все</button><button type="button" class="chip" data-q="hard">Только трудные и средние</button><button type="button" class="chip" data-q="none">Снять все</button></div>' +
+        '<div class="sb-list" id="sb-list"></div></div><aside class="sb-an" id="sb-an"></aside></div>';
+      $('sb-q').value = SB.q; sbList(); sbAn();
+      sbF.innerHTML = '<span class="sb-count" id="sb-count"></span><button type="button" class="btn dark" data-go="1">Далее: период и часы →</button>';
+      sbCount();
+    };
+    const sbList = () => {
+      const q = SB.q.trim(), list = findTopics(q), exact = list.some((t) => norm(t.title) === norm(q));
+      $('sb-list').innerHTML = list.map((t) => {
+        const g = t.g, lv = g ? LV(g.mastery_share) : null;
+        return '<label class="sb-row"><input type="checkbox" value="' + esc(t.code) + '"' + (SB.sel.has(t.code) ? ' checked' : '') + '><span class="ck"></span>' +
+          '<span class="nm"><b>' + esc(t.title) + '</b><small>' + (g ? esc(t.code) + ' · освоили ' + esc(pct(g.mastery_share)) + ' (n = ' + esc(g.n) + ')' : 'своя тема, нет данных') + '</small></span>' +
+          (g ? '<span class="mini"><i style="width:' + g.mastery_share * 100 + '%"></i></span><i class="lvl ' + lv[0] + '">' + lv[1] + '</i>' : '<span class="mini" style="visibility:hidden"></span><i class="lvl">без данных</i>') + '</label>';
+      }).join('') + (q && !exact ? '<button type="button" class="sb-new" data-new>+ Добавить тему «' + esc(q) + '»<small>' + (list.length ? 'точного совпадения нет; ' : 'в данных такой темы нет; ') + 'войдёт в график со средним весом, без чисел</small></button>' : '');
+    };
+    const sbCount = () => { const n = SB.sel.size, el = $('sb-count'); if (el) el.textContent = n ? 'Выбрано: ' + n + ' ' + plural(n, 'тема', 'темы', 'тем') : 'Выберите хотя бы одну тему'; const go = sbF.querySelector('[data-go="1"]'); if (go) go.disabled = !n; };
+    const sbAn = () => {
+      const codes = selCodes(), data = codes.filter((c) => goalBy(c)), m = (c) => goalBy(c).mastery_share, li = (cls, t) => '<li class="' + cls + '">' + t + '</li>';
+      const hard = data.filter((c) => m(c) < .5), mid = data.filter((c) => m(c) >= .5 && m(c) < .8), easy = data.filter((c) => m(c) >= .8), cu = codes.filter(isCustom);
+      const nm = (c) => '«' + esc(titleOf(c)) + '» — ' + esc(pct(m(c)));
+      $('sb-an').innerHTML = '<h4>Что видно по данным</h4><ul>' +
+        (hard.length ? li('hard', '<b>Трудные</b>, им больше часов: ' + hard.map(nm).join(', ')) : '') +
+        (mid.length ? li('', '<b>Средние</b>: ' + mid.map(nm).join(', ')) : '') +
+        (easy.length ? li('easy', '<b>Освоены хорошо</b>, хватит минимума: ' + easy.map(nm).join(', ')) : '') +
+        (cu.length ? li('', '<b>Без данных</b>: ' + cu.map((c) => '«' + esc(titleOf(c)) + '»').join(', ') + ' — получат средний вес') : '') +
+        (!codes.length ? li('', 'Отметьте темы слева.') : '') + '</ul>' +
+        '<div class="sb-ai" id="sb-ai"></div><button type="button" class="btn ai-b" data-ai="topics"><i class="spark">✦</i>Спросить ИИ про эти темы</button>';
+      if (SB.ai0) sbAiShow($('sb-ai'), SB.ai0, false);
+    };
+    const sbAiShow = (el, r, typing) => {
+      const list = paras(r.text);
+      el.innerHTML = '<span class="ai-tag' + (r.ai ? ' ai' : '') + '">' + (r.ai ? 'ИИ · только по данным API' : 'ИИ недоступен — по правилам') + '</span><div class="ai-body"></div>';
+      if (typing) typeInto(el.querySelector('.ai-body'), list); else el.querySelector('.ai-body').innerHTML = list.map((p) => '<p>' + esc(p) + '</p>').join('');
+    };
+    const sbAskTopics = async (btn) => {
+      const codes = selCodes(), el = $('sb-ai'); if (!codes.length || btn.disabled) return;
+      btn.disabled = true; el.innerHTML = '<div class="ai-load"><i></i><i></i><i></i></div><p class="muted">ИИ читает данные по ' + codes.length + ' ' + plural(codes.length, 'теме', 'темам', 'темам') + '…</p>';
+      let r;
+      try { const d = await askAI({ mode: 'compare', picks: codes.filter((c) => !isCustom(c)).map((c) => ({ goal: c, ed: 'AB' })), custom_topics: codes.filter(isCustom).map(titleOf) }); r = { text: d.text, ai: true }; }
+      catch (e) { r = { text: [...$('sb-an').querySelectorAll('li')].map((x) => x.textContent + '.').join('\n') + '\nЧасы лучше дать трудным темам, а с хорошо освоенных — оставить минимум.', ai: false }; }
+      SB.ai0 = r;
+      if ($('sb-ai') === el) sbAiShow(el, r, true);
+      btn.disabled = false;
+    };
+    // шаг 2: период и часы
+    const sbStep1 = () => {
+      if (SB.total == null) SB.total = defTotal();
+      const opts = SB.period === 'month' ? monthOpts() : yearOpts(), seg = (k, v, t) => '<button type="button" data-' + k + '="' + v + '" aria-pressed="' + (SB[k] === v) + '">' + t + '</button>';
+      sbB.innerHTML = '<div class="sb-cols"><div class="sb-form">' +
+        '<div class="fld"><b>Период</b><div class="pv-tabs" role="group" aria-label="Период">' + seg('period', 'month', 'Месяц') + seg('period', 'year', 'Учебный год') + '</div></div>' +
+        '<label class="fld"><b>' + (SB.period === 'month' ? 'Месяц' : 'Учебный год') + '</b><select class="sel" id="sb-start">' + opts.map((o) => '<option value="' + o.v + '"' + (o.v === SB.start ? ' selected' : '') + '>' + o.t + (SB.period === 'year' ? ' (сентябрь–май)' : '') + '</option>').join('') + '</select></label>' +
+        '<div class="fld"><b>Всего часов повторения за период</b><div class="total"><div><small id="sb-tnote"></small></div>' + stepper('__sbt', 'всего часов') + '</div></div>' +
+        '<div class="fld"><b>Как делить часы</b><div class="pv-tabs" role="group" aria-label="Как делить часы">' + seg('mode', 'need', 'По трудности темы') + seg('mode', 'even', 'Поровну') + '</div>' +
+          '<small>' + (SB.mode === 'need' ? 'Минимум 1 ч на тему, остальное — больше тем, которые освоили хуже.' : 'Всем темам одинаково, остаток — самым трудным.') + '</small></div>' +
+        '</div><aside class="sb-an"><h4>Сколько часов получит каждая тема</h4><div id="sb-alloc">' +
+          selCodes().map((c) => '<div class="al-row' + (goalBy(c) && goalBy(c).mastery_share < .5 ? ' hard' : '') + '" data-code="' + esc(c) + '"><b title="' + esc(titleOf(c)) + '">' + esc(titleOf(c)) + '</b><strong></strong><div class="bar2"><i style="width:0"></i></div></div>').join('') +
+        '</div><p class="muted" id="sb-anote" style="margin:10px 0 0;font-size:14px"></p></aside></div>';
+      sbF.innerHTML = '<button type="button" class="btn" data-go="0">← Темы</button><button type="button" class="btn dark" data-go="2">Собрать график →</button>';
+      requestAnimationFrame(() => requestAnimationFrame(sbAlloc));
+    };
+    const sbAlloc = () => {
+      const codes = selCodes(), h = allocate(codes, SB.total, SB.mode), mx = Math.max(1, ...Object.values(h));
+      sbB.querySelectorAll('.al-row').forEach((r) => { const v = h[r.dataset.code] || 0; r.querySelector('strong').textContent = v + ' ч'; r.querySelector('.bar2 i').style.width = (v ? Math.max(4, v / mx * 100) : 0) + '%'; });
+      const st = sbB.querySelector('.step');
+      if (st) { st.querySelector('output').textContent = SB.total + ' ч'; st.querySelector('[data-d="-1"]').disabled = SB.total <= 1; st.querySelector('[data-d="1"]').disabled = SB.total >= TOTAL_MAX; }
+      const tn = $('sb-tnote'), base = defTotal();
+      if (tn) tn.textContent = SB.total === base ? (SB.period === 'month' ? 'как в плане повторения: ' + baseTotal() + ' ч' : baseTotal() + ' ч в месяц × 9 месяцев — допущение, можно поменять') : (SB.total > base ? 'на ' + (SB.total - base) : 'на ' + (base - SB.total)) + ' ч ' + (SB.total > base ? 'больше' : 'меньше') + ', чем ' + base + ' ч по плану';
+      const an = $('sb-anote');
+      if (an) an.textContent = SB.total < codes.length ? 'Часов меньше, чем тем: часть тем останется без повторения, часы первыми получают трудные темы.' : 'Чем меньше учеников освоили тему, тем длиннее её полоса.';
+    };
+    // шаг 3: предпросмотр с правкой
+    const sbStep2 = () => {
+      const P = SB.plan;
+      sbB.innerHTML = '<div class="sb-meta"><label class="fld"><b>Название</b><input class="inp" id="sb-title" maxlength="140"></label><label class="fld"><b>Класс или группа</b><input class="inp" id="sb-cls" maxlength="80" placeholder="например, 5А и 5Б"></label></div>' +
+        '<div class="sb-tw"><table class="sb-t"><thead><tr><th class="tt">Тема</th>' + P.buckets.map((b) => '<th>' + esc(b.label) + '<small>' + esc(b.sub) + '</small></th>').join('') + '<th>Всего</th><th class="nt">Заметка</th><th></th></tr></thead>' +
+        '<tbody id="sb-tb"></tbody><tfoot><tr><th class="tt">Итого</th>' + P.buckets.map(() => '<td></td>').join('') + '<td class="all"></td><td colspan="2"></td></tr></tfoot></table></div>' +
+        '<div class="sb-under"><button type="button" class="btn" data-row="add">+ Добавить строку</button><span id="sb-sum"></span></div>' +
+        '<label class="fld sb-why"><b>Пояснение</b><textarea class="inp" id="sb-note" rows="4" maxlength="3000"></textarea></label>' +
+        '<div class="sb-aiw"><button type="button" class="btn ai-b" data-ai="plan"><i class="spark">✦</i>ИИ: объяснить график</button><span class="ai-tag" id="sb-ai-tag" hidden></span></div>';
+      $('sb-title').value = P.title; $('sb-cls').value = P.cls; $('sb-note').value = P.note;
+      sbRows(); sbTotals();
+      sbF.innerHTML = '<button type="button" class="btn" data-go="1">← Период и часы</button><div class="sb-exp"><span>Скачать:</span>' +
+        '<button type="button" class="btn" data-exp="xlsx"><i style="background:#2f9e6e"></i>Excel</button><button type="button" class="btn" data-exp="docx"><i style="background:#3b6fd6"></i>Word</button><button type="button" class="btn" data-exp="pdf"><i style="background:#e2604c"></i>PDF</button></div>';
+    };
+    const sbRows = () => {
+      $('sb-tb').innerHTML = SB.plan.rows.map((r, i) => '<tr data-i="' + i + '"><td class="tt"><input class="inp" data-f="title" maxlength="80" aria-label="Тема"></td>' +
+        r.hours.map((h, k) => '<td><input class="inp h" type="number" min="0" max="99" step="1" inputmode="numeric" data-f="h" data-k="' + k + '" value="' + h + '" aria-label="' + esc(r.title + ', ' + SB.plan.buckets[k].label) + '"></td>').join('') +
+        '<td class="sum"></td><td class="nt"><input class="inp" data-f="note" maxlength="200" aria-label="Заметка"></td><td><button type="button" class="xbtn" data-row="rm" aria-label="Удалить строку" title="Удалить строку">×</button></td></tr>').join('');
+      $('sb-tb').querySelectorAll('tr').forEach((tr, i) => { tr.querySelector('[data-f=title]').value = SB.plan.rows[i].title; tr.querySelector('[data-f=note]').value = SB.plan.rows[i].note; });
+    };
+    const planSum = (P) => P.rows.reduce((a, r) => a + r.hours.reduce((x, y) => x + y, 0), 0);
+    const sbTotals = () => {
+      const P = SB.plan, foot = sbB.querySelectorAll('tfoot td');
+      $('sb-tb').querySelectorAll('tr').forEach((tr, i) => {
+        const r = P.rows[i]; tr.querySelector('.sum').textContent = r.hours.reduce((a, v) => a + v, 0) + ' ч';
+        tr.querySelectorAll('.h').forEach((x) => x.classList.toggle('on', +x.value > 0));
+      });
+      P.buckets.forEach((_, k) => { foot[k].textContent = P.rows.reduce((a, r) => a + r.hours[k], 0) + ' ч'; });
+      const all = planSum(P); foot[P.buckets.length].textContent = all + ' ч';
+      $('sb-sum').textContent = 'Всего ' + all + ' ч' + (all !== P.total ? ' (собрано ' + P.total + ' ч, вы поменяли)' : '');
+    };
+    sbB.addEventListener('input', (e) => {
+      const t = e.target;
+      if (t.id === 'sb-q') { SB.q = t.value; sbList(); return; }
+      if (!SB.plan) return;
+      if (t.id === 'sb-title') SB.plan.title = t.value;
+      else if (t.id === 'sb-cls') SB.plan.cls = t.value;
+      else if (t.id === 'sb-note') { SB.plan.note = t.value; SB.plan.noteAuto = false; }
+      else if (t.dataset.f) {
+        const r = SB.plan.rows[+t.closest('tr').dataset.i];
+        if (t.dataset.f === 'h') {
+          r.hours[+t.dataset.k] = Math.max(0, Math.min(99, Math.round(+t.value) || 0)); sbTotals();
+          if (SB.plan.noteAuto) { SB.plan.note = planWhy(SB.plan); $('sb-note').value = SB.plan.note; }
+        }
+        else r[t.dataset.f] = t.value;
+      }
+    });
+    sbB.addEventListener('change', (e) => {
+      const t = e.target;
+      if (t.type === 'checkbox') { t.checked ? SB.sel.add(t.value) : SB.sel.delete(t.value); SB.ai0 = null; sbCount(); sbAn(); }
+      if (t.id === 'sb-start') SB.start = t.value;
+      if (t.dataset && t.dataset.f === 'h') t.value = SB.plan.rows[+t.closest('tr').dataset.i].hours[+t.dataset.k];
+    });
+    sbB.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.q) {
+        const codes = allTopics().map((t) => t.code);
+        SB.sel = new Set(b.dataset.q === 'all' ? codes : b.dataset.q === 'hard' ? codes.filter((c) => !goalBy(c) || goalBy(c).mastery_share < .8) : []);
+        SB.ai0 = null; sbList(); sbCount(); sbAn();
+      }
+      if (b.hasAttribute('data-new')) { const c = addCustom(SB.q); if (c) SB.sel.add(c); SB.q = ''; $('sb-q').value = ''; SB.ai0 = null; sbList(); sbCount(); sbAn(); }
+      if (b.dataset.ai === 'topics') sbAskTopics(b);
+      if (b.dataset.ai === 'plan') sbAskPlan(b);
+      if (b.dataset.period && b.dataset.period !== SB.period) { SB.period = b.dataset.period; SB.start = defStart(); SB.total = defTotal(); sbStep1(); }
+      if (b.dataset.mode && b.dataset.mode !== SB.mode) { SB.mode = b.dataset.mode; sbStep1(); }
+      if (b.closest('.step')) { SB.total = Math.max(1, Math.min(TOTAL_MAX, SB.total + +b.dataset.d)); sbAlloc(); }
+      if (b.dataset.row && SB.plan.noteAuto) setTimeout(() => { if (SB.plan && $('sb-note')) { SB.plan.note = planWhy(SB.plan); $('sb-note').value = SB.plan.note; } }, 260);
+      if (b.dataset.row === 'add') {
+        SB.plan.rows.push({ code: null, title: 'Новая тема', hours: SB.plan.buckets.map(() => 0), note: '' });
+        sbRows(); sbTotals();
+        const tr = $('sb-tb').lastElementChild, inp = tr.querySelector('[data-f=title]');
+        tr.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.16,1,.3,1)' });
+        inp.focus(); inp.select();
+      }
+      if (b.dataset.row === 'rm') {
+        const tr = b.closest('tr'), i = +tr.dataset.i;
+        tr.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(-14px)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).onfinish = () => { SB.plan.rows.splice(i, 1); sbRows(); sbTotals(); };
+      }
+    });
+    sbF.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b || b.disabled) return;
+      if (b.dataset.go) {
+        const to = +b.dataset.go;
+        if (to === 1 && !SB.sel.size) return;
+        if (to === 2) buildPlan();
+        sbGo(to);
+      }
+      if (b.dataset.exp) doExport(b.dataset.exp);
+    });
+    const sbAskPlan = async (btn) => {
+      const P = SB.plan, tag = $('sb-ai-tag'), ta = $('sb-note');
+      btn.disabled = true; tag.hidden = false; tag.className = 'ai-tag ai'; tag.textContent = 'ИИ пишет пояснение…';
+      const data = P.rows.filter((r) => r.code && !isCustom(r.code));
+      let text, ai = true;
+      try {
+        const d = await askAI({ mode: 'schedule', picks: data.map((r) => ({ goal: r.code, ed: 'AB' })), custom_topics: P.rows.filter((r) => !r.code || isCustom(r.code)).map((r) => r.title),
+          schedule: { period: P.period, total_hours: planSum(P), columns: P.buckets.map((b) => b.label + ' ' + b.sub), rows: P.rows.map((r) => ({ goal: r.code && !isCustom(r.code) ? r.code : null, topic: r.title, hours: r.hours, total: r.hours.reduce((a, v) => a + v, 0) })) } });
+        text = paras(d.text).join('\n');
+      } catch (e) { ai = false; text = planWhy(P); }
+      if (!$('sb-note')) return;
+      P.note = text; ta.value = text; P.ai = ai; P.noteAuto = !ai;
+      ta.animate([{ backgroundColor: '#ebe8fb' }, { backgroundColor: '#fffefa' }], { duration: 900 });
+      tag.className = 'ai-tag' + (ai ? ' ai' : ''); tag.textContent = ai ? 'Пояснение написал ИИ по данным API — проверьте и поправьте' : 'ИИ недоступен — пояснение собрано по правилам';
+      btn.disabled = false;
+    };
+
+    // ---------- экспорт: Excel и Word собираем сами (ZIP + XML), PDF — через печать ----------
+    const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+    const crc32 = (u) => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+    const zip = (files, type) => {
+      const enc = new TextEncoder(), parts = [], cen = [], d = new Date();
+      const tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+      let off = 0;
+      files.forEach(([name, text]) => {
+        const nb = enc.encode(name), data = enc.encode(text), crc = crc32(data), h = new DataView(new ArrayBuffer(30)), c = new DataView(new ArrayBuffer(46));
+        [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, tm, 2], [12, dt, 2], [14, crc, 4], [18, data.length, 4], [22, data.length, 4], [26, nb.length, 2], [28, 0, 2]]
+          .forEach(([o, v, n]) => (n === 4 ? h.setUint32(o, v, true) : h.setUint16(o, v, true)));
+        [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, tm, 2], [14, dt, 2], [16, crc, 4], [20, data.length, 4], [24, data.length, 4], [28, nb.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, off, 4]]
+          .forEach(([o, v, n]) => (n === 4 ? c.setUint32(o, v, true) : c.setUint16(o, v, true)));
+        parts.push(new Uint8Array(h.buffer), nb, data); cen.push(new Uint8Array(c.buffer), nb);
+        off += 30 + nb.length + data.length;
+      });
+      const size = cen.reduce((a, u) => a + u.length, 0), e = new DataView(new ArrayBuffer(22));
+      e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+      return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], { type });
+    };
+    const xe = (v) => String(v ?? '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+    const SRC = 'Данные: mindup-api.vercel.app, синтетическая выборка по формату кейса 02 «Data-Driven Curriculum». График — предложение для обсуждения.';
+    const metaLine = (P) => [P.cls ? 'Класс: ' + P.cls : '', 'Период: ' + P.period, 'Всего: ' + planSum(P) + ' ч повторения'].filter(Boolean).join(' · ');
+    const colL = (i) => { let x = ''; for (i++; i; i = Math.floor((i - 1) / 26)) x = String.fromCharCode(65 + (i - 1) % 26) + x; return x; };
+    const toXlsx = (P) => {
+      const B = P.buckets.length, last = colL(B + 2), rows = [];
+      const S = (c, r, v, s) => '<c r="' + colL(c) + r + '" t="inlineStr" s="' + s + '"><is><t xml:space="preserve">' + xe(v) + '</t></is></c>';
+      const N = (c, r, v, s, f) => '<c r="' + colL(c) + r + '" s="' + s + '">' + (f ? '<f>' + f + '</f>' : '') + '<v>' + v + '</v></c>';
+      rows.push('<row r="1" ht="24" customHeight="1">' + S(0, 1, P.title, 3) + '</row>', '<row r="2">' + S(0, 2, metaLine(P), 0) + '</row>');
+      rows.push('<row r="4" ht="32" customHeight="1">' + S(0, 4, 'Тема', 1) + P.buckets.map((b, k) => S(k + 1, 4, b.label + '\n' + b.sub, 1)).join('') + S(B + 1, 4, 'Всего, ч', 1) + S(B + 2, 4, 'Заметка', 1) + '</row>');
+      P.rows.forEach((r, i) => {
+        const n = 5 + i;
+        rows.push('<row r="' + n + '">' + S(0, n, r.title, 2) + r.hours.map((h, k) => N(k + 1, n, h, 6)).join('') + N(B + 1, n, r.hours.reduce((a, v) => a + v, 0), 4, 'SUM(B' + n + ':' + colL(B) + n + ')') + S(B + 2, n, r.note, 2) + '</row>');
+      });
+      const t = 5 + P.rows.length, end = t - 1;
+      rows.push('<row r="' + t + '">' + S(0, t, 'Итого', 4) + P.buckets.map((_, k) => N(k + 1, t, P.rows.reduce((a, r) => a + r.hours[k], 0), 4, P.rows.length ? 'SUM(' + colL(k + 1) + '5:' + colL(k + 1) + end + ')' : '')).join('') +
+        N(B + 1, t, planSum(P), 4, P.rows.length ? 'SUM(' + colL(B + 1) + '5:' + colL(B + 1) + end + ')' : '') + S(B + 2, t, '', 4) + '</row>');
+      const nr = t + 2, lines = Math.max(2, Math.ceil(String(P.note).length / 110) + String(P.note).split('\n').length);
+      if (P.note) rows.push('<row r="' + nr + '" ht="' + Math.min(400, lines * 15) + '" customHeight="1">' + S(0, nr, 'Пояснение: ' + P.note, 5) + '</row>');
+      rows.push('<row r="' + (nr + 1) + '">' + S(0, nr + 1, SRC, 7) + '</row>');
+      const merges = ['A1:' + last + '1', 'A2:' + last + '2', ...(P.note ? ['A' + nr + ':' + last + nr] : []), 'A' + (nr + 1) + ':' + last + (nr + 1)];
+      const sheet = XML + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+        '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>' +
+        '<cols><col min="1" max="1" width="36" customWidth="1"/><col min="2" max="' + (B + 1) + '" width="' + (B > 5 ? 11 : 14) + '" customWidth="1"/><col min="' + (B + 2) + '" max="' + (B + 2) + '" width="10" customWidth="1"/><col min="' + (B + 3) + '" max="' + (B + 3) + '" width="42" customWidth="1"/></cols>' +
+        '<sheetData>' + rows.join('') + '</sheetData><mergeCells count="' + merges.length + '">' + merges.map((m) => '<mergeCell ref="' + m + '"/>').join('') + '</mergeCells>' +
+        '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';
+      const brd = '<border><left style="thin"><color rgb="FFCFCAD8"/></left><right style="thin"><color rgb="FFCFCAD8"/></right><top style="thin"><color rgb="FFCFCAD8"/></top><bottom style="thin"><color rgb="FFCFCAD8"/></bottom><diagonal/></border>';
+      const styles = XML + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        '<fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="15"/><color rgb="FF201A38"/><name val="Calibri"/></font><font><i/><sz val="9"/><color rgb="FF6F6A7E"/><name val="Calibri"/></font></fonts>' +
+        '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEBE8FB"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF4F2EC"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+        '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>' + brd + '</borders>' +
+        '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8">' +
+        '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+        '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+        '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>' +
+        '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+        '<xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+        '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>' +
+        '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+        '<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>' +
+        '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+      return zip([
+        ['[Content_Types].xml', XML + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+          '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+        ['_rels/.rels', XML + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+        ['xl/workbook.xml', XML + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="График" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+        ['xl/_rels/workbook.xml.rels', XML + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+        ['xl/worksheets/sheet1.xml', sheet],
+        ['xl/styles.xml', styles]
+      ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    };
+    const toDocx = (P) => {
+      const B = P.buckets.length, land = B > 5, W = land ? 14570 : 9638;
+      const cw = land ? [2900, ...P.buckets.map(() => Math.floor((W - 2900 - 800 - 2700) / B)), 800, 2700] : [2600, ...P.buckets.map(() => Math.floor((W - 2600 - 800 - 2400) / B)), 800, 2400];
+      const run = (t, o) => '<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>' + (o.b ? '<w:b/>' : '') + (o.i ? '<w:i/>' : '') + (o.c ? '<w:color w:val="' + o.c + '"/>' : '') + '<w:sz w:val="' + (o.sz || 22) + '"/><w:szCs w:val="' + (o.sz || 22) + '"/></w:rPr><w:t xml:space="preserve">' + xe(t) + '</w:t></w:r>';
+      const para = (t, o = {}) => '<w:p><w:pPr><w:spacing w:before="0" w:after="' + (o.after ?? 120) + '"/>' + (o.al ? '<w:jc w:val="' + o.al + '"/>' : '') + '</w:pPr>' + String(t).split('\n').map((ln, k) => (k ? '<w:r><w:br/></w:r>' : '') + run(ln, o)).join('') + '</w:p>';
+      const cell = (t, w, o = {}) => '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/>' + (o.fill ? '<w:shd w:val="clear" w:color="auto" w:fill="' + o.fill + '"/>' : '') + '<w:vAlign w:val="center"/></w:tcPr>' + para(t, { b: o.b, sz: o.sz || 18, al: o.al, after: 0 }) + '</w:tc>';
+      const bd = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map((k) => '<w:' + k + ' w:val="single" w:sz="4" w:space="0" w:color="CFCAD8"/>').join('');
+      const head = '<w:tr><w:trPr><w:tblHeader/></w:trPr>' + cell('Тема', cw[0], { b: 1, fill: 'EBE8FB' }) + P.buckets.map((b, k) => cell(b.label + '\n' + b.sub, cw[k + 1], { b: 1, fill: 'EBE8FB', al: 'center', sz: 16 })).join('') + cell('Всего', cw[B + 1], { b: 1, fill: 'EBE8FB', al: 'center' }) + cell('Заметка', cw[B + 2], { b: 1, fill: 'EBE8FB' }) + '</w:tr>';
+      const body = P.rows.map((r) => '<w:tr>' + cell(r.title, cw[0]) + r.hours.map((h, k) => cell(h ? h + ' ч' : '—', cw[k + 1], { al: 'center' })).join('') + cell(r.hours.reduce((a, v) => a + v, 0) + ' ч', cw[B + 1], { b: 1, al: 'center' }) + cell(r.note, cw[B + 2], { sz: 16 }) + '</w:tr>').join('');
+      const foot = '<w:tr>' + cell('Итого', cw[0], { b: 1, fill: 'F4F2EC' }) + P.buckets.map((_, k) => cell(P.rows.reduce((a, r) => a + r.hours[k], 0) + ' ч', cw[k + 1], { b: 1, fill: 'F4F2EC', al: 'center' })).join('') + cell(planSum(P) + ' ч', cw[B + 1], { b: 1, fill: 'F4F2EC', al: 'center' }) + cell('', cw[B + 2], { fill: 'F4F2EC' }) + '</w:tr>';
+      const tbl = '<w:tbl><w:tblPr><w:tblW w:w="' + W + '" w:type="dxa"/><w:tblBorders>' + bd + '</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' + cw.map((w) => '<w:gridCol w:w="' + w + '"/>').join('') + '</w:tblGrid>' + head + body + foot + '</w:tbl>';
+      const doc = XML + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' +
+        para(P.title, { b: 1, sz: 32, after: 80 }) + para(metaLine(P), { c: '6F6A7E', sz: 20, after: 240 }) + tbl +
+        (P.note ? para('', { after: 0 }) + para('Пояснение', { b: 1, sz: 22, after: 60 }) + para(P.note, { sz: 20 }) : '') + para(SRC, { i: 1, c: '6F6A7E', sz: 16 }) +
+        '<w:sectPr><w:pgSz w:w="' + (land ? 16838 : 11906) + '" w:h="' + (land ? 11906 : 16838) + '"' + (land ? ' w:orient="landscape"' : '') + '/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>';
+      return zip([
+        ['[Content_Types].xml', XML + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
+        ['_rels/.rels', XML + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+        ['word/document.xml', doc]
+      ], 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    };
+    const planHTML = (P) => {
+      const B = P.buckets.length;
+      return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>' + esc(P.title) + '</title><style>@page{size:A4 ' + (B > 5 ? 'landscape' : 'portrait') + ';margin:14mm}' +
+        'body{margin:0;font:12px/1.45 Onest,Arial,sans-serif;color:#201a38}h1{font-size:20px;margin:0 0 4px;letter-spacing:-.02em}.m{color:#6f6a7e;margin:0 0 14px}' +
+        'table{width:100%;border-collapse:collapse}th,td{border:1px solid #cfcad8;padding:6px 7px;text-align:center}thead th{background:#ebe8fb}th small{display:block;font-weight:400;color:#6f6a7e}' +
+        '.l{text-align:left}tfoot th,tfoot td{background:#f4f2ec;font-weight:700}h2{font-size:14px;margin:16px 0 4px}.n{white-space:pre-wrap;margin:0}.f{margin-top:16px;color:#6f6a7e;font-size:10px;font-style:italic}' +
+        '*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body><h1>' + esc(P.title) + '</h1><p class="m">' + esc(metaLine(P)) + '</p>' +
+        '<table><thead><tr><th class="l">Тема</th>' + P.buckets.map((b) => '<th>' + esc(b.label) + '<small>' + esc(b.sub) + '</small></th>').join('') + '<th>Всего</th><th class="l">Заметка</th></tr></thead><tbody>' +
+        P.rows.map((r) => '<tr><td class="l">' + esc(r.title) + '</td>' + r.hours.map((h) => '<td>' + (h ? h + ' ч' : '—') + '</td>').join('') + '<td><b>' + r.hours.reduce((a, v) => a + v, 0) + ' ч</b></td><td class="l">' + esc(r.note) + '</td></tr>').join('') +
+        '</tbody><tfoot><tr><th class="l">Итого</th>' + P.buckets.map((_, k) => '<td>' + P.rows.reduce((a, r) => a + r.hours[k], 0) + ' ч</td>').join('') + '<td>' + planSum(P) + ' ч</td><td></td></tr></tfoot></table>' +
+        (P.note ? '<h2>Пояснение</h2><p class="n">' + esc(P.note) + '</p>' : '') + '<p class="f">' + esc(SRC) + '</p></body></html>';
+    };
+    const fileName = (ext) => (String(SB.plan.title || 'График повторения').replace(/[\\/]+/g, '-').replace(/[:*?"<>|\n\r]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90) || 'График повторения') + '.' + ext;
+    const toast = (text) => {
+      const t = document.createElement('div'); t.className = 'toast'; t.textContent = text; sched.querySelector('.sb-in').appendChild(t);
+      t.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.16,1,.3,1)' });
+      setTimeout(() => t.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).onfinish = () => t.remove(), 2600);
+    };
+    const download = (blob, name) => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.hidden = true;
+      sched.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      toast('Скачан файл «' + name + '»');
+    };
+    const doExport = (kind) => {
+      const P = SB.plan; if (!P) return;
+      if (!P.rows.length) { toast('В графике нет ни одной строки'); return; }
+      if (kind === 'xlsx') download(toXlsx(P), fileName('xlsx'));
+      if (kind === 'docx') download(toDocx(P), fileName('docx'));
+      if (kind === 'pdf') {
+        sched.querySelectorAll('iframe.print').forEach((f) => f.remove());
+        const f = document.createElement('iframe'); f.className = 'print'; f.title = 'Печать графика';
+        f.style.cssText = 'position:absolute;width:0;height:0;border:0;visibility:hidden';
+        sched.appendChild(f);
+        f.onload = () => { try { f.contentWindow.focus(); f.contentWindow.print(); toast('В окне печати выберите «Сохранить как PDF»'); } catch (e) { toast('Печать недоступна в этом окне — откройте сайт в браузере'); } };
+        f.srcdoc = planHTML(P);
+      }
+    };
+    window.__mindupExport = { toXlsx, toDocx, planHTML, allocate, spread };
 
     const preloadCompares = async () => {
       await Promise.all((state.goals || []).map((g) => state.compare[g.goal_code] ? null :
