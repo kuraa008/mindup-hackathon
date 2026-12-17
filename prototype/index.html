@@ -278,12 +278,12 @@
 
     /* мягкие пятна света в hero, медленно плывут */
     .blob { position: absolute; border-radius: 50%; pointer-events: none; will-change: transform; }
-    .blob.b1 { width: 380px; height: 380px; left: -110px; top: -110px; background: radial-gradient(circle, rgba(102,83,223,.20), rgba(102,83,223,0) 68%); animation: drift-a 28s ease-in-out infinite alternate; }
-    .blob.b2 { width: 320px; height: 320px; right: -90px; bottom: -110px; background: radial-gradient(circle, rgba(233,120,103,.22), rgba(233,120,103,0) 68%); animation: drift-b 33s ease-in-out infinite alternate; }
-    .blob.b3 { width: 230px; height: 230px; right: 16%; top: -70px; background: radial-gradient(circle, rgba(255,211,109,.34), rgba(255,211,109,0) 68%); animation: drift-c 24s ease-in-out infinite alternate; }
-    @keyframes drift-a { to { transform: translate(80px, 70px) scale(1.12); } }
-    @keyframes drift-b { to { transform: translate(-90px, -50px) scale(1.08); } }
-    @keyframes drift-c { to { transform: translate(-60px, 90px) scale(.9); } }
+    .blob.b1 { width: 380px; height: 380px; left: -110px; top: -110px; background: radial-gradient(circle, rgba(102,83,223,.20), rgba(102,83,223,0) 68%); animation: drift-a 16s ease-in-out infinite alternate; }
+    .blob.b2 { width: 320px; height: 320px; right: -90px; bottom: -110px; background: radial-gradient(circle, rgba(233,120,103,.22), rgba(233,120,103,0) 68%); animation: drift-b 19s ease-in-out infinite alternate; }
+    .blob.b3 { width: 230px; height: 230px; right: 16%; top: -70px; background: radial-gradient(circle, rgba(255,211,109,.34), rgba(255,211,109,0) 68%); animation: drift-c 14s ease-in-out infinite alternate; }
+    @keyframes drift-a { to { transform: translate(120px, 90px) scale(1.18); } }
+    @keyframes drift-b { to { transform: translate(-130px, -80px) scale(1.14); } }
+    @keyframes drift-c { to { transform: translate(-100px, 120px) scale(.86); } }
 
     /* карточка дашборда: лёгкое парение и наклон за курсором */
     .tilt { position: relative; z-index: 1; width: min(91%, 525px); display: grid; place-items: center; transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
@@ -735,7 +735,7 @@
         // наклон дашборда за курсором, с инерцией
         const art = document.querySelector('.hero-art');
         const tilt = document.querySelector('.tilt');
-        if (art && tilt && matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (art && tilt && matchMedia('(pointer: fine)').matches) {
           let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
           const loop = () => {
             cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06;
