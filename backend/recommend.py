@@ -35,8 +35,9 @@ def _verdict(a: float, b: float) -> dict:
 
 def matrix(df, goals) -> list:
     rows = []
+    by_goal = dict(tuple(df.groupby("goal_code")))   # быстрее, чем фильтровать весь df для каждой темы
     for code, title in goals.set_index("goal_code")["title"].items():
-        c = analytics.compare_editions(df, code)
+        c = analytics.compare_editions(by_goal.get(code, df.iloc[0:0]), code)
         s = c.get("summary") or {}
         if not (s.get("A") and s.get("B")):
             rows.append({"goal_code": code, "title": title, "better": None,
@@ -50,10 +51,11 @@ def matrix(df, goals) -> list:
     return rows
 
 
-def editions(df, goals) -> dict:
+def editions(df, goals, mx=None) -> dict:
     """Издание в целом: средневзвешенный по n прирост по всем темам (только сопоставимые классы)."""
+    mx = mx if mx is not None else matrix(df, goals)
     acc = {"A": [0, 0.0, 0.0], "B": [0, 0.0, 0.0]}  # n, sum(gain*n), sum(mastery*n)
-    for r in matrix(df, goals):
+    for r in mx:
         for ed in ("A", "B"):
             if ed in r:
                 n = r[ed]["n"]
@@ -64,7 +66,7 @@ def editions(df, goals) -> dict:
            for ed, a in acc.items() if a[0]}
     if len(out) == 2:
         out.update(_verdict(out["A"]["mean_gain"], out["B"]["mean_gain"]))
-        out["wins"] = {ed: sum(1 for r in matrix(df, goals) if r.get("better") == ed) for ed in ("A", "B")}
+        out["wins"] = {ed: sum(1 for r in mx if r.get("better") == ed) for ed in ("A", "B")}
     return out
 
 
@@ -101,5 +103,6 @@ def recommendation(df, goals) -> dict:
 
 
 def analysis(df, goals) -> dict:
-    return {"topics": topics(df, goals), "editions": editions(df, goals),
-            "matrix": matrix(df, goals), "recommendation": recommendation(df, goals)}
+    mx = matrix(df, goals)
+    return {"topics": topics(df, goals), "editions": editions(df, goals, mx),
+            "matrix": mx, "recommendation": recommendation(df, goals)}

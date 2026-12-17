@@ -86,6 +86,14 @@ def _only_review(plan: dict) -> dict:
     return plan
 
 
+@app.get("/api/compare_all")
+def compare_all():
+    """Сравнение изданий сразу по всем темам одним запросом: {код цели: ответ /api/compare}."""
+    df, g = load_data()
+    by_goal = dict(tuple(df.groupby("goal_code")))
+    return {code: analytics.compare_editions(by_goal[code], code) for code in g["goal_code"] if code in by_goal}
+
+
 @app.get("/api/plan")
 def plan():
     df, g = load_data()

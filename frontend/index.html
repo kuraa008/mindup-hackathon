@@ -188,6 +188,11 @@
     .page-h { padding: clamp(28px, 4vw, 48px) 0 26px; }
     .page-h h1 { font-size: clamp(34px, 4.6vw, 56px); line-height: 1.04; font-weight: 800; letter-spacing: -.045em; }
     .page-h .gname { margin-bottom: 12px; }
+    .grades { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+    .grades button { min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .3s ease, color .3s ease, border-color .3s ease; }
+    .grades button:hover { border-color: var(--violet); }
+    .grades button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .grades button:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
     .tlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .tcard { display: grid; gap: 14px; color: inherit; text-decoration: none; transition: translate .5s var(--ease), box-shadow .5s var(--ease), border-color .3s ease; }
     .tcard:hover { translate: 0 -4px; border-color: #cfc8f2; box-shadow: 0 20px 40px rgba(32,26,56,.09); }
@@ -467,7 +472,8 @@
 
    <div class="view" id="v-topics" hidden>
     <div class="page-h"><h1>Темы</h1>
-      <p class="lead">Цели программы математики 5 класса: сколько учеников освоили каждую, какой прирост дают издания A и B и сколько часов повторения отведено. Часы повторения пока распределены между четырьмя основными темами, остальные темы добавлены для сравнения (данные синтетические, коды целей условные). Откройте тему, чтобы увидеть всё по классам.</p></div>
+      <p class="lead">Темы математики с 5 по 11 класс, по 20 на класс: сколько учеников освоили каждую, какой прирост дают издания A и B и сколько часов повторения отведено. Выберите класс. Часы повторения пока распределены между четырьмя основными темами 5 класса, остальные темы добавлены для сравнения (данные синтетические, коды целей условные). Откройте тему, чтобы увидеть всё по классам.</p></div>
+    <div class="grades" id="grades" role="group" aria-label="Класс"></div>
     <div class="tlist" id="topics-list"><div class="sk" style="height:240px"></div><div class="sk" style="height:240px"></div></div>
     <section class="block" id="compare">
       <div class="head"><div><h2>Какое издание учебника даёт больший прирост</h2>
@@ -762,9 +768,28 @@
       const max = Math.max(s.A.mean_gain, s.B.mean_gain, 1) * 1.1, w = s.B.mean_gain >= s.A.mean_gain ? 'B' : 'A';
       return '<div class="teds"><small>Прирост по изданиям учебника</small>' + ['A', 'B'].map((e) => '<div class="ted' + (e === w ? ' win' : '') + '"><span>Издание ' + e + '</span><div class="bar2"><i style="width:' + Math.max(3, s[e].mean_gain / max * 100) + '%"></i></div><b>' + esc(sgn(s[e].mean_gain)) + '</b></div>').join('') + '</div>';
     };
+    // класс темы = первое число кода цели (5.1.2.16 -> 5)
+    const gradeOf = (code) => String(code).split('.')[0];
+    // порядок кодов по числам: 5.1.1.4 раньше 5.1.1.10
+    const byCode = (a, b) => { const x = a.goal_code.split('.').map(Number), y = b.goal_code.split('.').map(Number);
+      for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
+    let topicGrade = '5';
+    const renderGrades = () => {
+      const grades = [...new Set((state.goals || []).map((x) => gradeOf(x.goal_code)))].sort((a, b) => a - b);
+      const box = $('grades');
+      if (grades.length < 2) { box.innerHTML = ''; return; }
+      box.innerHTML = grades.map((gr) => '<button type="button" data-grade="' + esc(gr) + '" aria-pressed="' + (gr === topicGrade) + '">' + esc(gr) + ' класс</button>').join('') +
+        '<button type="button" data-grade="all" aria-pressed="' + (topicGrade === 'all') + '">Все классы</button>';
+    };
+    $('grades').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-grade]'); if (!b) return;
+      topicGrade = b.dataset.grade; renderTopics();
+    });
     const renderTopics = () => {
-      const g = state.goals, list = $('topics-list');
-      if (!g || !g.length) { list.innerHTML = '<p class="empty">Нет данных по целям.</p>'; return; }
+      const all = state.goals, list = $('topics-list');
+      if (!all || !all.length) { list.innerHTML = '<p class="empty">Нет данных по целям.</p>'; return; }
+      renderGrades();
+      const g = (topicGrade === 'all' ? [...all] : all.filter((x) => gradeOf(x.goal_code) === topicGrade)).sort(byCode);
       list.innerHTML = g.map((x) => {
         const r = planRow(x.goal_code);
         return '<a class="card tcard' + (x.is_hardest ? ' hard' : '') + '" href="#/topic/' + esc(x.goal_code) + '">' +
@@ -952,7 +977,10 @@
       if (!AN.wired) {
         AN.wired = true;
         cols.forEach((col, i) => {
-          col.querySelector('[data-k=goal]').innerHTML = state.goals.map((x) => '<option value="' + esc(x.goal_code) + '">' + esc(x.title) + '</option>').join('');
+          const byGrade = {};
+          state.goals.forEach((x) => { (byGrade[gradeOf(x.goal_code)] ||= []).push(x); });
+          col.querySelector('[data-k=goal]').innerHTML = Object.keys(byGrade).sort((a, b) => a - b).map((gr) => '<optgroup label="' + esc(gr) + ' класс">' +
+            byGrade[gr].sort(byCode).map((x) => '<option value="' + esc(x.goal_code) + '">' + esc(x.title) + '</option>').join('') + '</optgroup>').join('');
           col.querySelector('[data-k=goal]').addEventListener('change', (e) => switchGoal(i, e.target.value));
           col.querySelector('[data-k=ed]').addEventListener('change', (e) => switchEd(i, e.target.value));
         });
@@ -1113,10 +1141,21 @@
         msg.className = 'to-cal-msg bad'; msg.textContent = 'Не удалось изменить график: ' + (er.name === 'AbortError' ? 'сервер долго не отвечает' : er.message);
       } finally { clearTimeout(t); btn.disabled = false; }
     };
+    // сравнение изданий по всем темам одним запросом (тем больше сотни); если не вышло — по одной теме, как раньше
+    let allCmp = null;
+    const fetchAllCompares = () => allCmp || (allCmp = (async () => {
+      try {
+        const all = await getJSON(API + '/api/compare_all', 25000);
+        for (const [code, c] of Object.entries(all)) if (!state.compare[code]) state.compare[code] = c;
+      } catch (e) {
+        allCmp = null;
+        await Promise.all((state.goals || []).map((g) => state.compare[g.goal_code] ? null :
+          fetchBoth('/api/compare?goal=' + encodeURIComponent(g.goal_code), 'compare_' + g.goal_code + '.json').then((c) => { state.compare[g.goal_code] = c; }).catch(() => {})));
+      }
+    })());
     const loadAnalysis = async () => {
       renderAnalysis();
-      await Promise.all((state.goals || []).map((g) => state.compare[g.goal_code] ? null :
-        fetchBoth('/api/compare?goal=' + encodeURIComponent(g.goal_code), 'compare_' + g.goal_code + '.json').then((c) => { state.compare[g.goal_code] = c; }).catch(() => {})));
+      await fetchAllCompares();
       setSource(); renderAnalysis();
     };
 
@@ -1236,8 +1275,7 @@
     help.addEventListener('cancel', (e) => { e.preventDefault(); closeHelp(); });
 
     const preloadCompares = async () => {
-      await Promise.all((state.goals || []).map((g) => state.compare[g.goal_code] ? null :
-        fetchBoth('/api/compare?goal=' + encodeURIComponent(g.goal_code), 'compare_' + g.goal_code + '.json').then((c) => { state.compare[g.goal_code] = c; }).catch(() => {})));
+      await fetchAllCompares();
       setSource(); renderTopics();
     };
     // ---------- старт ----------
