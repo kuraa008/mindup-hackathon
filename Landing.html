@@ -279,15 +279,15 @@
     .blob.b1 { width: 380px; height: 380px; left: -110px; top: -110px; background: radial-gradient(circle, rgba(102,83,223,.20), rgba(102,83,223,0) 68%); animation: drift-a 16s ease-in-out infinite alternate; }
     .blob.b2 { width: 320px; height: 320px; right: -90px; bottom: -110px; background: radial-gradient(circle, rgba(233,120,103,.22), rgba(233,120,103,0) 68%); animation: drift-b 19s ease-in-out infinite alternate; }
     .blob.b3 { width: 230px; height: 230px; right: 16%; top: -70px; background: radial-gradient(circle, rgba(255,211,109,.34), rgba(255,211,109,0) 68%); animation: drift-c 14s ease-in-out infinite alternate; }
-    @keyframes drift-a { to { transform: translate(120px, 90px) scale(1.18); } }
-    @keyframes drift-b { to { transform: translate(-130px, -80px) scale(1.14); } }
-    @keyframes drift-c { to { transform: translate(-100px, 120px) scale(.86); } }
+    @keyframes drift-a { to { transform: translate(160px, 120px) scale(1.3); } }
+    @keyframes drift-b { to { transform: translate(-170px, -110px) scale(1.25); } }
+    @keyframes drift-c { to { transform: translate(-140px, 150px) scale(.8); } }
 
     /* карточка дашборда: лёгкое парение и наклон за курсором */
     .tilt { position: relative; z-index: 1; width: min(91%, 525px); display: grid; place-items: center; transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
     .tilt .dashboard { width: 100%; animation: card-enter .9s .1s var(--ease) both, float 7s 1.2s ease-in-out infinite, sway 11s 1.2s ease-in-out infinite; }
-    @keyframes float { 0%,100% { translate: 0 0; } 50% { translate: 0 -16px; } }
-    @keyframes sway { 0%,100% { rotate: -1.2deg; } 50% { rotate: 1.2deg; } }
+    @keyframes float { 0%,100% { translate: 0 0; } 50% { translate: 0 -24px; } }
+    @keyframes sway { 0%,100% { rotate: -2deg; } 50% { rotate: 2deg; } }
     .float-note { position: absolute; z-index: 2; display: flex; align-items: center; gap: 9px; padding: 10px 12px; border: 1px solid rgba(255,255,255,.9);
       border-radius: 13px; background: rgba(255,254,250,.96); box-shadow: 0 14px 34px rgba(32,27,57,.10); font-size: 10px; font-weight: 750; line-height: 1.3; }
     .float-note small { display: block; color: var(--muted); font-size: 8px; font-weight: 650; }
@@ -296,7 +296,7 @@
     .note-bottom { bottom: 22px; left: 20px; animation: note-in .9s 1.8s var(--ease) both, bob 10s 2.7s ease-in-out infinite reverse; }
     .note-bottom .note-icon { background: var(--blue-soft); color: #b2513f; }
     @keyframes note-in { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
-    @keyframes bob { 0%,100% { translate: 0 0; } 50% { translate: 0 -12px; } }
+    @keyframes bob { 0%,100% { translate: 0 0; } 50% { translate: 0 -16px; } }
 
     /* полоски: медленное заполнение и редкий блик */
     .meter i { position: relative; overflow: hidden; animation-duration: 1.8s; animation-delay: .9s; }
@@ -327,7 +327,7 @@
       background: radial-gradient(circle, rgba(102,83,223,.45), rgba(102,83,223,0) 70%); animation: drift-a 30s ease-in-out infinite alternate; pointer-events: none; }
     .compare-panel > * { position: relative; z-index: 1; }
     .course-card.primary::after { animation: breathe 12s ease-in-out infinite alternate; }
-    @keyframes breathe { from { transform: scale(1); opacity: .85; } to { transform: scale(1.09); opacity: 1; } }
+    @keyframes breathe { from { transform: scale(1); opacity: .8; } to { transform: scale(1.16); opacity: 1; } }
 
     /* иконки слегка покачиваются, каждая в своём ритме */
     .icon-tile, .platform-icon { animation: bob 7s ease-in-out infinite; }
@@ -338,7 +338,7 @@
     .feature-card, .step, .platform, .course-card { background-image: radial-gradient(380px circle at var(--mx, -999px) var(--my, -999px), rgba(102,83,223,.08), transparent 62%); }
     .course-card.primary { background-image: radial-gradient(380px circle at var(--mx, -999px) var(--my, -999px), rgba(255,255,255,.16), transparent 62%); }
     .feature-card, .step, .platform, .course-card { transition: transform .7s var(--ease), box-shadow .7s ease, border-color .5s ease, background-color .5s ease; }
-    .step:hover, .course-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(32,27,57,.07); }
+    .step:hover, .course-card:hover { transform: translateY(-8px); box-shadow: 0 24px 50px rgba(32,27,57,.10); }
     .step-arrow { transition: transform .7s var(--ease), color .5s ease; }
     .step:hover .step-arrow { transform: translate(3px, -3px); color: var(--green); }
 
@@ -356,8 +356,8 @@
     @keyframes sweep { 0% { transform: translateX(-60%); } 60%, 100% { transform: translateX(300%); } }
 
     /* появление при прокрутке — медленнее и мягче */
-    .reveal { transform: translateY(22px); transition: opacity .7s ease var(--d, 0s), transform .9s var(--ease) var(--d, 0s), box-shadow .7s ease, border-color .5s ease; }
-    .feature-card.reveal.visible:hover, .step.reveal.visible:hover, .course-card.reveal.visible:hover { transform: translateY(-4px); }
+    .reveal { transform: translateY(44px) scale(.97); transition: opacity .7s ease var(--d, 0s), transform .9s var(--ease) var(--d, 0s), box-shadow .7s ease, border-color .5s ease; }
+    .feature-card.reveal.visible:hover, .step.reveal.visible:hover, .course-card.reveal.visible:hover { transform: translateY(-8px) scale(1.02); }
 
     @media (max-width: 920px) {
       .hero-grid { grid-template-columns: 1fr; gap: 34px; }
@@ -435,10 +435,10 @@
     .platform:nth-child(2) { animation-duration: 9s; animation-delay: -3s; }
     .course-link { animation: btn-float 7s ease-in-out infinite; }
     .course-card:nth-child(2) .course-link { animation-delay: -2.5s; }
-    @keyframes btn-float { 0%, 100% { translate: 0 0; } 30% { translate: 1.5px -3px; } 65% { translate: -1.5px -1px; } }
-    .button:hover, .nav-cta:hover, .platform:hover, .course-link:hover { scale: 1.06; }
-    .button:active, .nav-cta:active, .platform:active, .course-link:active { scale: 1.1; }
-    .is-opening { scale: 1.16 !important; opacity: 0; }
+    @keyframes btn-float { 0%, 100% { translate: 0 0; } 30% { translate: 3px -6px; } 65% { translate: -3px -2px; } }
+    .button:hover, .nav-cta:hover, .platform:hover, .course-link:hover { scale: 1.1; }
+    .button:active, .nav-cta:active, .platform:active, .course-link:active { scale: 1.16; }
+    .is-opening { scale: 1.25 !important; opacity: 0; }
 
     /* Новая страница «СКОРО»: вырастает из нажатой кнопки на весь экран (как открытие приложения в iOS 7) */
     .soon { position: fixed; inset: 0; z-index: 50; overflow: hidden; color: #fff;
@@ -758,7 +758,7 @@
       };
       const zoomSite = (btn, open) => {
         const r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-        const frames = [{ transform: 'none', opacity: 1 }, { transform: 'scale(1.6)', opacity: 0 }];
+        const frames = [{ transform: 'none', opacity: 1 }, { transform: 'scale(2.2)', opacity: 0 }];
         site.forEach((el) => {
           const b = el.getBoundingClientRect();
           el.style.transformOrigin = `${x - b.left}px ${y - b.top}px`;
@@ -888,8 +888,8 @@
           art.addEventListener('pointermove', (e) => {
             if (isCalm()) return;
             const r = art.getBoundingClientRect();
-            tx = ((e.clientX - r.left) / r.width - 0.5) * 12;
-            ty = -((e.clientY - r.top) / r.height - 0.5) * 10;
+            tx = ((e.clientX - r.left) / r.width - 0.5) * 16;
+            ty = -((e.clientY - r.top) / r.height - 0.5) * 13;
             kick();
           });
           art.addEventListener('pointerleave', () => { tx = 0; ty = 0; kick(); });
