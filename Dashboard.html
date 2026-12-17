@@ -64,8 +64,6 @@
     .track { position: relative; display: flex; gap: 3px; height: 14px; border-radius: 99px; background: #eeebf2; }
     .seg { height: 100%; border-radius: 99px; background: var(--violet); }
     .seg.base.pale { background: #c9c3dd; }
-    .seg.ghost { background: transparent; border: 2px dashed #bdb6d2; }
-    .seg.moved { position: relative; z-index: 2; background: var(--sun); box-shadow: 0 4px 14px rgba(240,170,40,.55); }
     .board .verdict { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--sun-soft); font-size: 14px; font-weight: 650; line-height: 1.35; }
     .board .verdict b { flex: none; display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 8px; border-radius: 12px; background: var(--night); color: #fff; font-size: 17px; }
     .note { position: absolute; z-index: 2; display: flex; align-items: center; gap: 10px; max-width: 250px; padding: 10px 12px; border-radius: 14px; background: var(--card); box-shadow: 0 14px 34px rgba(32,26,56,.12); font-size: 13px; font-weight: 700; line-height: 1.3; }
@@ -421,7 +419,7 @@
         <dt>Часы на тему</dt>
         <dd>Сколько часов класс фактически потратил на тему по учебнику.</dd>
         <dt>Часы повторения и перенос часа</dt>
-        <dd>Время на повторение тем. Час забираем у темы, которую освоили лучше всех, и отдаём самой трудной. Общее число часов не меняется. На линиях жёлтый отрезок — перенесённый час, пунктир — час, который забрали.</dd>
+        <dd>Время на повторение тем. Час забираем у темы, которую освоили лучше всех, и отдаём самой трудной. Общее число часов не меняется. На линиях «После» линия темы плавно удлиняется, если ей добавили час, и укорачивается, если забрали.</dd>
         <dt><code>≈ +3,5</code>Ожидаемый прирост</dt>
         <dd>Прикидка: средний прирост за 1 час по теме, умноженный на число добавленных часов. Считаем, что каждый час даёт одинаково (линейное допущение), поэтому это оценка, а не обещание.</dd>
         <dt>Живые данные и локальная копия</dt>
@@ -517,9 +515,14 @@
       requestAnimationFrame(step);
     };
     // отрезки линии: ширина пропорциональна часам, scale — сколько часов занимает вся линия
-    const seg = (h, cls, scale) => h > 0 ? '<i class="seg ' + cls + '" style="width:calc(' + (h / scale * 100) + '% - 3px)"></i>' : '';
-    const hourLine = (r, isFrom, isTo, scale) => isTo ? seg(r.before, 'base', scale) + seg(r.after - r.before, 'moved', scale)
-      : seg(r.after, 'base', scale) + (isFrom ? seg(r.before - r.after, 'ghost', scale) : '');
+    const segW = (h, scale) => h > 0 ? 'calc(' + (h / scale * 100) + '% - 3px)' : '0px';
+    const seg = (h, cls, scale) => h > 0 ? '<i class="seg ' + cls + '" style="width:' + segW(h, scale) + '"></i>' : '';
+    // линия «после»: одна синяя линия; если часы поменялись, она плавно растёт или укорачивается от прежней длины
+    const hourLine = (r, isFrom, isTo, scale) => '<i class="seg base"' + (r.after !== r.before ? ' data-from="' + segW(r.before, scale) + '"' : '') + ' style="width:' + segW(r.after, scale) + '"></i>';
+    const growLines = (root, delay = 0) => root.querySelectorAll('.seg[data-from]').forEach((el, i) => {
+      el.getAnimations().forEach((x) => x.cancel());
+      el.animate([{ width: el.dataset.from }, { width: el.style.width }], { duration: 1300, delay: delay + i * 120, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'backwards' });
+    });
 
     // ---------- загрузка: живой API, запасной вариант — локальные копии ----------
     let source = 'api';
@@ -581,18 +584,12 @@
       sp[2].innerHTML = 'на самую трудную тему, всего <strong>' + esc(p.total_hours) + ' ч</strong> повторения';
       loopHero();
     };
-    // жёлтая клетка перелетает к трудной теме: один раз после загрузки и по наведению на карточку
+    // линия трудной темы плавно удлиняется, линия темы-донора укорачивается: после загрузки и по наведению
     let heroBusy = false;
     const flyHero = () => {
-      const st = $('stage'), src = st.querySelector('.seg.ghost'), dst = st.querySelector('.seg.moved');
-      if (!src || !dst || heroBusy) return;
-      heroBusy = true;
-      const a = src.getBoundingClientRect(), b = dst.getBoundingClientRect();
-      dst.animate([
-        { transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px)' },
-        { transform: 'translate(' + ((a.left - b.left) / 2 + 10) + 'px,' + ((a.top - b.top) / 2) + 'px) scale(1.3)', offset: .5 },
-        { transform: 'none' }
-      ], { duration: 1300, easing: 'cubic-bezier(.45,0,.2,1)' }).onfinish = () => { heroBusy = false; };
+      if (heroBusy) return;
+      heroBusy = true; growLines($('stage'));
+      setTimeout(() => { heroBusy = false; }, 1500);
     };
     const loopHero = () => {
       setTimeout(flyHero, 1500);
@@ -654,7 +651,7 @@
     };
 
     // ---------- 3. план часов ----------
-    // две линии на тему: «До» и «После»; жёлтый отрезок — перенесённый час, пунктир — забранный
+    // две линии на тему: «До» и «После»; линия «После» плавно меняет длину, если часы поменялись
     const planLines = (r, p, scale) => {
       const isTo = r.goal_code === p.moved.to, isFrom = r.goal_code === p.moved.from;
       return '<div class="lines">' +
@@ -737,25 +734,10 @@
         btn.onclick = () => { smoothText(out, p.reason); tag.className = 'ai-tag'; tag.textContent = 'Кратко'; note.textContent = ''; btn.textContent = 'Объяснить подробнее'; btn.onclick = explain; };
       }, 250);
     };
-    // «летящий» час в плане: из пунктира темы-донора в жёлтый отрезок трудной темы.
-    // Координаты берём от линии (она не масштабируется) и смещения отрезка внутри неё.
-    const segPos = (el) => { const t = el.closest('.track').getBoundingClientRect(); return { x: t.left + el.offsetLeft, y: t.top }; };
-    const flyHour = (delay = 300) => {
-      const p = state.plan; if (!p) return;
-      const body = $('plan-body');
-      const src = body.querySelector('.prow[data-code="' + CSS.escape(p.moved.from) + '"] .after .seg.ghost');
-      body.querySelectorAll('.seg.moved').forEach((dst, i) => {
-        if (!src) return;
-        const a = segPos(src), b = segPos(dst), dx = a.x - b.x, dy = a.y - b.y;
-        dst.animate([
-          { transform: 'translate(' + dx + 'px,' + dy + 'px)', offset: 0 },
-          { transform: 'translate(' + (dx / 2) + 'px,' + (dy / 2 - 34) + 'px) scaleY(1.6)', offset: .5 },
-          { transform: 'none' }
-        ], { duration: 1400, delay: delay + i * 150, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'backwards' });
-      });
-    };
+    // изменение часов в плане: синяя линия плавно растёт у трудной темы и укорачивается у темы-донора
+    const flyHour = (delay = 300) => growLines($('plan-body'), delay);
     // линии плана растут, когда план впервые попадает на экран, затем перелетает час
-    const planIO = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('shown'); flyHour(1100); planIO.unobserve(e.target); } }), { threshold: .3 });
+    const planIO = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('shown'); flyHour(900); planIO.unobserve(e.target); } }), { threshold: .3 });
     $('replay').addEventListener('click', () => { $('plan').scrollIntoView({ block: 'start' }); setTimeout(() => flyHour(0), 400); });
 
     // ---------- раздел «Темы» ----------
@@ -820,7 +802,7 @@
         '<nav class="pager" aria-label="Соседние темы">' +
           (prev ? '<a class="prev" href="#/topic/' + esc(prev.goal_code) + '"><small>Предыдущая тема</small><b>' + esc(prev.title) + '</b></a>' : '') +
           (next ? '<a class="next" href="#/topic/' + esc(next.goal_code) + '"><small>Следующая тема</small><b>' + esc(next.title) + '</b></a>' : '') + '</nav>';
-      setTimeout(() => { const tp = $('t-plan'); if (tp) tp.classList.add('shown'); }, 450);
+      setTimeout(() => { const tp = $('t-plan'); if (tp) { tp.classList.add('shown'); growLines(tp, 900); } }, 450);
       loadTopicCompare(code);
     };
     const renderTopicCompare = (code) => {
