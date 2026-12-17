@@ -222,6 +222,60 @@
     .pager a:hover { border-color: var(--violet); translate: 0 -2px; }
     .pager a.next { margin-left: auto; text-align: right; }
     .pager small { color: var(--muted); font-size: 13px; font-weight: 700; }
+    .an-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .an-pick { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 10px; margin-bottom: 12px; }
+    .an-pick label { display: grid; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .sel { appearance: none; width: 100%; min-height: 48px; padding: 0 40px 0 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23201a38' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center; color: var(--ink); font: 700 15px Onest, sans-serif; cursor: pointer; transition: border-color .3s ease; }
+    .sel:hover, .sel:focus-visible { border-color: var(--violet); outline: none; }
+    .an-card { display: grid; gap: 16px; align-content: start; transition: opacity .25s ease; }
+    .an-card.swap { opacity: 0; }
+    .an-card h3 { font-size: 23px; line-height: 1.15; }
+    .an-card .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .an-kpi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+    .an-kpi div { padding-left: 14px; border-left: 2px solid var(--line); }
+    .an-kpi b { display: block; font-size: 28px; line-height: 1.1; letter-spacing: -.03em; }
+    .an-kpi span { color: var(--muted); font-size: 13px; }
+    .an-kpi .hi b { color: var(--violet); }
+    .an-kpi .bad b { color: var(--coral); }
+    .an-lang { display: grid; gap: 10px; padding-top: 14px; border-top: 1px dashed var(--line); }
+    .an-lang .r { display: grid; grid-template-columns: minmax(0, 1fr) 56px; gap: 4px 12px; align-items: center; font-size: 14px; }
+    .an-lang .r small { grid-column: 1 / -1; color: var(--muted); }
+    .an-lang .r strong { text-align: right; }
+    .an-lang .bar2 { height: 12px; }
+    .an-lang .bar2 i { animation: none; transition: width .7s var(--ease); background: var(--violet); }
+    .an-sum { margin-top: 16px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px 32px; align-items: center; }
+    .an-sum h3 { font-size: 22px; margin-bottom: 8px; }
+    .an-sum p { margin: 0; }
+    .vs { display: grid; gap: 12px; }
+    .vs .r { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr) 64px; gap: 12px; align-items: center; font-size: 14px; font-weight: 700; }
+    .vs .bar2 i { animation: none; transition: width .7s var(--ease); }
+    .vs .r.win .bar2 i { background: var(--violet); }
+    .vs strong { text-align: right; font-size: 18px; }
+    .an-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; margin-top: 16px; align-items: start; }
+    .an-advice { padding: clamp(20px, 2.6vw, 30px); border-radius: 24px; background: var(--night); color: #fff; }
+    .an-advice h3 { font-size: 22px; margin-bottom: 12px; }
+    .an-advice ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+    .an-advice li { position: relative; padding-left: 22px; line-height: 1.5; }
+    .an-advice li::before { content: ""; position: absolute; left: 0; top: .6em; width: 9px; height: 9px; border-radius: 3px; background: var(--sun); }
+    .an-advice small { display: block; margin-top: 16px; color: #b9b2d6; font-size: 13px; }
+    .an-plan h3 { font-size: 22px; }
+    .an-plan .sub { margin: 4px 0 14px; color: var(--muted); font-size: 14px; }
+    .hp { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+    .hp b { font-size: 15px; }
+    .hp .track { grid-column: 1 / -1; height: 14px; }
+    .hp .seg { transition: width .5s var(--ease), opacity .3s ease; }
+    .hp .seg.pale { background: #c9c3dd; }
+    .step { display: flex; align-items: center; gap: 6px; }
+    .step button { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-size: 18px; font-weight: 800; line-height: 1; cursor: pointer; transition: scale .4s var(--ease), border-color .3s ease, opacity .3s ease; }
+    .step button:hover:not(:disabled) { scale: 1.08; border-color: var(--violet); }
+    .step button:disabled { opacity: .35; cursor: default; }
+    .step output { min-width: 42px; text-align: center; font-weight: 800; }
+    .hp-foot { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 2px solid var(--ink); }
+    .hp-foot .pool { font-weight: 800; }
+    .hp-foot .pool.free { color: #8a5d00; }
+    .hp-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .hp-btns .btn { min-height: 40px; font-size: 14px; }
+    .hp-gain { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--sun-soft); font-size: 15px; font-weight: 600; }
     .gname a { color: inherit; text-decoration: none; background: linear-gradient(var(--violet), var(--violet)) 0 100% / 0 2px no-repeat; transition: background-size .4s var(--ease), color .3s ease; }
     .gname a:hover { color: var(--violet); background-size: 100% 2px; }
     .why { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; align-items: start; }
@@ -275,6 +329,9 @@
       .crow { grid-template-columns: minmax(0, 1fr) 52px; }
       .crow .bar2 { grid-column: 1 / -1; grid-row: 2; }
       .help-h, .help-b { padding-inline: 18px; }
+      .an-grid, .an-sum, .an-bottom { grid-template-columns: 1fr; }
+      .vs .r { grid-template-columns: minmax(0, 1fr) 56px; }
+      .vs .bar2 { grid-column: 1 / -1; grid-row: 2; }
       .bar-r { display: contents; }
       .brand { order: 1; flex: 1 1 calc(100% - 60px); }
       .qbtn#help-btn { order: 2; }
@@ -293,7 +350,7 @@
     <div class="wrap">
       <div class="brand"><span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 17.5 9.1 12l3.5 3.3L20 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.8 7H20v4.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <span>Учебная аналитика<small>Дашборд методиста, математика 5 класс</small></span></div>
-      <nav class="nav" id="nav" aria-label="Разделы сайта"><i class="pill" aria-hidden="true"></i><a href="#/" data-nav="home">Главная</a><a href="#/topics" data-nav="topics">Темы</a></nav>
+      <nav class="nav" id="nav" aria-label="Разделы сайта"><i class="pill" aria-hidden="true"></i><a href="#/" data-nav="home">Главная</a><a href="#/topics" data-nav="topics">Темы</a><a href="#/analysis" data-nav="analysis">Анализ</a></nav>
       <div class="bar-r">
         <span class="src" id="src"><i></i><span id="src-t">Загружаем данные…</span></span>
         <button class="qbtn" id="help-btn" type="button" aria-haspopup="dialog" aria-label="Что означают обозначения на сайте" title="Что означают обозначения">?</button>
@@ -382,6 +439,20 @@
    </div>
 
    <div class="view" id="v-topic" hidden></div>
+
+   <div class="view" id="v-analysis" hidden>
+    <div class="page-h"><h1>Анализ</h1>
+      <p class="lead">Выберите тему и издание учебника слева и справа. Ниже — общий результат, итог с советом и план часов повторения, который можно поменять самому.</p></div>
+    <div class="an-grid">
+      <div class="an-col" data-side="0"><div class="an-pick"><label>Тема<select class="sel" data-k="goal"></select></label><label>Издание<select class="sel" data-k="ed"><option value="A">Издание A</option><option value="B">Издание B</option></select></label></div><div class="card an-card"></div></div>
+      <div class="an-col" data-side="1"><div class="an-pick"><label>Тема<select class="sel" data-k="goal"></select></label><label>Издание<select class="sel" data-k="ed"><option value="A">Издание A</option><option value="B">Издание B</option></select></label></div><div class="card an-card"></div></div>
+    </div>
+    <div class="card an-sum" id="an-sum"></div>
+    <div class="an-bottom">
+      <div class="an-advice" id="an-advice"></div>
+      <div class="card an-plan" id="an-plan"></div>
+    </div>
+   </div>
   </main>
 
   <footer>
@@ -748,17 +819,155 @@
       }
     };
 
+    // ---------- раздел «Анализ»: две выборки «тема + издание», итог и свой план часов ----------
+    const AN = { pick: [{ goal: FOCUS, ed: 'A' }, { goal: FOCUS, ed: 'B' }], draft: null, wired: false };
+    const edStats = (code, ed) => {
+      const c = state.compare[code], x = goalBy(code);
+      if (!c || !c.summary || !c.summary[ed]) return null;
+      const s = c.summary[ed], sides = (c.pairs || []).map((p) => Object.assign({ language: p.language }, p[ed]));
+      const nn = sides.reduce((a, v) => a + v.n, 0) || 1;
+      return { code, ed, title: x ? x.title : code, goal: x, n: s.n, gain: s.mean_gain, hours: s.hours, mastery: s.mastery_share,
+        pre: sides.reduce((a, v) => a + v.mean_pre * v.n, 0) / nn, post: sides.reduce((a, v) => a + v.mean_post * v.n, 0) / nn,
+        gph: s.hours ? s.mean_gain / s.hours : null, sides, small: sides.some((v) => v.small_sample) };
+    };
+    const topicGph = (code) => {
+      const c = state.compare[code]; if (!c || !c.summary || !c.summary.A || !c.summary.B) return null;
+      const { A, B } = c.summary, n = A.n + B.n;
+      return ((A.mean_gain * A.n + B.mean_gain * B.n) / n) / ((A.hours * A.n + B.hours * B.n) / n);
+    };
+    const anCard = (st) => {
+      if (!st) return '<p class="empty">Нет данных по этому изданию.</p>';
+      const max = Math.max(...st.sides.map((v) => v.mean_gain), 1) * 1.15;
+      return '<div><h3>' + esc(st.title) + '</h3><div class="sub">' + esc(st.code) + ', издание ' + esc(st.ed) + ', n = ' + esc(st.n) + (st.small ? ', есть группа с малой выборкой' : '') + '</div></div>' +
+        '<div class="an-kpi"><div class="hi"><b>' + esc(sgn(st.gain)) + '</b><span>средний прирост, баллов</span></div>' +
+          '<div' + (st.mastery < .6 ? ' class="bad"' : '') + '><b>' + esc(pct(st.mastery)) + '</b><span>освоили (порог 60)</span></div>' +
+          '<div><b>' + esc(n1(st.pre)) + ' → ' + esc(n1(st.post)) + '</b><span>средний балл: входной и итоговый</span></div>' +
+          '<div><b>' + esc(hrs(st.hours)) + '</b><span>на тему; ' + (st.gph != null ? esc(sgn(st.gph)) + ' балла за 1 ч' : '') + '</span></div></div>' +
+        '<div class="an-lang">' + st.sides.map((v) => '<div class="r"><span>' + esc(LANG[v.language] || v.language) + ', класс ' + esc((v.classes || []).join(', ')) + '</span><strong>' + esc(sgn(v.mean_gain)) + '</strong>' +
+          '<div class="bar2" style="grid-column:1/-1"><i style="width:' + Math.max(2, v.mean_gain / max * 100) + '%"></i></div><small>n = ' + esc(v.n) + (v.small_sample ? ', мало данных' : '') + '; освоили ' + esc(pct(v.mastery_share)) + '</small></div>').join('') + '</div>';
+    };
+    const anLabel = (st) => (st.code === AN.pick[0].goal && st.code === AN.pick[1].goal ? '' : st.title + ', ') + 'изд. ' + st.ed;
+    const renderAnalysis = () => {
+      const v = $('v-analysis'); if (!state.goals || !state.plan) return;
+      const cols = v.querySelectorAll('.an-col');
+      if (!AN.wired) {
+        AN.wired = true;
+        cols.forEach((col, i) => {
+          col.querySelector('[data-k=goal]').innerHTML = state.goals.map((x) => '<option value="' + esc(x.goal_code) + '">' + esc(x.title) + '</option>').join('');
+          col.querySelectorAll('select').forEach((sel) => sel.addEventListener('change', () => {
+            AN.pick[i][sel.dataset.k] = sel.value;
+            const card = col.querySelector('.an-card'); card.classList.add('swap');
+            setTimeout(() => { renderAnalysis(); card.classList.remove('swap'); }, 220);
+          }));
+        });
+      }
+      const st = AN.pick.map((pk) => edStats(pk.goal, pk.ed));
+      cols.forEach((col, i) => {
+        col.querySelector('[data-k=goal]').value = AN.pick[i].goal; col.querySelector('[data-k=ed]').value = AN.pick[i].ed;
+        col.querySelector('.an-card').innerHTML = state.compare[AN.pick[i].goal] ? anCard(st[i]) : '<div class="sk" style="height:320px"></div>';
+      });
+      // общий результат
+      const [L, R] = st, sum = $('an-sum');
+      if (!L || !R) { sum.innerHTML = '<div class="sk" style="height:120px;grid-column:1/-1"></div>'; }
+      else {
+        let head, text;
+        const same = L.code === R.code;
+        if (same && L.ed === R.ed) { head = 'Выбрано одно и то же'; text = 'Слева и справа одна тема и одно издание. Поменяйте издание или тему, чтобы сравнить.'; }
+        else if (same) {
+          const w = R.gain >= L.gain ? R : L, l = w === R ? L : R, d = w.gain - l.gain;
+          head = 'Издание ' + w.ed + ' даёт прирост больше на ' + n1(d) + ' балла';
+          text = 'По теме «' + L.title + '»: ' + sgn(w.gain) + ' против ' + sgn(l.gain) + ' при ' + hrs(w.hours) + ' и ' + hrs(l.hours) + ' на тему. Освоили ' + pct(w.mastery) + ' и ' + pct(l.mastery) + '. ' +
+            (L.small || R.small ? 'В одной из групп мало данных, вывод предварительный.' : 'Обе выборки достаточного размера.');
+        } else {
+          const hard = L.mastery <= R.mastery ? L : R, easy = hard === L ? R : L;
+          head = 'Тему «' + hard.title + '» освоили хуже: ' + pct(hard.mastery) + ' против ' + pct(easy.mastery);
+          text = 'Прирост за 1 час: ' + sgn(hard.gph) + ' против ' + sgn(easy.gph) + ' балла. Темы разные, поэтому сравнивать здесь издания нельзя — для этого выберите одну тему слева и справа.';
+        }
+        const max = Math.max(L.gain, R.gain, 1) * 1.15, win = R.gain >= L.gain ? 1 : 0;
+        sum.innerHTML = '<div><h3>' + esc(head) + '</h3><p>' + esc(text) + '</p></div><div class="vs">' +
+          [L, R].map((x, i) => '<div class="r' + (i === win ? ' win' : '') + '"><span>' + esc(anLabel(x)) + '</span><div class="bar2"><i style="width:' + Math.max(2, x.gain / max * 100) + '%"></i></div><strong>' + esc(sgn(x.gain)) + '</strong></div>').join('') + '</div>';
+      }
+      renderAdvice(st);
+      renderPlanner();
+    };
+    const renderAdvice = (st) => {
+      const [L, R] = st, out = [], seen = {};
+      if (L && R && L.code === R.code && L.ed !== R.ed) {
+        const w = R.gain >= L.gain ? R : L, l = w === R ? L : R, d = w.gain - l.gain;
+        if (d >= 3) out.push('Посмотреть, как тема «' + L.title + '» объясняется в издании ' + w.ed + ': прирост там больше на ' + n1(d) + ' балла при похожем числе часов. Эти приёмы можно перенести в уроки по изданию ' + l.ed + '.');
+        else out.push('Разница между изданиями по теме «' + L.title + '» небольшая (' + n1(d) + ' балла). Здесь издание учебника — не главное, смотреть стоит на часы и методику.');
+        (state.compare[L.code].pairs || []).filter((p) => p.small_sample).forEach((p) => out.push('В классах ' + (LANG_IN[p.language] || p.language) + ' мало учеников, вывод по ним предварительный.'));
+      }
+      st.filter(Boolean).forEach((x) => {
+        if (seen[x.code]) return; seen[x.code] = 1;
+        const g = x.goal; if (!g) return;
+        if (g.mastery_share < .6) out.push('Тему «' + g.title + '» освоили только ' + pct(g.mastery_share) + ' учеников (n = ' + g.n + '). Ей нужны дополнительные часы повторения' + (topicGph(g.goal_code) ? ': по данным, 1 час даёт около ' + sgn(topicGph(g.goal_code)) + ' балла.' : '.'));
+        else if (g.mastery_share >= .85) out.push('Тему «' + g.title + '» освоили ' + pct(g.mastery_share) + ' учеников. С неё можно забрать час повторения для трудной темы.');
+      });
+      out.push('Данные синтетические: это повод обсудить, а не доказательство влияния учебника.');
+      $('an-advice').innerHTML = '<h3>Итог и совет</h3><ul>' + out.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul><small>Советы собраны по правилам из чисел на этой странице, ничего не придумано.</small>';
+    };
+    // свой план часов: общее время повторения не меняется, часы можно только переложить
+    const renderPlanner = () => {
+      const p = state.plan, box = $('an-plan');
+      if (!AN.draft) AN.draft = Object.fromEntries(p.rows.map((r) => [r.goal_code, r.after]));
+      if (!box.querySelector('.hp')) {
+        box.innerHTML = '<h3>Куда сколько часов повторения</h3><p class="sub">Снимите час у одной темы кнопкой «−» и добавьте другой «+». Всего часов ' + esc(p.total_hours) + ', их число не меняется.</p>' +
+          p.rows.map((r) => '<div class="hp" data-code="' + esc(r.goal_code) + '"><div><b>' + esc(r.title) + '</b><div class="pm muted" style="font-size:13px">освоили ' + esc(pct(r.mastery_share)) + '; было ' + esc(r.before) + ' ч</div></div>' +
+            '<div class="step"><button type="button" data-d="-1" aria-label="Убрать час: ' + esc(r.title) + '">−</button><output></output><button type="button" data-d="1" aria-label="Добавить час: ' + esc(r.title) + '">+</button></div>' +
+            '<div class="track"><i class="seg base"></i><i class="seg moved"></i><i class="seg ghost"></i></div></div>').join('') +
+          '<div class="hp-foot"><span class="pool"></span><div class="hp-btns"><button class="btn" type="button" data-set="after">Как в плане</button><button class="btn" type="button" data-set="before">Как было</button></div></div><div class="hp-gain"></div>';
+        box.addEventListener('click', (e) => {
+          const b = e.target.closest('button'); if (!b || b.disabled) return;
+          if (b.dataset.set) p.rows.forEach((r) => { AN.draft[r.goal_code] = r[b.dataset.set]; });
+          else { const code = b.closest('.hp').dataset.code; AN.draft[code] += +b.dataset.d; }
+          updatePlanner();
+        });
+      }
+      updatePlanner();
+    };
+    const updatePlanner = () => {
+      const p = state.plan, box = $('an-plan'), d = AN.draft;
+      const used = Object.values(d).reduce((a, v) => a + v, 0), pool = p.total_hours - used;
+      const scale = Math.max(planScale(p), ...Object.values(d)) + .2;
+      const w = (h) => h > 0 ? 'calc(' + (h / scale * 100) + '% - 3px)' : '0px';
+      let gain = 0, known = true;
+      p.rows.forEach((r) => {
+        const row = box.querySelector('.hp[data-code="' + CSS.escape(r.goal_code) + '"]'), h = d[r.goal_code], segs = row.querySelectorAll('.seg');
+        row.querySelector('output').textContent = h + ' ч';
+        row.querySelector('[data-d="-1"]').disabled = h <= 0;
+        row.querySelector('[data-d="1"]').disabled = pool <= 0;
+        [Math.min(h, r.before), Math.max(0, h - r.before), Math.max(0, r.before - h)].forEach((v, k) => { segs[k].style.width = w(v); segs[k].style.opacity = v > 0 ? 1 : 0; });
+        const g = topicGph(r.goal_code);
+        if (h !== r.before) { if (g == null) known = false; else gain += (h - r.before) * g; }
+      });
+      const pl = box.querySelector('.pool');
+      pl.textContent = pool > 0 ? 'Свободно ' + pool + ' ч: добавьте их к теме' : 'Распределены все ' + p.total_hours + ' ч';
+      pl.classList.toggle('free', pool > 0);
+      const moved = p.rows.filter((r) => d[r.goal_code] !== r.before);
+      box.querySelector('.hp-gain').textContent = !moved.length ? 'Часы как в исходном плане, изменений нет.'
+        : (known ? 'Сумма ожидаемых изменений прироста по темам ≈ ' + sgn(gain) + ' балла' : 'Для части тем нет данных о приросте за час') +
+          ' (за час по теме берём средний прирост за 1 ч, линейное допущение).' + (pool > 0 ? ' Ещё ' + pool + ' ч не распределены.' : '');
+    };
+    const loadAnalysis = async () => {
+      renderAnalysis();
+      await Promise.all((state.goals || []).map((g) => state.compare[g.goal_code] ? null :
+        fetchBoth('/api/compare?goal=' + encodeURIComponent(g.goal_code), 'compare_' + g.goal_code + '.json').then((c) => { state.compare[g.goal_code] = c; }).catch(() => {})));
+      setSource(); renderAnalysis();
+    };
+
     // ---------- переходы между страницами: старая улетает влево, новая въезжает справа ----------
-    const RANK = { home: 0, topics: 1, topic: 2 };
+    const RANK = { home: 0, topics: 1, topic: 2, analysis: 3 };
     let route = { name: null };
     const parse = () => {
       const h = location.hash;
       if (h.startsWith('#/topic/')) return { name: 'topic', code: decodeURIComponent(h.slice(8)) };
       if (h === '#/topics') return { name: 'topics' };
+      if (h === '#/analysis') return { name: 'analysis' };
       return { name: 'home', anchor: h && !h.startsWith('#/') ? h.slice(1) : null };
     };
     const setNav = (name, instant) => {
-      const key = name === 'home' ? 'home' : 'topics', nav = $('nav'), pill = nav.querySelector('.pill');
+      const key = name === 'home' || name === 'analysis' ? name : 'topics', nav = $('nav'), pill = nav.querySelector('.pill');
       let act = null;
       nav.querySelectorAll('a').forEach((a) => { const on = a.dataset.nav === key; if (on) act = a; on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
       if (!act) return;
@@ -793,8 +1002,9 @@
       const toEl = $('v-' + r.name);
       if (!old.name) {
         route = r;
-        ['home', 'topics', 'topic'].forEach((n) => { $('v-' + n).hidden = n !== r.name; });
+        ['home', 'topics', 'topic', 'analysis'].forEach((n) => { $('v-' + n).hidden = n !== r.name; });
         if (r.name === 'topic') renderTopic(r.code);
+        if (r.name === 'analysis') loadAnalysis();
         if (r.anchor && $(r.anchor)) $(r.anchor).scrollIntoView();
         return;
       }
@@ -806,6 +1016,7 @@
       if (fromEl !== toEl) fromEl.hidden = true;
       toEl.hidden = false;
       if (r.name === 'topic') renderTopic(r.code);
+      if (r.name === 'analysis') loadAnalysis();
       run();
       if (r.anchor && $(r.anchor)) setTimeout(() => $(r.anchor).scrollIntoView({ behavior: 'smooth' }), 700);
     };
@@ -830,6 +1041,7 @@
         state.goals = goals; state.plan = plan;
         setSource(); renderGoals(); renderSeg(); renderPlan(); renderTop(); renderTopics();
         if (route.name === 'topic') renderTopic(route.code);
+        if (route.name === 'analysis') loadAnalysis();
         loadCompare();
       } catch (e) {
         $('src-t').textContent = 'Нет связи с API';
