@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f2ec">
+  <title>Дашборд методиста</title>
+  <meta name="claude:search" content="Дашборд для методиста по результатам диагностики математики 5 класса: трудные темы, сравнение двух изданий учебника и план часов повторения до и после переноса. Светлая страница в стиле лендинга: парящая карточка с переносом часа, белые карточки, фиолетовые и коралловые полосы.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f2ec; --card: #fffefa; --ink: #201a38; --muted: #6f6a7e; --line: #e4e0e8;
+      --violet: #5b4bd6; --violet-soft: #ebe8fb; --night: #282046;
+      --sun: #ffd36d; --sun-soft: #fff1cc; --coral: #e2604c; --coral-soft: #fde7e2; --ok: #2f7a4f; --ok-soft: #e2f1e8;
+      --ease: cubic-bezier(.16,1,.3,1);
+    }
+    * { box-sizing: border-box; min-width: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Onest, "Segoe UI", Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; font-variant-numeric: tabular-nums; }
+    button { font: inherit; color: inherit; }
+    .wrap { width: min(1200px, 100% - 40px); margin: 0 auto; }
+    h1, h2, h3 { margin: 0; letter-spacing: -.03em; }
+    h2 { font-size: clamp(28px, 3.4vw, 42px); line-height: 1.05; font-weight: 800; }
+    .lead { margin: 10px 0 0; color: var(--muted); max-width: 62ch; }
+    .muted { color: var(--muted); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: clamp(18px, 2.4vw, 28px); }
+    .btn { min-height: 46px; padding: 0 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); font-weight: 700; font-size: 15px; cursor: pointer; transition: scale .5s var(--ease), border-color .3s ease, background .3s ease; }
+    .btn:hover { scale: 1.05; border-color: var(--violet); }
+    .btn:active { scale: .97; }
+    .btn.main { background: var(--violet); border-color: var(--violet); color: #fff; box-shadow: 0 10px 24px rgba(91,75,214,.25); }
+    button:focus-visible, a:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
+
+    /* ---------- верхняя панель ---------- */
+    .bar { position: sticky; top: 12px; z-index: 20; margin-top: 12px; }
+    .bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 10px 18px; flex-wrap: wrap; padding: 10px 12px 10px 14px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); box-shadow: 0 14px 36px rgba(32,26,56,.06); }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 15px; line-height: 1.2; }
+    .brand small { display: block; color: var(--muted); font-weight: 600; font-size: 13px; }
+    .logo { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border-radius: 11px; background: var(--night); color: var(--sun); }
+    .src { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; background: var(--bg); color: var(--muted); font-size: 14px; font-weight: 650; }
+    .src i { width: 9px; height: 9px; border-radius: 50%; background: #b9b4c6; }
+    .src.live i { background: #3fb374; box-shadow: 0 0 0 0 rgba(63,179,116,.5); animation: ping 2.6s ease-out infinite; }
+    .src.local i { background: var(--sun); }
+    @keyframes ping { 80%, 100% { box-shadow: 0 0 0 9px rgba(63,179,116,0); } }
+
+    /* ---------- первый экран ---------- */
+    .hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 32px; align-items: center; padding: clamp(36px, 6vw, 72px) 0 clamp(28px, 4vw, 44px); }
+    .kicker { color: var(--violet); font-weight: 700; font-size: 15px; }
+    .finding { margin: 0; font-size: clamp(34px, 4.6vw, 56px); line-height: 1.04; font-weight: 800; letter-spacing: -.045em; }
+    .hero .lead { margin-top: 18px; font-size: 18px; }
+    .stage { position: relative; display: grid; place-items: center; min-height: 420px; border-radius: 30px; background: linear-gradient(150deg, #e9e5fb, #fbe9e3); overflow: hidden; }
+    .board { width: min(88%, 470px); animation: enter 1s .1s var(--ease) both, float 9s 1.2s ease-in-out infinite; padding: 22px; border-radius: 22px; background: var(--card); box-shadow: 0 30px 60px rgba(32,26,56,.14); }
+    @keyframes enter { from { opacity: 0; transform: translateY(30px) scale(.96); } }
+    @keyframes float { 0%, 100% { translate: 0 0; rotate: -1deg; } 50% { translate: 0 -10px; rotate: .6deg; } }
+    .board h3 { font-size: 17px; letter-spacing: -.01em; }
+    .board > p { margin: 2px 0 16px; color: var(--muted); font-size: 13px; }
+    .brow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+    .brow b { font-size: 15px; line-height: 1.25; }
+    .brow small { grid-column: 1; color: var(--muted); font-size: 13px; }
+    .brow .track { grid-row: 1 / 3; grid-column: 2; width: 150px; }
+    /* линии часов: одна линия = часы темы, сегмент = 1 час */
+    .track { position: relative; display: flex; gap: 3px; height: 14px; border-radius: 99px; background: #eeebf2; }
+    .seg { height: 100%; border-radius: 99px; background: var(--violet); }
+    .seg.base.pale { background: #c9c3dd; }
+    .board .verdict { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--sun-soft); font-size: 14px; font-weight: 650; line-height: 1.35; }
+    .board .verdict b { flex: none; display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 8px; border-radius: 12px; background: var(--night); color: #fff; font-size: 17px; }
+    .note { position: absolute; z-index: 2; display: flex; align-items: center; gap: 10px; max-width: 250px; padding: 10px 12px; border-radius: 14px; background: var(--card); box-shadow: 0 14px 34px rgba(32,26,56,.12); font-size: 13px; font-weight: 700; line-height: 1.3; }
+    .note small { display: block; color: var(--muted); font-weight: 600; font-size: 12px; }
+    .note .ic { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 9px; background: var(--coral-soft); color: #b2432f; font-weight: 800; }
+    .note.n1 { top: 18px; right: 18px; animation: enter .9s 1.3s var(--ease) both; }
+    .note.n2 { bottom: 18px; left: 18px; animation: enter .9s 1.6s var(--ease) both; }
+    .note.n2 .ic { background: var(--violet-soft); color: var(--violet); }
+
+    /* ---------- полоса разделов с ключевыми цифрами ---------- */
+    .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .steps a { display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px; color: inherit; text-decoration: none; transition: background .3s ease; }
+    .steps a + a { border-left: 1px solid var(--line); }
+    .steps a:hover { background: var(--card); }
+    .steps em { flex: none; min-width: 64px; font-style: normal; color: var(--violet); font-weight: 800; font-size: 26px; line-height: 1; letter-spacing: -.03em; }
+    .steps b { display: block; font-size: 15px; }
+    .steps span { color: var(--muted); font-size: 14px; }
+    .steps strong { color: var(--ink); }
+
+    section.block { padding: clamp(44px, 6vw, 80px) 0 0; }
+    .head { display: flex; align-items: end; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; margin-bottom: 24px; }
+
+    /* ---------- 1. трудные темы ---------- */
+    .goals { padding-block: 6px; }
+    .goal { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 8px 28px; align-items: center; padding: 18px 0; }
+    .goal + .goal { border-top: 1px solid var(--line); }
+    .gname { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+    .gname b { font-size: 19px; line-height: 1.25; }
+    .gname code { font: 600 14px/1 Onest, sans-serif; color: var(--muted); }
+    .flag { display: inline-block; padding: 3px 9px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+    .flag.hot { background: var(--coral-soft); color: #a63a28; }
+    .flag.warn { background: var(--sun-soft); color: #7a5600; }
+    .meter { position: relative; height: 38px; border-radius: 12px; background: #eeebf2; overflow: hidden; }
+    .meter i { position: absolute; inset: 0 auto 0 0; border-radius: 12px; background: var(--violet); transform-origin: left; animation: grow 1.4s .2s var(--ease) both; }
+    .goal.hard .meter i { background: var(--coral); }
+    .meter span { position: absolute; top: 50%; translate: 0 -50%; font-size: 18px; font-weight: 800; white-space: nowrap; }
+    @keyframes grow { from { transform: scaleX(0); } }
+    .gfoot { grid-column: 2; display: flex; gap: 4px 16px; flex-wrap: wrap; color: var(--muted); font-size: 14px; }
+    .gfoot b { color: var(--ink); }
+    .cls { display: flex; flex-wrap: wrap; gap: 4px 16px; width: 100%; }
+    .cl em { font-style: normal; margin-left: 5px; color: var(--muted); }
+
+    /* ---------- 2. сравнение изданий ---------- */
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tabs button { min-height: 46px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); font-size: 15px; font-weight: 700; cursor: pointer; transition: scale .5s var(--ease), background .3s ease, color .3s ease, border-color .3s ease; }
+    .tabs button:hover { scale: 1.04; border-color: var(--violet); }
+    .tabs button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .tabs small { margin-left: 6px; opacity: .65; font-weight: 600; }
+    .pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 16px; margin-top: 20px; }
+    .pair { animation: enter .8s var(--ease) both; }
+    .pair + .pair { animation-delay: .1s; }
+    .pair-h { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 14px; flex-wrap: wrap; margin-bottom: 18px; }
+    .pair-h h3 { font-size: 21px; }
+    .pair-h span { color: var(--muted); font-size: 14px; }
+    .ed { margin-bottom: 16px; }
+    .ed-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 7px; font-weight: 700; }
+    .ed-h strong { font-size: 26px; letter-spacing: -.03em; }
+    .bar2 { height: 20px; border-radius: 8px; background: #eeebf2; overflow: hidden; }
+    .bar2 i { display: block; height: 100%; border-radius: inherit; background: #b7b1cc; transform-origin: left; animation: grow 1.3s .15s var(--ease) both; }
+    .ed.win .bar2 i { background: var(--violet); }
+    .morph .pair { animation: none; }
+    .morph .bar2 i { animation: none; transition: width .8s var(--ease), background .4s ease; }
+    #compare-body { transition: opacity .25s ease; }
+    #compare-body.busy { opacity: .55; }
+    .ed small { display: block; margin-top: 7px; color: var(--muted); font-size: 14px; }
+    .diff { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px dashed var(--line); }
+    .diff b { padding: 4px 10px; border-radius: 10px; background: var(--ok-soft); color: var(--ok); font-size: 18px; }
+    .warn { display: flex; gap: 10px; align-items: center; margin-top: 14px; padding: 11px 14px; border-radius: 14px; background: var(--sun-soft); color: #6b4c00; font-size: 15px; font-weight: 600; }
+    .warn .ic, .say .ic { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 8px; background: var(--sun); color: var(--night); font-weight: 800; font-size: 15px; }
+    .say { display: flex; gap: 16px; align-items: center; margin-top: 16px; padding: clamp(20px, 2.6vw, 30px); border-radius: 24px; background: var(--night); color: #fff; }
+    .say .ic { width: 46px; height: 46px; border-radius: 14px; }
+    .say p { margin: 0; font-size: clamp(18px, 1.9vw, 22px); line-height: 1.45; font-weight: 600; }
+
+    /* ---------- 3. план часов ---------- */
+    .prow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 130px); gap: 10px 28px; align-items: center; padding: 18px 0; border-top: 1px solid var(--line); }
+    .prow.headr { border-top: 0; padding-top: 0; color: var(--muted); font-size: 14px; font-weight: 700; }
+    .prow b { display: block; font-size: 17px; line-height: 1.25; }
+    .prow b a { color: inherit; text-decoration: none; }
+    .prow b a:hover { color: var(--violet); }
+    .prow .pm { color: var(--muted); font-size: 14px; }
+    .lines { display: grid; gap: 9px; }
+    .ln { display: grid; grid-template-columns: 52px minmax(0, 1fr) 40px; gap: 12px; align-items: center; font-size: 14px; }
+    .ln > span { color: var(--muted); font-weight: 700; }
+    .ln > em { font-style: normal; font-weight: 800; text-align: right; }
+    .ln .track { height: 16px; padding: 0; background: #f0edf5; }
+    .ln .fill { flex: 1; display: flex; gap: 3px; height: 100%; transform-origin: left; scale: 0 1; transition: scale 1s var(--ease) calc(var(--i, 0) * .09s); }
+    .ln.after .fill { transition-delay: calc(var(--i, 0) * .09s + .12s); }
+    .shown .ln .fill { scale: 1 1; }
+    .ln.before .seg { background: #c9c3dd; }
+    .delta { font-weight: 800; }
+    .delta.up { color: var(--ok); } .delta.down { color: #a63a28; } .delta.same { color: var(--muted); font-weight: 600; }
+    .totals { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 130px); gap: 18px 28px; padding-top: 16px; border-top: 2px solid var(--ink); font-weight: 800; }
+
+    /* ---------- навигация, справка, страницы ---------- */
+    .nav { position: relative; display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--bg); }
+    .nav a { position: relative; z-index: 1; padding: 8px 16px; border-radius: 10px; color: var(--muted); font-size: 15px; font-weight: 700; text-decoration: none; transition: color .3s ease; }
+    .nav a[aria-current="page"] { color: #fff; }
+    .nav .pill { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 10px; background: var(--ink); transition: left .5s var(--ease), width .5s var(--ease); }
+    .bar-r { display: flex; align-items: center; gap: 10px; }
+    .qbtn { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 18px; font-weight: 800; cursor: pointer; transition: scale .5s var(--ease), border-color .3s ease, background .3s ease; }
+    .qbtn:hover { scale: 1.08; border-color: var(--violet); background: var(--violet-soft); }
+    dialog.help { width: min(680px, 100% - 24px); max-height: min(84vh, 900px); padding: 0; border: 0; border-radius: 26px; background: var(--card); color: var(--ink); box-shadow: 0 40px 90px rgba(32,26,56,.3); }
+    .help-q { position: absolute; z-index: 3; top: 0; left: 0; width: 100%; height: 100%; max-height: 100%; display: grid; place-items: center; font-size: 18px; font-weight: 800; opacity: 0; pointer-events: none; }
+    dialog.help.morph { overflow: hidden; }
+    dialog.help::backdrop { background: rgba(32,26,56,.38); backdrop-filter: blur(3px); }
+    .help-h { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 22px 24px 14px; background: var(--card); }
+    .help-h h2 { font-size: 26px; }
+    .help-b { padding: 0 24px 24px; }
+    .help-b > p { margin: 0 0 8px; color: var(--muted); }
+    .help dl { margin: 0; }
+    .help dt { margin-top: 18px; font-weight: 800; font-size: 17px; }
+    .help dt code { display: inline-block; margin-right: 8px; padding: 2px 8px; border-radius: 8px; background: var(--violet-soft); color: var(--violet); font: 800 15px/1.4 Onest, sans-serif; }
+    .help dd { margin: 4px 0 0; color: #463f5c; }
+    .help dd + dt { padding-top: 18px; border-top: 1px solid var(--line); }
+
+    .views { display: grid; }
+    .view { grid-area: 1 / 1; }
+    .view.leaving { position: fixed; z-index: 5; pointer-events: none; margin: 0; }
+    .view.leaving, .view.leaving * { animation: none !important; transition: none !important; }
+    .back { display: inline-flex; align-items: center; gap: 8px; margin-top: clamp(26px, 4vw, 44px); padding: 8px 14px 8px 10px; border-radius: 12px; color: var(--muted); font-weight: 700; text-decoration: none; transition: background .3s ease, color .3s ease; }
+    .back:hover { background: var(--card); color: var(--ink); }
+    .page-h { padding: clamp(28px, 4vw, 48px) 0 26px; }
+    .page-h h1 { font-size: clamp(34px, 4.6vw, 56px); line-height: 1.04; font-weight: 800; letter-spacing: -.045em; }
+    .page-h .gname { margin-bottom: 12px; }
+    .tlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .tcard { display: grid; gap: 14px; color: inherit; text-decoration: none; transition: translate .5s var(--ease), box-shadow .5s var(--ease), border-color .3s ease; }
+    .tcard:hover { translate: 0 -4px; border-color: #cfc8f2; box-shadow: 0 20px 40px rgba(32,26,56,.09); }
+    .tcard .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+    .tcard h3 { font-size: 23px; line-height: 1.15; }
+    .tcard code { font: 600 14px/1 Onest, sans-serif; color: var(--muted); }
+    .tcard .big { font-size: 40px; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+    .tcard.hard .big { color: var(--coral); }
+    .tcard .mini { height: 8px; border-radius: 99px; background: #eeebf2; overflow: hidden; }
+    .tcard .mini i { display: block; height: 100%; border-radius: inherit; background: var(--violet); transform-origin: left; animation: grow 1.2s .3s var(--ease) both; }
+    .tcard.hard .mini i { background: var(--coral); }
+    .tcard .facts { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--muted); font-size: 14px; }
+    .tcard .facts b { color: var(--ink); }
+    .teds { display: grid; gap: 8px; padding: 14px 0 2px; border-top: 1px dashed var(--line); }
+    .teds small { color: var(--muted); font-size: 13px; font-weight: 700; }
+    .ted { display: grid; grid-template-columns: 90px minmax(0, 1fr) 52px; gap: 12px; align-items: center; font-size: 14px; font-weight: 700; }
+    .ted b { text-align: right; }
+    .ted .bar2 { height: 12px; }
+    .ted.win .bar2 i { background: var(--violet); }
+    .tcard .open { color: var(--violet); font-weight: 700; font-size: 15px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .kpis div { padding: 6px 0 6px 18px; border-left: 2px solid var(--line); }
+    .kpis b { display: block; font-size: clamp(28px, 3vw, 38px); line-height: 1.05; letter-spacing: -.04em; }
+    .kpis span { color: var(--muted); font-size: 14px; }
+    .kpis .bad b { color: var(--coral); }
+    .crow { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) 56px; gap: 6px 20px; align-items: center; padding: 14px 0; }
+    .crow + .crow { border-top: 1px solid var(--line); }
+    .crow b { display: block; }
+    .crow small { color: var(--muted); font-size: 14px; }
+    .crow .bar2 { height: 14px; }
+    .crow .bar2 i { background: var(--violet); }
+    .crow strong { text-align: right; font-size: 18px; }
+    .tplan { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .tplan .lines { flex: 1 1 320px; }
+    .tplan p { flex: 1 1 280px; margin: 0; }
+    .pager { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+    .pager a { display: grid; gap: 2px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: inherit; text-decoration: none; transition: border-color .3s ease, translate .5s var(--ease); }
+    .pager a:hover { border-color: var(--violet); translate: 0 -2px; }
+    .pager a.next { margin-left: auto; text-align: right; }
+    .pager small { color: var(--muted); font-size: 13px; font-weight: 700; }
+    .an-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .an-pick { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 10px; margin-bottom: 12px; }
+    .an-pick label { display: grid; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .sel { appearance: none; width: 100%; min-height: 48px; padding: 0 40px 0 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23201a38' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center; color: var(--ink); font: 700 15px Onest, sans-serif; cursor: pointer; transition: border-color .3s ease; }
+    .sel:hover, .sel:focus-visible { border-color: var(--violet); outline: none; }
+    .an-fly { position: fixed; z-index: 40; margin: 0; pointer-events: none; transform-origin: 0 0; overflow: hidden; box-shadow: 0 24px 50px rgba(32,26,56,.16); will-change: transform, opacity; }
+    .an-card { display: grid; gap: 16px; align-content: start; transition: opacity .25s ease; }
+    .an-card.swap { opacity: 0; }
+    .an-card h3 { font-size: 23px; line-height: 1.15; }
+    .an-card .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .an-kpi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+    .an-kpi div { padding-left: 14px; border-left: 2px solid var(--line); }
+    .an-kpi b { display: block; font-size: 28px; line-height: 1.1; letter-spacing: -.03em; }
+    .an-kpi span { color: var(--muted); font-size: 13px; }
+    .an-kpi .hi b { color: var(--violet); }
+    .an-kpi .bad b { color: var(--coral); }
+    .an-lang { display: grid; gap: 10px; padding-top: 14px; border-top: 1px dashed var(--line); }
+    .an-lang .r { display: grid; grid-template-columns: minmax(0, 1fr) 56px; gap: 4px 12px; align-items: center; font-size: 14px; }
+    .an-lang .r small { grid-column: 1 / -1; color: var(--muted); }
+    .an-lang .r strong { text-align: right; }
+    .an-lang .bar2 { height: 12px; }
+    .an-lang .bar2 i { animation: none; transition: width .7s var(--ease); background: var(--violet); }
+    .an-sum { margin-top: 16px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px 32px; align-items: center; }
+    .an-sum h3 { font-size: 22px; margin-bottom: 8px; }
+    .an-sum p { margin: 0; }
+    .vs { display: grid; gap: 12px; }
+    .vs .r { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr) 64px; gap: 12px; align-items: center; font-size: 14px; font-weight: 700; }
+    .vs .bar2 i { animation: none; transition: width .7s var(--ease); }
+    .vs .r.win .bar2 i { background: var(--violet); }
+    .vs strong { text-align: right; font-size: 18px; }
+    .an-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; margin-top: 16px; align-items: start; }
+    .an-advice { padding: clamp(20px, 2.6vw, 30px); border-radius: 24px; background: var(--night); color: #fff; }
+    .an-advice h3 { font-size: 22px; margin-bottom: 12px; }
+    .an-advice ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+    .an-advice li { position: relative; padding-left: 22px; line-height: 1.5; }
+    .an-advice li::before { content: ""; position: absolute; left: 0; top: .6em; width: 9px; height: 9px; border-radius: 3px; background: var(--sun); }
+    .an-advice small { display: block; margin-top: 16px; color: #b9b2d6; font-size: 13px; }
+    .an-plan h3 { font-size: 22px; }
+    .pv-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px; margin-bottom: 8px; border-radius: 14px; background: var(--bg); width: fit-content; max-width: 100%; }
+    .pv-tabs button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-size: 14px; font-weight: 700; cursor: pointer; transition: background .3s ease, color .3s ease; }
+    .pv-tabs button:hover { color: var(--ink); }
+    .pv-tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+    .pv { min-height: 200px; }
+    .nm b { display: block; font-size: 15px; line-height: 1.25; }
+    .nm small { color: var(--muted); font-size: 13px; }
+    .pv .seg { width: 0; }
+    .pv-key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 4px; color: var(--muted); font-size: 13px; font-weight: 600; }
+    .total { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 4px 0 14px; padding: 12px 14px; border-radius: 16px; background: var(--bg); }
+    .total b { font-size: 15px; }
+    .total small { display: block; color: var(--muted); font-size: 13px; font-weight: 600; }
+    .total .step output { min-width: 52px; font-size: 18px; }
+    .hp .track .seg.base { transition: width .7s var(--ease); }
+    .sbar { transition: width .7s var(--ease); }
+    /* вариант «Одна полоса»: все часы одной полосой */
+    .stack { display: grid; gap: 12px; padding: 16px 0 14px; border-top: 1px solid var(--line); }
+    .srow { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; font-size: 14px; font-weight: 700; color: var(--muted); }
+    .sbar { display: flex; height: 40px; border-radius: 12px; overflow: hidden; background: #f0edf5; }
+    .sbar > i { flex: 0 1 0; min-width: 0; display: grid; place-items: center; border-right: 3px solid var(--card); color: #fff; overflow: hidden; transition: flex-grow .6s var(--ease), border-right-width .3s ease, opacity .3s ease; }
+    .sbar > i:last-child { border-right: 0; }
+    .sbar em { font-style: normal; font-size: 13px; font-weight: 800; white-space: nowrap; }
+    .sbar .free { background: repeating-linear-gradient(135deg, #fff1cc 0 8px, #ffe6a3 8px 16px); color: #7a5600; }
+    .slegend { display: grid; gap: 2px; }
+    .sl { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+    .sl .dot { width: 14px; height: 14px; border-radius: 5px; }
+    .an-plan .sub { margin: 4px 0 14px; color: var(--muted); font-size: 14px; }
+    .hp { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+    .hp b { font-size: 15px; }
+    .hp .track { grid-column: 1 / -1; height: 14px; }
+    .hp .seg { transition: width .5s var(--ease), opacity .3s ease; }
+    .hp .seg.pale { background: #c9c3dd; }
+    .step { display: flex; align-items: center; gap: 6px; }
+    .step button { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-size: 18px; font-weight: 800; line-height: 1; cursor: pointer; transition: scale .4s var(--ease), border-color .3s ease, opacity .3s ease; }
+    .step button:hover:not(:disabled) { scale: 1.08; border-color: var(--violet); }
+    .step button:disabled { opacity: .35; cursor: default; }
+    .step output { min-width: 42px; text-align: center; font-weight: 800; }
+    .hp-foot { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 2px solid var(--ink); }
+    .hp-foot .pool { font-weight: 800; }
+    .hp-foot .pool.free { color: #8a5d00; }
+    .hp-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .hp-btns .btn { min-height: 40px; font-size: 14px; }
+    .hp-gain { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--sun-soft); font-size: 15px; font-weight: 600; }
+    .gname a { color: inherit; text-decoration: none; background: linear-gradient(var(--violet), var(--violet)) 0 100% / 0 2px no-repeat; transition: background-size .4s var(--ease), color .3s ease; }
+    .gname a:hover { color: var(--violet); background-size: 100% 2px; }
+    .why { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; align-items: start; }
+    .why h3 { margin-bottom: 8px; font-size: 22px; }
+    .why p { margin: 0; }
+    #why-text { transition: opacity .25s ease; }
+    #why-text.swap { opacity: 0; }
+    .ai-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .ai-tag { padding: 4px 10px; border-radius: 9px; background: var(--bg); color: var(--muted); font-size: 13px; font-weight: 700; }
+    .ai-tag.ai { background: var(--violet-soft); color: var(--violet); }
+    .ai-note { width: 100%; color: var(--muted); font-size: 13px; }
+    .ev { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .ev div { padding: 14px 0 14px 18px; border-left: 2px solid var(--line); }
+    .whyt { padding: 6px 0; max-width: 64ch; }
+    .ev b { display: block; font-size: 34px; line-height: 1.05; letter-spacing: -.04em; }
+    .ev span { color: var(--muted); font-size: 14px; }
+    .ev .from b { color: var(--ok); } .ev .to b { color: var(--coral); }
+
+    /* ---------- состояния ---------- */
+    .sk { border-radius: 16px; background: #e9e6ee; animation: sk 1.4s ease-in-out infinite; }
+    @keyframes sk { 50% { opacity: .5; } }
+    .err { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 18px 20px; border-radius: 18px; background: var(--coral-soft); color: #7d2a1c; font-weight: 600; }
+    .empty { color: var(--muted); }
+
+    footer { margin-top: clamp(56px, 7vw, 96px); padding: 26px 0 34px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 10px 30px; flex-wrap: wrap; }
+    footer a { color: var(--ink); }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .stage { min-height: 380px; }
+    }
+    @media (max-width: 760px) {
+      body { font-size: 16px; }
+      .wrap { width: calc(100% - 32px); }
+      .bar { position: static; }
+      .brand small { display: none; }
+      .stage { min-height: 0; padding: 70px 0 74px; }
+      .board { width: calc(100% - 28px); padding: 16px; }
+      .note { max-width: 210px; font-size: 12px; }
+      .steps { grid-template-columns: 1fr; }
+      .steps a + a { border-left: 0; border-top: 1px solid var(--line); }
+      .goal { grid-template-columns: 1fr; }
+      .gfoot { grid-column: 1; }
+      .prow, .totals { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+      .prow.headr { display: none; }
+      .bar .wrap { padding: 10px; }
+      .nav a { padding: 8px 12px; }
+      .tlist, .kpis { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .tlist { grid-template-columns: 1fr; }
+      .crow { grid-template-columns: minmax(0, 1fr) 52px; }
+      .crow .bar2 { grid-column: 1 / -1; grid-row: 2; }
+      .help-h, .help-b { padding-inline: 18px; }
+      .an-grid, .an-sum, .an-bottom { grid-template-columns: 1fr; }
+      .vs .r { grid-template-columns: minmax(0, 1fr) 56px; }
+      .vs .bar2 { grid-column: 1 / -1; grid-row: 2; }
+      .bar-r { display: contents; }
+      .brand { order: 1; flex: 1 1 calc(100% - 60px); }
+      .qbtn#help-btn { order: 2; }
+      .nav { order: 3; }
+      .src { order: 4; padding: 8px 10px; font-size: 13px; }
+      .tcard .big { font-size: 32px; }
+      .tcard h3 { font-size: 20px; }
+      .prow:nth-child(2) { border-top: 0; padding-top: 6px; }
+      .why { grid-template-columns: 1fr; }
+      .say { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <div class="wrap">
+      <div class="brand"><span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 17.5 9.1 12l3.5 3.3L20 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.8 7H20v4.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span>Учебная аналитика<small>Дашборд методиста, математика 5 класс</small></span></div>
+      <nav class="nav" id="nav" aria-label="Разделы сайта"><i class="pill" aria-hidden="true"></i><a href="#/" data-nav="home">Главная</a><a href="#/topics" data-nav="topics">Темы</a><a href="#/analysis" data-nav="analysis">Анализ</a></nav>
+      <div class="bar-r">
+        <span class="src" id="src"><i></i><span id="src-t">Загружаем данные…</span></span>
+        <button class="qbtn" id="help-btn" type="button" aria-haspopup="dialog" aria-label="Что означают обозначения на сайте" title="Что означают обозначения">?</button>
+      </div>
+    </div>
+  </header>
+
+  <dialog class="help" id="help" aria-labelledby="help-title">
+    <span class="help-q" aria-hidden="true">?</span>
+    <div class="help-in">
+    <div class="help-h"><h2 id="help-title">Что здесь что значит</h2><button class="qbtn" id="help-x" type="button" aria-label="Закрыть">✕</button></div>
+    <div class="help-b">
+      <p>Короткие пояснения к обозначениям на страницах.</p>
+      <dl>
+        <dt><code>n</code>Число учеников</dt>
+        <dd>Сколько учеников попало в расчёт. «n = 78» — посчитано по результатам 78 учеников. Чем больше n, тем надёжнее вывод.</dd>
+        <dt>Освоили, доля освоивших</dt>
+        <dd>Какая часть учеников набрала на итоговой диагностике не меньше 60 баллов по этой цели. «Освоили 26%» — порог прошёл примерно каждый четвёртый.</dd>
+        <dt><code>60</code>Порог освоения</dt>
+        <dd>Балл итоговой диагностики, с которого цель считается освоенной.</dd>
+        <dt><code>5.1.2.16</code>Код цели</dt>
+        <dd>Номер цели обучения в типовой учебной программе. Первая цифра — класс, дальше раздел, подраздел и номер цели.</dd>
+        <dt>Входной и итоговый балл</dt>
+        <dd>Средний результат диагностики до изучения темы и после него. Запись «34,4 → 43,4» значит: было 34,4, стало 43,4.</dd>
+        <dt><code>+13,4</code>Прирост</dt>
+        <dd>Итоговый балл минус входной, в среднем по ученикам. Показывает, насколько вырос результат за время изучения темы.</dd>
+        <dt>Издание A и издание B</dt>
+        <dd>Два издания учебника математики. Классы учатся по одному из них.</dd>
+        <dt>Сопоставимые классы</dt>
+        <dd>Издания сравниваем только в классах с одним языком обучения, у которых входные баллы отличаются не больше чем на 5. Тогда разница в приросте меньше зависит от того, как класс был подготовлен.</dd>
+        <dt>Мало данных</dt>
+        <dd>В группе меньше 15 учеников. Вывод по такой группе предварительный.</dd>
+        <dt>Часы на тему</dt>
+        <dd>Сколько часов класс фактически потратил на тему по учебнику.</dd>
+        <dt>Часы повторения и перенос часа</dt>
+        <dd>Время на повторение тем. Час забираем у темы, которую освоили лучше всех, и отдаём самой трудной. Общее число часов не меняется. На линиях «После» линия темы плавно удлиняется, если ей добавили час, и укорачивается, если забрали.</dd>
+        <dt><code>≈ +3,5</code>Ожидаемый прирост</dt>
+        <dd>Прикидка: средний прирост за 1 час по теме, умноженный на число добавленных часов. Считаем, что каждый час даёт одинаково (линейное допущение), поэтому это оценка, а не обещание.</dd>
+        <dt>Живые данные и локальная копия</dt>
+        <dd>Значок вверху показывает, откуда цифры: прямо с сервера (API) или из копии в самой странице, если сервер недоступен. Цифры в копии те же.</dd>
+        <dt>Синтетические данные</dt>
+        <dd>Данные созданы по формату кейса и не являются результатами реальных учеников. Выводы — для обсуждения, а не доказательство влияния учебника.</dd>
+      </dl>
+    </div>
+    </div>
+  </dialog>
+
+  <main class="wrap views" id="views">
+   <div class="view" id="v-home">
+    <div class="hero">
+      <div>
+        <h1 class="finding" id="finding">Считаем, где нужнее час повторения…</h1>
+        <p class="lead" id="hero-lead">Трудные темы, сравнение двух изданий учебника и план часов повторения — по результатам входной и итоговой диагностики.</p>
+      </div>
+      <div class="stage" id="stage"><div class="board"><div class="sk" style="height:260px"></div></div></div>
+    </div>
+
+    <nav class="steps" id="steps" aria-label="Разделы">
+      <a href="#/topics"><em>…</em><div><b>Трудные темы</b><span>доля освоивших по каждой цели</span></div></a>
+      <a href="#/topics/compare"><em>…</em><div><b>Сравнение изданий</b><span>прирост в сопоставимых классах</span></div></a>
+      <a href="#plan"><em>…</em><div><b>План часов</b><span>до и после переноса</span></div></a>
+    </nav>
+
+    <section class="block" id="plan">
+      <div class="head"><div><h2>План часов повторения: до и после</h2>
+        <p class="lead">Час забираем у темы, которую освоили лучше всех, и отдаём самой трудной. Общее время не меняется.</p></div>
+        <button class="btn" id="replay" type="button">Показать перенос ещё раз</button></div>
+      <div id="plan-body"><div class="sk" style="height:360px"></div></div>
+    </section>
+   </div>
+
+   <div class="view" id="v-topics" hidden>
+    <div class="page-h"><h1>Темы</h1>
+      <p class="lead">Четыре цели типовой программы в порядке изучения: сколько учеников освоили каждую, какой прирост дают издания A и B и сколько часов повторения отведено. Откройте тему, чтобы увидеть всё по классам.</p></div>
+    <div class="tlist" id="topics-list"><div class="sk" style="height:240px"></div><div class="sk" style="height:240px"></div></div>
+    <section class="block" id="compare">
+      <div class="head"><div><h2>Какое издание учебника даёт больший прирост</h2>
+        <p class="lead">Прирост — итоговый балл минус входной. Сравниваем только классы с одним языком обучения и близкими входными баллами.</p></div></div>
+      <div class="tabs" id="goal-seg" role="group" aria-label="Цель обучения"></div>
+      <div id="compare-body"><div class="pairs"><div class="sk" style="height:300px"></div><div class="sk" style="height:300px"></div></div></div>
+    </section>
+   </div>
+
+   <div class="view" id="v-topic" hidden></div>
+
+   <div class="view" id="v-analysis" hidden>
+    <div class="page-h"><h1>Анализ</h1>
+      <p class="lead">Выберите тему и издание учебника слева и справа. Ниже — общий результат, итог с советом и план часов повторения, который можно поменять самому.</p></div>
+    <div class="an-grid">
+      <div class="an-col" data-side="0"><div class="an-pick"><label>Тема<select class="sel" data-k="goal"></select></label><label>Издание<select class="sel" data-k="ed"><option value="A">Издание A</option><option value="B">Издание B</option></select></label></div><div class="card an-card"></div></div>
+      <div class="an-col" data-side="1"><div class="an-pick"><label>Тема<select class="sel" data-k="goal"></select></label><label>Издание<select class="sel" data-k="ed"><option value="A">Издание A</option><option value="B">Издание B</option></select></label></div><div class="card an-card"></div></div>
+    </div>
+    <div class="card an-sum" id="an-sum"></div>
+    <div class="an-bottom">
+      <div class="an-advice" id="an-advice"></div>
+      <div class="card an-plan" id="an-plan"></div>
+    </div>
+   </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Данные: <a href="https://mindup-api.vercel.app/docs" target="_blank" rel="noopener">mindup-api.vercel.app</a>, синтетическая выборка по формату кейса 02 «Data-Driven Curriculum»</span>
+      <span>Выводы предварительные и не доказывают причинный эффект учебника</span>
+    </div>
+  </footer>
+  <script>window.LOCAL_DATA = {"compare_5.1.1.1.json": {"goal_code": "5.1.1.1", "pairs": [{"language": "ru", "A": {"classes": ["5A"], "n": 24, "hours": 5, "mean_gain": 13.5, "small_sample": false, "mean_pre": 68.6, "mean_post": 82.0, "mastery_share": 0.833, "gain_per_hour": 2.69}, "B": {"classes": ["5B"], "n": 22, "hours": 5, "mean_gain": 11.0, "small_sample": false, "mean_pre": 68.7, "mean_post": 79.8, "mastery_share": 0.909, "gain_per_hour": 2.21}, "pre_diff": 0.1, "comparable": true, "small_sample": false, "gain_diff_B_minus_A": -2.5, "note": ""}, {"language": "kz", "A": {"classes": ["5V"], "n": 20, "hours": 5, "mean_gain": 14.7, "small_sample": false, "mean_pre": 66.6, "mean_post": 81.2, "mastery_share": 1.0, "gain_per_hour": 2.93}, "B": {"classes": ["5G"], "n": 12, "hours": 5, "mean_gain": 11.5, "small_sample": true, "mean_pre": 64.3, "mean_post": 75.8, "mastery_share": 1.0, "gain_per_hour": 2.3}, "pre_diff": 2.3, "comparable": true, "small_sample": true, "gain_diff_B_minus_A": -3.2, "note": "малая выборка — вывод предварительный"}], "excluded_pairs": [], "max_pre_diff": 5, "summary": {"A": {"n": 44, "mean_gain": 14.0, "hours": 5.0, "mastery_share": 0.909}, "B": {"n": 34, "mean_gain": 11.2, "hours": 5.0, "mastery_share": 0.941}}, "conclusion": "В сопоставимых классах издание A даёт прирост больше на 2.8 балла (A: +14.0, B: +11.2) при близких часах (5.0 ч и 5.0 ч). Пар без малой выборки: 1 из 2."}, "compare_5.1.2.16.json": {"goal_code": "5.1.2.16", "pairs": [{"language": "ru", "A": {"classes": ["5A"], "n": 24, "hours": 4, "mean_gain": 8.8, "small_sample": false, "mean_pre": 36.9, "mean_post": 45.7, "mastery_share": 0.167, "gain_per_hour": 2.2}, "B": {"classes": ["5B"], "n": 22, "hours": 4, "mean_gain": 19.1, "small_sample": false, "mean_pre": 35.9, "mean_post": 55.0, "mastery_share": 0.409, "gain_per_hour": 4.78}, "pre_diff": 1.0, "comparable": true, "small_sample": false, "gain_diff_B_minus_A": 10.3, "note": ""}, {"language": "kz", "A": {"classes": ["5V"], "n": 20, "hours": 4, "mean_gain": 8.9, "small_sample": false, "mean_pre": 34.4, "mean_post": 43.4, "mastery_share": 0.15, "gain_per_hour": 2.24}, "B": {"classes": ["5G"], "n": 12, "hours": 3, "mean_gain": 19.5, "small_sample": true, "mean_pre": 34.3, "mean_post": 53.8, "mastery_share": 0.333, "gain_per_hour": 6.5}, "pre_diff": 0.1, "comparable": true, "small_sample": true, "gain_diff_B_minus_A": 10.6, "note": "малая выборка — вывод предварительный"}], "excluded_pairs": [], "max_pre_diff": 5, "summary": {"A": {"n": 44, "mean_gain": 8.8, "hours": 4.0, "mastery_share": 0.159}, "B": {"n": 34, "mean_gain": 19.2, "hours": 3.6, "mastery_share": 0.382}}, "conclusion": "В сопоставимых классах издание B даёт прирост больше на 10.4 балла (B: +19.2, A: +8.8) при близких часах (4.0 ч и 3.6 ч). Пар без малой выборки: 1 из 2."}, "compare_5.1.2.20.json": {"goal_code": "5.1.2.20", "pairs": [{"language": "ru", "A": {"classes": ["5A"], "n": 24, "hours": 4, "mean_gain": 13.1, "small_sample": false, "mean_pre": 54.8, "mean_post": 67.9, "mastery_share": 0.75, "gain_per_hour": 3.28}, "B": {"classes": ["5B"], "n": 22, "hours": 4, "mean_gain": 17.9, "small_sample": false, "mean_pre": 54.7, "mean_post": 72.5, "mastery_share": 0.909, "gain_per_hour": 4.47}, "pre_diff": 0.1, "comparable": true, "small_sample": false, "gain_diff_B_minus_A": 4.8, "note": ""}, {"language": "kz", "A": {"classes": ["5V"], "n": 20, "hours": 4, "mean_gain": 12.5, "small_sample": false, "mean_pre": 51.3, "mean_post": 63.8, "mastery_share": 0.6, "gain_per_hour": 3.12}, "B": {"classes": ["5G"], "n": 12, "hours": 4, "mean_gain": 16.3, "small_sample": true, "mean_pre": 50.2, "mean_post": 66.6, "mastery_share": 0.75, "gain_per_hour": 4.08}, "pre_diff": 1.1, "comparable": true, "small_sample": true, "gain_diff_B_minus_A": 3.8, "note": "малая выборка — вывод предварительный"}], "excluded_pairs": [], "max_pre_diff": 5, "summary": {"A": {"n": 44, "mean_gain": 12.8, "hours": 4.0, "mastery_share": 0.682}, "B": {"n": 34, "mean_gain": 17.3, "hours": 4.0, "mastery_share": 0.853}}, "conclusion": "В сопоставимых классах издание B даёт прирост больше на 4.5 балла (B: +17.3, A: +12.8) при близких часах (4.0 ч и 4.0 ч). Пар без малой выборки: 1 из 2."}, "compare_5.2.1.3.json": {"goal_code": "5.2.1.3", "pairs": [{"language": "ru", "A": {"classes": ["5A"], "n": 24, "hours": 4, "mean_gain": 13.4, "small_sample": false, "mean_pre": 53.0, "mean_post": 66.3, "mastery_share": 0.667, "gain_per_hour": 3.34}, "B": {"classes": ["5B"], "n": 22, "hours": 4, "mean_gain": 15.4, "small_sample": false, "mean_pre": 52.8, "mean_post": 68.2, "mastery_share": 0.636, "gain_per_hour": 3.84}, "pre_diff": 0.2, "comparable": true, "small_sample": false, "gain_diff_B_minus_A": 2.0, "note": ""}, {"language": "kz", "A": {"classes": ["5V"], "n": 20, "hours": 4, "mean_gain": 13.4, "small_sample": false, "mean_pre": 47.7, "mean_post": 61.1, "mastery_share": 0.5, "gain_per_hour": 3.35}, "B": {"classes": ["5G"], "n": 12, "hours": 4, "mean_gain": 13.9, "small_sample": true, "mean_pre": 47.0, "mean_post": 60.9, "mastery_share": 0.583, "gain_per_hour": 3.48}, "pre_diff": 0.7, "comparable": true, "small_sample": true, "gain_diff_B_minus_A": 0.5, "note": "малая выборка — вывод предварительный"}], "excluded_pairs": [], "max_pre_diff": 5, "summary": {"A": {"n": 44, "mean_gain": 13.4, "hours": 4.0, "mastery_share": 0.591}, "B": {"n": 34, "mean_gain": 14.9, "hours": 4.0, "mastery_share": 0.617}}, "conclusion": "В сопоставимых классах издание B даёт прирост больше на 1.5 балла (B: +14.9, A: +13.4) при близких часах (4.0 ч и 4.0 ч). Пар без малой выборки: 1 из 2."}, "goals.json": [{"goal_code": "5.1.1.1", "title": "Натуральные числа", "n": 78, "mastery_share": 0.923, "small_sample": false, "mastered": 72, "mean_pre": 67.5, "mean_post": 80.2, "mean_gain": 12.8, "by_class": [{"class": "5A", "language": "ru", "edition": "A", "n": 24, "mastery_share": 0.833, "small_sample": false}, {"class": "5B", "language": "ru", "edition": "B", "n": 22, "mastery_share": 0.909, "small_sample": false}, {"class": "5G", "language": "kz", "edition": "B", "n": 12, "mastery_share": 1.0, "small_sample": true}, {"class": "5V", "language": "kz", "edition": "A", "n": 20, "mastery_share": 1.0, "small_sample": false}], "is_hardest": false}, {"goal_code": "5.1.2.16", "title": "Сравнение обыкновенных дробей", "n": 78, "mastery_share": 0.256, "small_sample": false, "mastered": 20, "mean_pre": 35.6, "mean_post": 49.0, "mean_gain": 13.4, "by_class": [{"class": "5A", "language": "ru", "edition": "A", "n": 24, "mastery_share": 0.167, "small_sample": false}, {"class": "5B", "language": "ru", "edition": "B", "n": 22, "mastery_share": 0.409, "small_sample": false}, {"class": "5G", "language": "kz", "edition": "B", "n": 12, "mastery_share": 0.333, "small_sample": true}, {"class": "5V", "language": "kz", "edition": "A", "n": 20, "mastery_share": 0.15, "small_sample": false}], "is_hardest": true}, {"goal_code": "5.1.2.20", "title": "Десятичные дроби", "n": 78, "mastery_share": 0.756, "small_sample": false, "mastered": 59, "mean_pre": 53.2, "mean_post": 68.0, "mean_gain": 14.8, "by_class": [{"class": "5A", "language": "ru", "edition": "A", "n": 24, "mastery_share": 0.75, "small_sample": false}, {"class": "5B", "language": "ru", "edition": "B", "n": 22, "mastery_share": 0.909, "small_sample": false}, {"class": "5G", "language": "kz", "edition": "B", "n": 12, "mastery_share": 0.75, "small_sample": true}, {"class": "5V", "language": "kz", "edition": "A", "n": 20, "mastery_share": 0.6, "small_sample": false}], "is_hardest": false}, {"goal_code": "5.2.1.3", "title": "Простые уравнения", "n": 78, "mastery_share": 0.603, "small_sample": false, "mastered": 47, "mean_pre": 50.7, "mean_post": 64.7, "mean_gain": 14.0, "by_class": [{"class": "5A", "language": "ru", "edition": "A", "n": 24, "mastery_share": 0.667, "small_sample": false}, {"class": "5B", "language": "ru", "edition": "B", "n": 22, "mastery_share": 0.636, "small_sample": false}, {"class": "5G", "language": "kz", "edition": "B", "n": 12, "mastery_share": 0.583, "small_sample": true}, {"class": "5V", "language": "kz", "edition": "A", "n": 20, "mastery_share": 0.5, "small_sample": false}], "is_hardest": false}], "plan.json": {"before": {"5.1.1.1": 2, "5.1.2.16": 1, "5.1.2.20": 2, "5.2.1.3": 1}, "after": {"5.1.1.1": 1, "5.1.2.16": 2, "5.1.2.20": 2, "5.2.1.3": 1}, "moved": {"from": "5.1.1.1", "to": "5.1.2.16", "hours": 1}, "reason": "Переносим 1 ч повторения с темы 5.1.1.1 «Натуральные числа» на 5.1.2.16 «Сравнение обыкновенных дробей». Порог освоения (60 баллов) на 5.1.1.1 достигли 92% учеников (n=78), а на 5.1.2.16 — только 26% (n=78). На 5.1.1.1 остаётся 1 ч повторения. По данным, 1 час работы над 5.1.2.16 в среднем даёт около +3.5 балла, поэтому дополнительный час — это ориентировочно +3.5 балла. Общий объём повторения не меняется: 6 ч.", "total_hours": 6, "rows": [{"goal_code": "5.1.1.1", "title": "Натуральные числа", "mastery_share": 0.923, "n": 78, "before": 2, "after": 1}, {"goal_code": "5.1.2.16", "title": "Сравнение обыкновенных дробей", "mastery_share": 0.256, "n": 78, "before": 1, "after": 2}, {"goal_code": "5.1.2.20", "title": "Десятичные дроби", "mastery_share": 0.756, "n": 78, "before": 2, "after": 2}, {"goal_code": "5.2.1.3", "title": "Простые уравнения", "mastery_share": 0.603, "n": 78, "before": 1, "after": 1}], "evidence": {"from_mastery_share": 0.923, "to_mastery_share": 0.256, "from_n": 78, "to_n": 78, "to_gain_per_hour": 3.48, "expected_extra_gain": 3.5}}};</script>
+  <script>
+  {
+    const API = 'https://mindup-api.vercel.app';
+    const LOCAL = 'data/';
+    const FOCUS = '5.1.2.16';
+    const THRESHOLD = 60;          // порог освоения в API (analytics.MASTERY_THRESHOLD)
+    const LANG = { ru: 'Русский язык', kz: 'Казахский язык' };
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const pct = (x) => Math.round(x * 100) + '%';
+    const n1 = (x) => (Math.round(x * 10) / 10).toFixed(1).replace('.', ',').replace(',0', '');
+    const sgn = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + n1(Math.abs(x));
+    const hrs = (x) => n1(x) + ' ч';
+    // число плавно меняется от прежнего значения к новому, формат текста сохраняется
+    const tween = (el, from) => {
+      const txt = el.textContent, m = txt.match(/[−+-]?\d+(?:,\d+)?/);
+      if (!m || !isFinite(from)) return;
+      const to = parseFloat(m[0].replace('−', '-').replace(',', '.')), dec = m[0].includes(',') ? 1 : 0, t0 = performance.now();
+      const fmt = (v) => txt.replace(m[0], (v > 0 && /^[+]/.test(m[0]) ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(dec).replace('.', ','));
+      const step = (t) => { const k = Math.min(1, (t - t0) / 800), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); else el.textContent = txt; };
+      requestAnimationFrame(step);
+    };
+    // отрезки линии: ширина пропорциональна часам, scale — сколько часов занимает вся линия
+    const segW = (h, scale) => h > 0 ? 'calc(' + (h / scale * 100) + '% - 3px)' : '0px';
+    const seg = (h, cls, scale) => h > 0 ? '<i class="seg ' + cls + '" style="width:' + segW(h, scale) + '"></i>' : '';
+    // линия «после»: одна синяя линия; если часы поменялись, она плавно растёт или укорачивается от прежней длины
+    const hourLine = (r, isFrom, isTo, scale) => '<i class="seg base"' + (r.after !== r.before ? ' data-from="' + segW(r.before, scale) + '"' : '') + ' style="width:' + segW(r.after, scale) + '"></i>';
+    const growLines = (root, delay = 0) => root.querySelectorAll('.seg[data-from]').forEach((el, i) => {
+      el.getAnimations().forEach((x) => x.cancel());
+      el.animate([{ width: el.dataset.from }, { width: el.style.width }], { duration: 1300, delay: delay + i * 120, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'backwards' });
+    });
+
+    // ---------- загрузка: живой API, запасной вариант — локальные копии ----------
+    let source = 'api';
+    const getJSON = async (url, ms = 9000) => {
+      const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
+      try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+      finally { clearTimeout(t); }
+    };
+    const fetchBoth = async (apiPath, localFile) => {
+      try { return await getJSON(API + apiPath); }
+      catch (e) {
+        if (!localFile) throw e;
+        // в Dashboard.html копии данных зашиты в страницу, в frontend/ лежат рядом в data/
+        const d = (window.LOCAL_DATA && window.LOCAL_DATA[localFile]) || await getJSON(LOCAL + localFile, 5000);
+        source = 'local'; return d;
+      }
+    };
+
+    const state = { goals: null, plan: null, compare: {}, goal: FOCUS };
+
+    const setSource = () => {
+      const el = $('src');
+      el.classList.toggle('live', source === 'api'); el.classList.toggle('local', source === 'local');
+      $('src-t').textContent = source === 'api' ? 'Живые данные API' : 'API недоступен — локальная копия';
+    };
+    const errBox = (where, msg, retry) => {
+      where.innerHTML = '<div class="err" role="alert"><span>' + esc(msg) + '</span><button class="btn" type="button">Повторить</button></div>';
+      where.querySelector('button').addEventListener('click', retry);
+    };
+
+    // ---------- первый экран: вывод и парящая карточка с переносом часа ----------
+    const renderTop = () => {
+      const g = state.goals, p = state.plan, c = state.compare[FOCUS];
+      if (!g || !p) return;
+      const hard = g.find((x) => x.is_hardest) || g.reduce((a, b) => (a.mastery_share < b.mastery_share ? a : b));
+      const to = p.rows.find((r) => r.goal_code === p.moved.to), from = p.rows.find((r) => r.goal_code === p.moved.from);
+      const s = c && c.summary && c.summary.A && c.summary.B ? c.summary : null;
+      const w = s ? (s.B.mean_gain >= s.A.mean_gain ? 'B' : 'A') : '', l = w === 'B' ? 'A' : 'B';
+      $('finding').textContent = 'Самую трудную тему освоили только ' + pct(hard.mastery_share) + '. Переносим туда час повторения.';
+      $('hero-lead').textContent = '«' + to.title + '» (' + to.goal_code + '). ' + (s
+        ? 'В сопоставимых классах издание ' + w + ' даёт по ней прирост ' + sgn(s[w].mean_gain) + ' балла против ' + sgn(s[l].mean_gain) + ' у издания ' + l + '. Час берём у «' + from.title + '»: её освоили ' + pct(from.mastery_share) + '.'
+        : 'Час берём у «' + from.title + '»: её освоили ' + pct(from.mastery_share) + '. Всего часов повторения по-прежнему ' + p.total_hours + '.') + ' Данные синтетические.';
+      const hmax = Math.max(from.before, from.after, to.before, to.after);
+      const row = (r, isFrom) => '<div class="brow"><b>' + esc(r.title) + '</b><small>освоили ' + esc(pct(r.mastery_share)) + ', n = ' + esc(r.n) + '; было ' + esc(r.before) + ' ч, станет ' + esc(r.after) + ' ч</small>' +
+        '<div class="track">' + hourLine(r, isFrom, !isFrom, hmax) + '</div></div>';
+      $('stage').innerHTML =
+        '<div class="board" title="Наведите, чтобы увидеть перенос ещё раз"><h3>Перенос часа повторения</h3><p>Всего часов: ' + esc(p.total_hours) + ' до и ' + esc(p.total_hours) + ' после</p>' +
+          row(from, true) + row(to, false) +
+          '<div class="verdict"><b>+' + esc(p.moved.hours) + ' ч</b><span>на самую трудную тему; ожидаем около ' + esc(sgn((p.evidence || {}).expected_extra_gain || 0)) + ' балла</span></div></div>' +
+        '<div class="note n1"><span class="ic">!</span><span>Освоили ' + esc(pct(hard.mastery_share)) + '<small>цель ' + esc(hard.goal_code) + ', n = ' + esc(hard.n) + '</small></span></div>' +
+        (s ? '<div class="note n2"><span class="ic">' + w + '</span><span>Издание ' + w + ': ' + esc(sgn(s[w].mean_gain)) + '<small>против ' + esc(sgn(s[l].mean_gain)) + ' у издания ' + l + '</small></span></div>' : '');
+      // полоса разделов с ключевыми цифрами
+      const sp = $('steps').querySelectorAll('span'), em = $('steps').querySelectorAll('em');
+      em[0].textContent = pct(hard.mastery_share);
+      sp[0].innerHTML = 'освоили самую трудную тему: <strong>' + esc(hard.title) + '</strong>';
+      if (s) { em[1].textContent = sgn(s[w].mean_gain - s[l].mean_gain); sp[1].innerHTML = 'балла прироста у издания <strong>' + w + '</strong> по трудной теме'; }
+      else { em[1].textContent = 'A/B'; }
+      em[2].textContent = '+' + p.moved.hours + ' ч';
+      sp[2].innerHTML = 'на самую трудную тему, всего <strong>' + esc(p.total_hours) + ' ч</strong> повторения';
+      loopHero();
+    };
+    // линия трудной темы плавно удлиняется, линия темы-донора укорачивается: после загрузки и по наведению
+    let heroBusy = false;
+    const flyHero = () => {
+      if (heroBusy) return;
+      heroBusy = true; growLines($('stage'));
+      setTimeout(() => { heroBusy = false; }, 1500);
+    };
+    const loopHero = () => {
+      setTimeout(flyHero, 1500);
+      const board = $('stage').querySelector('.board');
+      if (board) board.addEventListener('pointerenter', flyHero);
+    };
+
+    // ---------- 2. сравнение изданий ----------
+    const renderSeg = () => {
+      const g = state.goals || [];
+      $('goal-seg').innerHTML = g.map((x) => '<button type="button" data-g="' + esc(x.goal_code) + '" aria-pressed="' + (x.goal_code === state.goal) + '">' + esc(x.title) + '<small>' + esc(x.goal_code) + '</small></button>').join('');
+      $('goal-seg').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { state.goal = b.dataset.g; renderSeg(); loadCompare(); }));
+    };
+    const side = (ed, s, win, max) => '<div class="ed' + (win ? ' win' : '') + '"><div class="ed-h"><span>Издание ' + ed + ', класс ' + esc((s.classes || []).join(', ')) + '</span><strong>' + esc(sgn(s.mean_gain)) + '</strong></div>' +
+      '<div class="bar2" role="img" aria-label="Прирост издания ' + ed + ': ' + esc(sgn(s.mean_gain)) + ' балла"><i style="width:' + Math.max(2, Math.min(100, s.mean_gain / max * 100)) + '%"></i></div>' +
+      '<small>' + esc(hrs(s.hours)) + ' на тему, n = ' + esc(s.n) + (s.small_sample ? ' (мало данных)' : '') + '; средний балл ' + esc(n1(s.mean_pre)) + ' → ' + esc(n1(s.mean_post)) + '; освоили ' + esc(pct(s.mastery_share)) + '</small></div>';
+    const pairCard = (p, max) => {
+      const winB = p.B.mean_gain >= p.A.mean_gain;
+      return '<article class="card pair"><div class="pair-h"><h3>' + esc(LANG[p.language] || p.language) + '</h3><span>входные баллы отличаются на ' + esc(n1(p.pre_diff)) + '</span></div>' +
+        side('A', p.A, !winB, max) + side('B', p.B, winB, max) +
+        '<div class="diff"><span>Разница B − A</span><b>' + esc(sgn(p.gain_diff_B_minus_A)) + ' балла</b></div>' +
+        (p.small_sample || p.note ? '<div class="warn" role="note"><span class="ic">!</span><span>' + esc(p.note || 'малая выборка — вывод предварительный') + '</span></div>' : '') +
+      '</article>';
+    };
+    const renderCompare = () => {
+      const c = state.compare[state.goal], body = $('compare-body');
+      if (!c) return;
+      // запоминаем прежние полоски и числа, чтобы при смене темы они перетекли к новым значениям
+      const prevW = [...body.querySelectorAll('.bar2 i')].map((i) => i.style.width);
+      const prevN = [...body.querySelectorAll('.ed-h strong, .diff b')].map((e) => parseFloat(e.textContent.replace('−', '-').replace(',', '.')));
+      body.classList.remove('busy');
+      if (!c.pairs || !c.pairs.length) { body.innerHTML = '<p class="empty">По этой цели нет сопоставимых пар классов.</p>'; return; }
+      const max = Math.max(...c.pairs.flatMap((p) => [p.A.mean_gain, p.B.mean_gain]), 1) * 1.1;
+      let h = '<div class="pairs">' + c.pairs.map((p) => pairCard(p, max)).join('') + '</div>';
+      if (c.conclusion) h += '<div class="say"><p>' + esc(c.conclusion) + '</p></div>';
+      if (c.excluded_pairs && c.excluded_pairs.length) h += '<p class="muted">Не сравниваем: ' + c.excluded_pairs.map((p) => esc(LANG[p.language] || p.language) + ' — ' + esc(p.note)).join('; ') + '.</p>';
+      body.innerHTML = h;
+      const bars = [...body.querySelectorAll('.bar2 i')];
+      if (prevW.length === bars.length) {
+        body.classList.add('morph');
+        bars.forEach((i, k) => { const w = i.style.width; i.style.width = prevW[k]; requestAnimationFrame(() => requestAnimationFrame(() => { i.style.width = w; })); });
+        [...body.querySelectorAll('.ed-h strong, .diff b')].forEach((e, k) => tween(e, prevN[k]));
+      }
+    };
+    const loadCompare = async () => {
+      const goal = state.goal, body = $('compare-body');
+      if (state.compare[goal]) return renderCompare();
+      if (body.querySelector('.pair')) body.classList.add('busy');
+      else body.innerHTML = '<div class="pairs"><div class="sk" style="height:300px"></div><div class="sk" style="height:300px"></div></div>';
+      try {
+        state.compare[goal] = await fetchBoth('/api/compare?goal=' + encodeURIComponent(goal), 'compare_' + goal + '.json');
+        setSource();
+        if (state.goal === goal) renderCompare();
+        if (goal === FOCUS) renderTop();
+      } catch (e) {
+        body.classList.remove('busy');
+        errBox(body, 'Не удалось загрузить сравнение по этой теме. Проверьте интернет и нажмите «Повторить».', loadCompare);
+      }
+    };
+
+    // ---------- 3. план часов ----------
+    // две линии на тему: «До» и «После»; линия «После» плавно меняет длину, если часы поменялись
+    const planLines = (r, p, scale) => {
+      const isTo = r.goal_code === p.moved.to, isFrom = r.goal_code === p.moved.from;
+      return '<div class="lines">' +
+        '<div class="ln before"><span>До</span><div class="track"><div class="fill">' + seg(r.before, 'base', scale) + '</div></div><em>' + esc(r.before) + ' ч</em></div>' +
+        '<div class="ln after"><span>После</span><div class="track"><div class="fill">' + hourLine(r, isFrom, isTo, scale) + '</div></div><em>' + esc(r.after) + ' ч</em></div></div>';
+    };
+    const planScale = (p) => Math.max(...p.rows.flatMap((r) => [r.before, r.after])) + 1;
+    const renderPlan = () => {
+      const p = state.plan, body = $('plan-body');
+      if (!p || !p.rows) { body.innerHTML = '<p class="empty">Нет плана часов.</p>'; return; }
+      const from = p.rows.find((r) => r.goal_code === p.moved.from), to = p.rows.find((r) => r.goal_code === p.moved.to);
+      const sumB = p.rows.reduce((s, r) => s + r.before, 0), sumA = p.rows.reduce((s, r) => s + r.after, 0);
+      const ev = p.evidence || {}, scale = planScale(p);
+      let h = '<div class="card"><div class="prow headr"><span>Тема и доля освоивших</span><span>Часы повторения</span><span>Изменение</span></div>' +
+        p.rows.map((r, i) => {
+          const d = r.after - r.before;
+          return '<div class="prow" data-code="' + esc(r.goal_code) + '" style="--i:' + i + '"><div><b><a href="#/topic/' + esc(r.goal_code) + '">' + esc(r.title) + '</a></b><span class="pm">' + esc(r.goal_code) + ', освоили ' + esc(pct(r.mastery_share)) + ', n = ' + esc(r.n) + '</span></div>' +
+            planLines(r, p, scale) +
+            '<div class="delta ' + (d > 0 ? 'up' : d < 0 ? 'down' : 'same') + '">' + (d > 0 ? '+' + d + ' ч' : d < 0 ? '−' + (-d) + ' ч' : 'без изменений') + '</div></div>';
+        }).join('') +
+        '<div class="totals"><span>Итого часов повторения</span><span>' + esc(sumB) + ' ч до и ' + esc(sumA) + ' ч после</span><span class="delta same">' + (sumA === sumB ? 'не меняется' : sgn(sumA - sumB) + ' ч') + '</span></div></div>';
+      h += '<div class="why"><div class="whyt"><h3>Почему</h3><p id="why-text">' + esc(p.reason) + '</p>' +
+        '<div class="ai-row"><button class="btn main" id="ai-btn" type="button">Объяснить подробнее</button><span class="ai-tag" id="ai-tag">Кратко</span><span class="ai-note" id="ai-note"></span></div></div><div class="ev">' +
+        (ev.from_mastery_share != null ? '<div class="from"><b>' + esc(pct(ev.from_mastery_share)) + '</b><span>освоили «' + esc(from ? from.title : '') + '», n = ' + esc(ev.from_n) + '</span></div>' : '') +
+        (ev.to_mastery_share != null ? '<div class="to"><b>' + esc(pct(ev.to_mastery_share)) + '</b><span>освоили «' + esc(to ? to.title : '') + '», n = ' + esc(ev.to_n) + '</span></div>' : '') +
+        (ev.to_gain_per_hour != null ? '<div><b>' + esc(sgn(ev.to_gain_per_hour)) + '</b><span>балла в среднем за 1 час по этой теме</span></div>' : '') +
+        (ev.expected_extra_gain != null ? '<div><b>≈ ' + esc(sgn(ev.expected_extra_gain)) + '</b><span>балла ожидаем от доп. часа (линейное допущение)</span></div>' : '') +
+      '</div></div>';
+      body.innerHTML = h;
+      $('ai-btn').onclick = explain;
+      planIO.observe(body);
+    };
+    const LANG_IN = { ru: 'с русским языком обучения', kz: 'с казахским языком обучения' };
+    const buildExplain = (p, c) => {
+      const rows = p.rows, ev = p.evidence || {};
+      const frm = rows.find((r) => r.goal_code === p.moved.from), to = rows.find((r) => r.goal_code === p.moved.to);
+      const best = frm.mastery_share >= Math.max(...rows.map((r) => r.mastery_share)) ? ' — лучше всего освоенная тема' : '';
+      const out = [
+        'Переносим ' + p.moved.hours + ' ч повторения с темы «' + frm.title + '» (' + frm.goal_code + ') на тему «' + to.title + '» (' + to.goal_code + ').',
+        'Порог ' + THRESHOLD + ' баллов по первой теме достигли ' + pct(frm.mastery_share) + ' учеников (n = ' + frm.n + ')' + best +
+          ', а по второй только ' + pct(to.mastery_share) + ' (n = ' + to.n + ') — это самая трудная тема.'
+      ];
+      const s = c && c.summary;
+      if (s && s.A && s.B) {
+        const d = s.B.mean_gain - s.A.mean_gain, bt = d > 0 ? 'B' : 'A', wr = d > 0 ? 'A' : 'B';
+        out.push('По этой теме издание ' + bt + ' даёт прирост больше на ' + n1(Math.abs(d)) + ' балла (+' + n1(s[bt].mean_gain) + ' против +' + n1(s[wr].mean_gain) +
+          ') при близком числе часов (A: ' + n1(s.A.hours) + ' ч, B: ' + n1(s.B.hours) + ' ч), поэтому стоит посмотреть, как тема объясняется в издании ' + bt + '.');
+      }
+      ((c && c.pairs) || []).filter((x) => x.small_sample).forEach((x) => {
+        out.push('В классах ' + (LANG_IN[x.language] || x.language) + ' одна из групп маленькая (n = ' + Math.min(x.A.n, x.B.n) + '), поэтому вывод по ним предварительный.');
+      });
+      if (c && c.excluded_pairs && c.excluded_pairs.length) out.push('Несопоставимых пар исключено: ' + c.excluded_pairs.length + '.');
+      if (ev.expected_extra_gain != null) {
+        out.push('Дополнительный час по трудной теме ориентировочно даёт +' + n1(ev.expected_extra_gain) + ' балла (линейное допущение), на «' + frm.title +
+          '» остаётся ' + frm.after + ' ч, а всего часов повторения по-прежнему ' + p.total_hours + '.');
+      }
+      out.push('Данные синтетические, поэтому это оценка для обсуждения, а не окончательный вывод.');
+      return out.join(' ');
+    };
+    // смена текста: блок плавно меняет высоту, а не прыгает
+    const smoothText = (el, text) => {
+      const box = el.parentElement, h0 = box.offsetHeight;
+      el.textContent = text;
+      const h1 = box.offsetHeight;
+      if (h0 !== h1) box.animate([{ height: h0 + 'px', overflow: 'hidden' }, { height: h1 + 'px', overflow: 'hidden' }], { duration: 450, easing: 'cubic-bezier(.16,1,.3,1)' });
+    };
+    const explain = async () => {
+      const btn = $('ai-btn'), out = $('why-text'), tag = $('ai-tag'), note = $('ai-note');
+      const p = state.plan, goal = p.moved.to;
+      btn.disabled = true;
+      let c = state.compare[goal];
+      if (!c) { try { c = state.compare[goal] = await fetchBoth('/api/compare?goal=' + encodeURIComponent(goal), 'compare_' + goal + '.json'); } catch (e) { c = null; } }
+      out.classList.add('swap');
+      setTimeout(() => {
+        smoothText(out, buildExplain(p, c));
+        out.classList.remove('swap');
+        tag.className = 'ai-tag ai'; tag.textContent = 'Подробно';
+        note.textContent = 'Текст собран из чисел плана и сравнения изданий, ничего не придумано.' + (c ? '' : ' Сравнение изданий сейчас не загрузилось.');
+        btn.disabled = false; btn.textContent = 'Коротко';
+        btn.onclick = () => { smoothText(out, p.reason); tag.className = 'ai-tag'; tag.textContent = 'Кратко'; note.textContent = ''; btn.textContent = 'Объяснить подробнее'; btn.onclick = explain; };
+      }, 250);
+    };
+    // изменение часов в плане: синяя линия плавно растёт у трудной темы и укорачивается у темы-донора
+    const flyHour = (delay = 300) => growLines($('plan-body'), delay);
+    // линии плана растут, когда план впервые попадает на экран, затем перелетает час
+    const planIO = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('shown'); flyHour(900); planIO.unobserve(e.target); } }), { threshold: .3 });
+    $('replay').addEventListener('click', () => { $('plan').scrollIntoView({ block: 'start' }); setTimeout(() => flyHour(0), 400); });
+
+    // ---------- раздел «Темы» ----------
+    const goalBy = (code) => (state.goals || []).find((x) => x.goal_code === code);
+    const planRow = (code) => state.plan && state.plan.rows ? state.plan.rows.find((r) => r.goal_code === code) : null;
+    const flags = (x) => (x.is_hardest ? '<span class="flag hot">самая трудная</span>' : '') + (x.small_sample ? '<span class="flag warn">мало данных</span>' : '');
+    const tEds = (code) => {
+      const c = state.compare[code], s = c && c.summary;
+      if (!s || !s.A || !s.B) return '<div class="teds"><div class="sk" style="height:58px"></div></div>';
+      const max = Math.max(s.A.mean_gain, s.B.mean_gain, 1) * 1.1, w = s.B.mean_gain >= s.A.mean_gain ? 'B' : 'A';
+      return '<div class="teds"><small>Прирост по изданиям учебника</small>' + ['A', 'B'].map((e) => '<div class="ted' + (e === w ? ' win' : '') + '"><span>Издание ' + e + '</span><div class="bar2"><i style="width:' + Math.max(3, s[e].mean_gain / max * 100) + '%"></i></div><b>' + esc(sgn(s[e].mean_gain)) + '</b></div>').join('') + '</div>';
+    };
+    const renderTopics = () => {
+      const g = state.goals, list = $('topics-list');
+      if (!g || !g.length) { list.innerHTML = '<p class="empty">Нет данных по целям.</p>'; return; }
+      list.innerHTML = g.map((x) => {
+        const r = planRow(x.goal_code);
+        return '<a class="card tcard' + (x.is_hardest ? ' hard' : '') + '" href="#/topic/' + esc(x.goal_code) + '">' +
+          '<div class="top"><div><code>' + esc(x.goal_code) + '</code><h3>' + esc(x.title) + '</h3></div><div class="big">' + esc(pct(x.mastery_share)) + '</div></div>' +
+          '<div class="mini" role="img" aria-label="Освоили ' + esc(pct(x.mastery_share)) + '"><i style="width:' + (x.mastery_share * 100) + '%"></i></div>' +
+          '<div class="facts"><span>Освоили <b>' + esc(x.mastered ?? Math.round(x.mastery_share * x.n)) + ' из ' + esc(x.n) + '</b></span><span>Прирост <b>' + esc(sgn(x.mean_gain)) + '</b></span>' +
+            (r ? '<span>Повторение <b>' + esc(r.before) + ' ч' + (r.after !== r.before ? ' → ' + esc(r.after) + ' ч' : '') + '</b></span>' : '') + flags(x) + '</div>' +
+          tEds(x.goal_code) +
+          '<span class="open">Открыть тему</span></a>';
+      }).join('');
+    };
+
+    // ---------- страница одной темы ----------
+    const LANG_S = { ru: 'рус.', kz: 'каз.' };
+    const backLink = '<a class="back" href="#/topics"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Все темы</a>';
+    const planNote = (code) => {
+      const p = state.plan, r = planRow(code);
+      if (!p || !r) return '';
+      const from = planRow(p.moved.from), to = planRow(p.moved.to), ev = p.evidence || {};
+      if (code === p.moved.to) return 'Сюда переносим ' + p.moved.hours + ' ч повторения с темы «' + from.title + '»: её освоили ' + pct(from.mastery_share) + ', а эту только ' + pct(r.mastery_share) + '.' + (ev.expected_extra_gain != null ? ' Ожидаем около ' + sgn(ev.expected_extra_gain) + ' балла (линейное допущение).' : '');
+      if (code === p.moved.from) return 'Отсюда забираем ' + p.moved.hours + ' ч на тему «' + to.title + '»: эту тему освоили ' + pct(r.mastery_share) + ', а ту только ' + pct(to.mastery_share) + '. Остаётся ' + r.after + ' ч повторения.';
+      return 'Часы повторения по этой теме не меняются: ' + r.before + ' ч. Всего часов повторения ' + p.total_hours + '.';
+    };
+    const renderTopic = (code) => {
+      const v = $('v-topic'), g = state.goals;
+      if (!g) { v.innerHTML = backLink + '<div class="page-h"><div class="sk" style="height:120px"></div></div><div class="sk" style="height:320px"></div>'; return; }
+      const x = goalBy(code);
+      if (!x) { v.innerHTML = backLink + '<div class="page-h"><h1>Тема не найдена</h1><p class="lead">Цели с кодом ' + esc(code) + ' нет в данных.</p></div>'; return; }
+      const i = g.indexOf(x), prev = g[i - 1], next = g[i + 1], r = planRow(code), p = state.plan;
+      const order = { ru: 0, kz: 1 };
+      const cls = [...(x.by_class || [])].sort((a, b) => (order[a.language] ?? 9) - (order[b.language] ?? 9) || String(a.edition).localeCompare(b.edition));
+      v.innerHTML = backLink +
+        '<div class="page-h"><div class="gname"><code>' + esc(x.goal_code) + '</code>' + flags(x) + '</div><h1>' + esc(x.title) + '</h1>' +
+          '<p class="lead">Итоговая диагностика по этой цели: сколько учеников освоили тему, как вырос балл, как отличаются классы и издания учебника.</p></div>' +
+        '<div class="card"><div class="kpis">' +
+          '<div' + (x.is_hardest ? ' class="bad"' : '') + '><b>' + esc(pct(x.mastery_share)) + '</b><span>освоили, ' + esc(x.mastered ?? Math.round(x.mastery_share * x.n)) + ' из ' + esc(x.n) + ' учеников</span></div>' +
+          '<div><b>' + esc(n1(x.mean_pre)) + ' → ' + esc(n1(x.mean_post)) + '</b><span>средний балл: входной и итоговый</span></div>' +
+          '<div><b>' + esc(sgn(x.mean_gain)) + '</b><span>средний прирост, баллов</span></div>' +
+          (r ? '<div><b>' + esc(r.before) + (r.after !== r.before ? ' → ' + esc(r.after) : '') + ' ч</b><span>часы повторения' + (r.after !== r.before ? ', до и после переноса' : '') + '</span></div>' : '') +
+        '</div></div>' +
+        '<section class="block"><div class="head"><div><h2>Результаты по классам</h2><p class="lead">Доля освоивших в каждом классе. Порог — 60 баллов на итоговой диагностике.</p></div></div>' +
+          '<div class="card">' + cls.map((c) => '<div class="crow"><div><b>Класс ' + esc(c.class) + '</b><small>издание ' + esc(c.edition) + ', ' + esc(LANG_S[c.language] || c.language) + ', n = ' + esc(c.n) + (c.small_sample ? ', мало данных' : '') + '</small></div>' +
+            '<div class="bar2" role="img" aria-label="Класс ' + esc(c.class) + ': освоили ' + esc(pct(c.mastery_share)) + '"><i style="width:' + Math.max(1, c.mastery_share * 100) + '%"></i></div><strong>' + esc(pct(c.mastery_share)) + '</strong></div>').join('') + '</div></section>' +
+        '<section class="block"><div class="head"><div><h2>Какое издание даёт больший прирост</h2><p class="lead">Только классы с одним языком обучения и близкими входными баллами.</p></div></div>' +
+          '<div id="t-compare"><div class="pairs"><div class="sk" style="height:300px"></div><div class="sk" style="height:300px"></div></div></div></section>' +
+        (r && p ? '<section class="block"><div class="head"><div><h2>Часы повторения</h2></div></div><div class="card tplan" id="t-plan">' + planLines(r, p, planScale(p)) + '<p>' + esc(planNote(code)) + '</p></div></section>' : '') +
+        '<nav class="pager" aria-label="Соседние темы">' +
+          (prev ? '<a class="prev" href="#/topic/' + esc(prev.goal_code) + '"><small>Предыдущая тема</small><b>' + esc(prev.title) + '</b></a>' : '') +
+          (next ? '<a class="next" href="#/topic/' + esc(next.goal_code) + '"><small>Следующая тема</small><b>' + esc(next.title) + '</b></a>' : '') + '</nav>';
+      setTimeout(() => { const tp = $('t-plan'); if (tp) { tp.classList.add('shown'); growLines(tp, 900); } }, 450);
+      loadTopicCompare(code);
+    };
+    const renderTopicCompare = (code) => {
+      const box = $('t-compare'), c = state.compare[code];
+      if (!box || !c || route.code !== code) return;
+      if (!c.pairs || !c.pairs.length) { box.innerHTML = '<p class="empty">По этой цели нет сопоставимых пар классов.</p>'; return; }
+      const max = Math.max(...c.pairs.flatMap((p) => [p.A.mean_gain, p.B.mean_gain]), 1) * 1.1;
+      box.innerHTML = '<div class="pairs">' + c.pairs.map((p) => pairCard(p, max)).join('') + '</div>' +
+        (c.conclusion ? '<div class="say"><p>' + esc(c.conclusion) + '</p></div>' : '') +
+        (c.excluded_pairs && c.excluded_pairs.length ? '<p class="muted">Не сравниваем: ' + c.excluded_pairs.map((p) => esc(LANG[p.language] || p.language) + ' — ' + esc(p.note)).join('; ') + '.</p>' : '');
+    };
+    const loadTopicCompare = async (code) => {
+      if (state.compare[code]) return renderTopicCompare(code);
+      try {
+        state.compare[code] = await fetchBoth('/api/compare?goal=' + encodeURIComponent(code), 'compare_' + code + '.json');
+        setSource(); renderTopicCompare(code);
+      } catch (e) {
+        const box = $('t-compare');
+        if (box && route.code === code) errBox(box, 'Не удалось загрузить сравнение изданий по этой теме. Проверьте интернет и нажмите «Повторить».', () => loadTopicCompare(code));
+      }
+    };
+
+    // ---------- раздел «Анализ»: две выборки «тема + издание», итог и свой план часов ----------
+    const AN = { pick: [{ goal: FOCUS, ed: 'A' }, { goal: FOCUS, ed: 'B' }], draft: null, wired: false };
+    const edStats = (code, ed) => {
+      const c = state.compare[code], x = goalBy(code);
+      if (!c || !c.summary || !c.summary[ed]) return null;
+      const s = c.summary[ed], sides = (c.pairs || []).map((p) => Object.assign({ language: p.language }, p[ed]));
+      const nn = sides.reduce((a, v) => a + v.n, 0) || 1;
+      return { code, ed, title: x ? x.title : code, goal: x, n: s.n, gain: s.mean_gain, hours: s.hours, mastery: s.mastery_share,
+        pre: sides.reduce((a, v) => a + v.mean_pre * v.n, 0) / nn, post: sides.reduce((a, v) => a + v.mean_post * v.n, 0) / nn,
+        gph: s.hours ? s.mean_gain / s.hours : null, sides, small: sides.some((v) => v.small_sample) };
+    };
+    const topicGph = (code) => {
+      const c = state.compare[code]; if (!c || !c.summary || !c.summary.A || !c.summary.B) return null;
+      const { A, B } = c.summary, n = A.n + B.n;
+      return ((A.mean_gain * A.n + B.mean_gain * B.n) / n) / ((A.hours * A.n + B.hours * B.n) / n);
+    };
+    const anCard = (st) => {
+      if (!st) return '<p class="empty">Нет данных по этому изданию.</p>';
+      const max = Math.max(...st.sides.map((v) => v.mean_gain), 1) * 1.15;
+      return '<div><h3>' + esc(st.title) + '</h3><div class="sub">' + esc(st.code) + ', издание ' + esc(st.ed) + ', n = ' + esc(st.n) + (st.small ? ', есть группа с малой выборкой' : '') + '</div></div>' +
+        '<div class="an-kpi"><div class="hi"><b>' + esc(sgn(st.gain)) + '</b><span>средний прирост, баллов</span></div>' +
+          '<div' + (st.mastery < .6 ? ' class="bad"' : '') + '><b>' + esc(pct(st.mastery)) + '</b><span>освоили (порог 60)</span></div>' +
+          '<div><b>' + esc(n1(st.pre)) + ' → ' + esc(n1(st.post)) + '</b><span>средний балл: входной и итоговый</span></div>' +
+          '<div><b>' + esc(hrs(st.hours)) + '</b><span>на тему; ' + (st.gph != null ? esc(sgn(st.gph)) + ' балла за 1 ч' : '') + '</span></div></div>' +
+        '<div class="an-lang">' + st.sides.map((v) => '<div class="r"><span>' + esc(LANG[v.language] || v.language) + ', класс ' + esc((v.classes || []).join(', ')) + '</span><strong>' + esc(sgn(v.mean_gain)) + '</strong>' +
+          '<div class="bar2" style="grid-column:1/-1"><i style="width:' + Math.max(2, v.mean_gain / max * 100) + '%"></i></div><small>n = ' + esc(v.n) + (v.small_sample ? ', мало данных' : '') + '; освоили ' + esc(pct(v.mastery_share)) + '</small></div>').join('') + '</div>';
+    };
+    const anLabel = (st) => (st.code === AN.pick[0].goal && st.code === AN.pick[1].goal ? '' : st.title + ', ') + 'изд. ' + st.ed;
+    // квадратики тем под выбором: текущая тема раскрыта в большую карточку, её место — пунктирная ячейка
+    const anCols = () => $('v-analysis').querySelectorAll('.an-col');
+    const fadeIn = (el, dy = 8) => el.animate([{ opacity: 0, transform: 'translateY(' + dy + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
+    const stagger = (card) => [...card.children].forEach((ch, k) => ch.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: k * 70, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
+    const renderAnCard = (i) => {
+      const col = anCols()[i], pk = AN.pick[i];
+      col.querySelector('[data-k=goal]').value = pk.goal; col.querySelector('[data-k=ed]').value = pk.ed;
+      col.querySelector('.an-card').innerHTML = state.compare[pk.goal] ? anCard(edStats(pk.goal, pk.ed)) : '<div class="sk" style="height:320px"></div>';
+    };
+    // смена темы: карточка сжимается в маленький квадрат и уходит влево,
+    // новая въезжает справа маленьким квадратом и вырастает на её место
+    const flyCopy = (card, r) => {
+      const el = card.cloneNode(true);
+      el.classList.add('an-fly'); el.style.visibility = 'visible';
+      Object.assign(el.style, { top: r.top + 'px', left: r.left + 'px', width: r.width + 'px', height: r.height + 'px' });
+      document.body.appendChild(el); return el;
+    };
+    const SQ = 88;
+    const sq = (c, dx) => {
+      const sx = SQ / c.width, sy = SQ / c.height;
+      return { transform: 'translate(' + ((c.width - SQ) / 2 + dx) + 'px,' + ((Math.min(c.height, 360) - SQ) / 2) + 'px) scale(' + sx + ',' + sy + ')', borderRadius: (20 / sx) + 'px / ' + (20 / sy) + 'px' };
+    };
+    AN.busy = [false, false];
+    const switchGoal = (i, code) => {
+      const col = anCols()[i], card = col.querySelector('.an-card'), old = AN.pick[i].goal;
+      if (code === old || AN.busy[i]) { col.querySelector('[data-k=goal]').value = AN.pick[i].goal; return; }
+      const c0 = card.getBoundingClientRect(), ga = flyCopy(card, c0);
+      AN.busy[i] = true; AN.pick[i].goal = code;
+      card.style.visibility = 'hidden';
+      renderAnCard(i);
+      const c1 = card.getBoundingClientRect(), gb = flyCopy(card, c1), away = Math.min(220, c0.width / 2);
+      const E = 'cubic-bezier(.65,0,.25,1)';
+      ga.animate([
+        { transform: 'none', borderRadius: '24px', opacity: 1, easing: E },
+        Object.assign(sq(c0, 0), { opacity: 1, offset: .55, easing: 'cubic-bezier(.55,0,.8,.2)' }),
+        Object.assign(sq(c0, -away), { opacity: 0 })
+      ], { duration: 820, fill: 'forwards' }).onfinish = () => ga.remove();
+      gb.animate([
+        Object.assign(sq(c1, away), { opacity: 0, easing: 'cubic-bezier(.2,.8,.3,1)' }),
+        Object.assign(sq(c1, 0), { opacity: 1, offset: .4, easing: E }),
+        { transform: 'none', borderRadius: '24px', opacity: 1 }
+      ], { duration: 900, delay: 380, fill: 'both' }).onfinish = () => { card.style.visibility = ''; gb.remove(); AN.busy[i] = false; };
+      renderSummaryAll();
+    };
+    const switchEd = (i, ed) => {
+      const card = anCols()[i].querySelector('.an-card');
+      AN.pick[i].ed = ed;
+      card.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.98)' }], { duration: 160, easing: 'ease-in' }).onfinish = () => { renderAnCard(i); stagger(card); };
+      renderSummaryAll();
+    };
+    const renderSummary = (st) => {
+      const [L, R] = st, sum = $('an-sum');
+      if (!L || !R) { sum.innerHTML = '<div class="sk" style="height:120px;grid-column:1/-1"></div>'; return; }
+      let head, text;
+      const same = L.code === R.code;
+      if (same && L.ed === R.ed) { head = 'Выбрано одно и то же'; text = 'Слева и справа одна тема и одно издание. Поменяйте издание или тему, чтобы сравнить.'; }
+      else if (same) {
+        const w = R.gain >= L.gain ? R : L, l = w === R ? L : R, d = w.gain - l.gain;
+        head = 'Издание ' + w.ed + ' даёт прирост больше на ' + n1(d) + ' балла';
+        text = 'По теме «' + L.title + '»: ' + sgn(w.gain) + ' против ' + sgn(l.gain) + ' при ' + hrs(w.hours) + ' и ' + hrs(l.hours) + ' на тему. Освоили ' + pct(w.mastery) + ' и ' + pct(l.mastery) + '. ' +
+          (L.small || R.small ? 'В одной из групп мало данных, вывод предварительный.' : 'Обе выборки достаточного размера.');
+      } else {
+        const hard = L.mastery <= R.mastery ? L : R, easy = hard === L ? R : L;
+        head = 'Тему «' + hard.title + '» освоили хуже: ' + pct(hard.mastery) + ' против ' + pct(easy.mastery);
+        text = 'Прирост за 1 час: ' + sgn(hard.gph) + ' против ' + sgn(easy.gph) + ' балла. Темы разные, поэтому сравнивать здесь издания нельзя — для этого выберите одну тему слева и справа.';
+      }
+      const prevW = [...sum.querySelectorAll('.vs .bar2 i')].map((x) => x.style.width), had = !!sum.querySelector('h3');
+      const max = Math.max(L.gain, R.gain, 1) * 1.15, win = R.gain >= L.gain ? 1 : 0;
+      sum.innerHTML = '<div class="sum-t"><h3>' + esc(head) + '</h3><p>' + esc(text) + '</p></div><div class="vs">' +
+        [L, R].map((x, i) => '<div class="r' + (i === win ? ' win' : '') + '"><span>' + esc(anLabel(x)) + '</span><div class="bar2"><i style="width:' + Math.max(2, x.gain / max * 100) + '%"></i></div><strong>' + esc(sgn(x.gain)) + '</strong></div>').join('') + '</div>';
+      const bars = [...sum.querySelectorAll('.vs .bar2 i')];
+      if (prevW.length === bars.length) bars.forEach((x, k) => { const w = x.style.width; x.style.width = prevW[k]; requestAnimationFrame(() => requestAnimationFrame(() => { x.style.width = w; })); });
+      if (had) fadeIn(sum.querySelector('.sum-t'));
+    };
+    const renderSummaryAll = () => {
+      const st = AN.pick.map((pk) => edStats(pk.goal, pk.ed));
+      renderSummary(st);
+      const adv = $('an-advice'), had = !!adv.querySelector('ul');
+      renderAdvice(st);
+      if (had) fadeIn(adv.querySelector('ul'), 6);
+    };
+    const renderAnalysis = () => {
+      const v = $('v-analysis'); if (!state.goals || !state.plan) return;
+      const cols = anCols();
+      if (!AN.wired) {
+        AN.wired = true;
+        cols.forEach((col, i) => {
+          col.querySelector('[data-k=goal]').innerHTML = state.goals.map((x) => '<option value="' + esc(x.goal_code) + '">' + esc(x.title) + '</option>').join('');
+          col.querySelector('[data-k=goal]').addEventListener('change', (e) => switchGoal(i, e.target.value));
+          col.querySelector('[data-k=ed]').addEventListener('change', (e) => switchEd(i, e.target.value));
+        });
+      }
+      cols.forEach((col, i) => { if (!AN.busy[i]) renderAnCard(i); });
+      const st = AN.pick.map((pk) => edStats(pk.goal, pk.ed));
+      renderSummary(st);
+      renderAdvice(st);
+      renderPlanner();
+    };
+    const renderAdvice = (st) => {
+      const [L, R] = st, out = [], seen = {};
+      if (L && R && L.code === R.code && L.ed !== R.ed) {
+        const w = R.gain >= L.gain ? R : L, l = w === R ? L : R, d = w.gain - l.gain;
+        if (d >= 3) out.push('Посмотреть, как тема «' + L.title + '» объясняется в издании ' + w.ed + ': прирост там больше на ' + n1(d) + ' балла при похожем числе часов. Эти приёмы можно перенести в уроки по изданию ' + l.ed + '.');
+        else out.push('Разница между изданиями по теме «' + L.title + '» небольшая (' + n1(d) + ' балла). Здесь издание учебника — не главное, смотреть стоит на часы и методику.');
+        (state.compare[L.code].pairs || []).filter((p) => p.small_sample).forEach((p) => out.push('В классах ' + (LANG_IN[p.language] || p.language) + ' мало учеников, вывод по ним предварительный.'));
+      }
+      st.filter(Boolean).forEach((x) => {
+        if (seen[x.code]) return; seen[x.code] = 1;
+        const g = x.goal; if (!g) return;
+        if (g.mastery_share < .6) out.push('Тему «' + g.title + '» освоили только ' + pct(g.mastery_share) + ' учеников (n = ' + g.n + '). Ей нужны дополнительные часы повторения' + (topicGph(g.goal_code) ? ': по данным, 1 час даёт около ' + sgn(topicGph(g.goal_code)) + ' балла.' : '.'));
+        else if (g.mastery_share >= .85) out.push('Тему «' + g.title + '» освоили ' + pct(g.mastery_share) + ' учеников. С неё можно забрать час повторения для трудной темы.');
+      });
+      out.push('Данные синтетические: это повод обсудить, а не доказательство влияния учебника.');
+      $('an-advice').innerHTML = '<h3>Итог и совет</h3><ul>' + out.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul><small>Советы собраны по правилам из чисел на этой странице, ничего не придумано.</small>';
+    };
+    // свой план часов: два варианта графика и выбор общего числа часов повторения
+    const PV = ['Линии', 'Одна полоса'];
+    const PCOL = ['#5b4bd6', '#e2604c', '#e9a92c', '#2f9e6e'];
+    const TMIN = 1, TMAX = 12;
+    try { AN.variant = Math.min(1, +localStorage.getItem('mindup-plan-view2') || 0); } catch (e) { AN.variant = 0; }
+    const stepper = (code, label) => '<div class="step" data-code="' + esc(code) + '"><button type="button" data-d="-1" aria-label="Убрать час: ' + esc(label) + '">−</button><output></output><button type="button" data-d="1" aria-label="Добавить час: ' + esc(label) + '">+</button></div>';
+    const nameBlock = (r) => '<div class="nm"><b>' + esc(r.title) + '</b><small>освоили ' + esc(pct(r.mastery_share)) + ', было ' + esc(r.before) + ' ч</small></div>';
+    const pvMarkup = (v, p) => {
+      const rows = p.rows;
+      if (v === 1) {
+        const segs = () => rows.map((r, k) => '<i data-code="' + esc(r.goal_code) + '" style="background:' + PCOL[k] + '"><em></em></i>').join('');
+        return '<div class="stack"><div class="srow"><span>Было</span><div class="sbar was">' + segs() + '</div></div><div class="srow"><span>Станет</span><div class="sbar now">' + segs() + '<i class="free"><em></em></i></div></div></div>' +
+          '<div class="slegend">' + rows.map((r, k) => '<div class="sl"><i class="dot" style="background:' + PCOL[k] + '"></i>' + nameBlock(r) + stepper(r.goal_code, r.title) + '</div>').join('') + '</div>';
+      }
+      return rows.map((r) => '<div class="hp" data-code="' + esc(r.goal_code) + '">' + nameBlock(r) + stepper(r.goal_code, r.title) + '<div class="track"><i class="seg base"></i></div></div>').join('');
+    };
+    const renderPV = (animate) => {
+      const p = state.plan, pv = $('an-plan').querySelector('.pv');
+      const put = () => {
+        pv.getAnimations().forEach((x) => x.cancel());
+        pv.innerHTML = pvMarkup(AN.variant, p); pv.dataset.v = AN.variant;
+        $('an-plan').querySelectorAll('.pv-tabs button').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.v === AN.variant));
+        requestAnimationFrame(() => requestAnimationFrame(updatePlanner));
+        if (animate) pv.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' });
+      };
+      if (animate && pv.firstChild) pv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease-in', fill: 'forwards' }).onfinish = put;
+      else put();
+    };
+    // меньше часов: лишний час снимаем с темы, которую освоили лучше всех (из тех, где часы ещё есть)
+    const trimTo = (total) => {
+      const rows = [...state.plan.rows].sort((a, b) => b.mastery_share - a.mastery_share);
+      let used = Object.values(AN.draft).reduce((a, v) => a + v, 0);
+      while (used > total) { const r = rows.find((x) => AN.draft[x.goal_code] > 0); if (!r) break; AN.draft[r.goal_code]--; used--; }
+    };
+    const renderPlanner = () => {
+      const p = state.plan, box = $('an-plan');
+      if (!AN.draft) { AN.draft = Object.fromEntries(p.rows.map((r) => [r.goal_code, r.after])); AN.total = p.total_hours; }
+      if (box.querySelector('.pv')) return updatePlanner();
+      box.innerHTML = '<div class="ap-h"><h3>Куда сколько часов повторения</h3><p class="sub">Выберите, сколько всего часов есть на повторение, и распределите их между темами. По плану — ' + esc(p.total_hours) + ' ч.</p></div>' +
+        '<div class="total"><div><b>Всего часов повторения</b><small class="total-note"></small></div>' + stepper('__total', 'всего часов') + '</div>' +
+        '<div class="pv-tabs" role="group" aria-label="Вариант графика">' + PV.map((t, k) => '<button type="button" data-v="' + k + '">' + t + '</button>').join('') + '</div>' +
+        '<div class="pv"></div>' +
+        '<div class="hp-foot"><span class="pool"></span><div class="hp-btns"><button class="btn" type="button" data-set="after">Как в плане</button><button class="btn" type="button" data-set="before">Как было</button></div></div><div class="hp-gain"></div>';
+      box.addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b || b.disabled) return;
+        if (b.dataset.v != null) { if (+b.dataset.v === AN.variant) return; AN.variant = +b.dataset.v; try { localStorage.setItem('mindup-plan-view2', AN.variant); } catch (er) { /* без сохранения */ } renderPV(true); return; }
+        if (b.dataset.set) { AN.total = p.total_hours; p.rows.forEach((r) => { AN.draft[r.goal_code] = r[b.dataset.set]; }); }
+        else {
+          const st = b.closest('.step'); if (!st) return;
+          if (st.dataset.code === '__total') { AN.total = Math.min(TMAX, Math.max(TMIN, AN.total + +b.dataset.d)); trimTo(AN.total); }
+          else AN.draft[st.dataset.code] += +b.dataset.d;
+        }
+        updatePlanner();
+      });
+      renderPV(false);
+    };
+    const updatePlanner = () => {
+      const p = state.plan, box = $('an-plan'), d = AN.draft, pv = box.querySelector('.pv');
+      if (!pv) return;
+      const T = AN.total, used = Object.values(d).reduce((a, v) => a + v, 0), pool = T - used;
+      const sc = Math.max(4, ...Object.values(d), ...p.rows.map((r) => r.before)) + .2;
+      let gain = 0, known = true;
+      box.querySelectorAll('.step').forEach((st) => {
+        const isT = st.dataset.code === '__total', h = isT ? T : d[st.dataset.code];
+        st.querySelector('output').textContent = h + ' ч';
+        st.querySelector('[data-d="-1"]').disabled = isT ? T <= TMIN : h <= 0;
+        st.querySelector('[data-d="1"]').disabled = isT ? T >= TMAX : pool <= 0;
+      });
+      box.querySelector('.total-note').textContent = T === p.total_hours ? 'как в плане' : (T > p.total_hours ? 'на ' + (T - p.total_hours) + ' ч больше плана' : 'на ' + (p.total_hours - T) + ' ч меньше плана; лишние часы сняты с лучше освоенных тем');
+      const v = +pv.dataset.v, maxT = Math.max(p.total_hours, T);
+      p.rows.forEach((r) => {
+        const h = d[r.goal_code], b = r.before, q = CSS.escape(r.goal_code);
+        if (v === 0) {
+          const sg = pv.querySelector('.hp[data-code="' + q + '"] .seg');
+          sg.style.width = h > 0 ? 'calc(' + (h / sc * 100) + '% - 3px)' : '0px'; sg.style.opacity = h > 0 ? 1 : 0;
+        } else {
+          pv.querySelectorAll('.sbar [data-code="' + q + '"]').forEach((sg) => {
+            const x = sg.parentElement.classList.contains('was') ? b : h;
+            sg.style.flexGrow = x; sg.style.borderRightWidth = x > 0 ? '3px' : '0px';
+            sg.querySelector('em').textContent = x > 0 ? x + ' ч' : '';
+          });
+        }
+        const g = topicGph(r.goal_code);
+        if (h !== b) { if (g == null) known = false; else gain += (h - b) * g; }
+      });
+      if (v === 1) {
+        const fr = pv.querySelector('.free'); fr.style.flexGrow = pool; fr.style.opacity = pool > 0 ? 1 : 0; fr.querySelector('em').textContent = pool > 0 ? pool + ' ч' : ''; fr.title = 'Свободно ' + pool + ' ч';
+        pv.querySelector('.sbar.was').style.width = (p.total_hours / maxT * 100) + '%';
+        pv.querySelector('.sbar.now').style.width = (T / maxT * 100) + '%';
+      }
+      const pl = box.querySelector('.pool');
+      pl.textContent = pool > 0 ? 'Свободно ' + pool + ' ч: добавьте их к теме' : 'Распределены все ' + T + ' ч';
+      pl.classList.toggle('free', pool > 0);
+      const moved = p.rows.filter((r) => d[r.goal_code] !== r.before);
+      box.querySelector('.hp-gain').textContent = !moved.length ? 'Часы как в исходном плане, изменений нет.'
+        : (known ? 'По сравнению с исходными часами ожидаемый прирост, если сложить по темам, меняется примерно на ' + sgn(gain) + ' балла' : 'Для части тем нет данных о приросте за час') +
+          '. Считаем, что каждый час по теме даёт её средний прирост за 1 ч.' + (pool > 0 ? ' Ещё ' + pool + ' ч не распределены.' : '');
+    };
+    const loadAnalysis = async () => {
+      renderAnalysis();
+      await Promise.all((state.goals || []).map((g) => state.compare[g.goal_code] ? null :
+        fetchBoth('/api/compare?goal=' + encodeURIComponent(g.goal_code), 'compare_' + g.goal_code + '.json').then((c) => { state.compare[g.goal_code] = c; }).catch(() => {})));
+      setSource(); renderAnalysis();
+    };
+
+    // ---------- переходы между страницами: старая улетает влево, новая въезжает справа ----------
+    const RANK = { home: 0, topics: 1, topic: 2, analysis: 3 };
+    let route = { name: null };
+    const parse = () => {
+      const h = location.hash;
+      if (h.startsWith('#/topic/')) return { name: 'topic', code: decodeURIComponent(h.slice(8)) };
+      if (h === '#/topics') return { name: 'topics' };
+      if (h === '#/topics/compare') return { name: 'topics', anchor: 'compare' };
+      if (h === '#/analysis') return { name: 'analysis' };
+      return { name: 'home', anchor: h && !h.startsWith('#/') ? h.slice(1) : null };
+    };
+    const setNav = (name, instant) => {
+      const key = name === 'home' || name === 'analysis' ? name : 'topics', nav = $('nav'), pill = nav.querySelector('.pill');
+      let act = null;
+      nav.querySelectorAll('a').forEach((a) => { const on = a.dataset.nav === key; if (on) act = a; on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+      if (!act) return;
+      if (instant) pill.style.transition = 'none';
+      pill.style.left = act.offsetLeft + 'px'; pill.style.width = act.offsetWidth + 'px';
+      if (instant) { pill.offsetWidth; pill.style.transition = ''; }
+    };
+    const slide = (fromEl, toEl, dir) => {
+      const rect = fromEl.getBoundingClientRect(), W = window.innerWidth;
+      const ghost = fromEl.cloneNode(true);
+      ghost.removeAttribute('id'); ghost.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
+      ghost.classList.add('leaving'); ghost.hidden = false;
+      Object.assign(ghost.style, { top: rect.top + 'px', left: rect.left + 'px', width: rect.width + 'px' });
+      document.body.appendChild(ghost);
+      return () => {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        ghost.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(' + (-dir * W) + 'px)', opacity: 0 }],
+          { duration: 320, easing: 'cubic-bezier(.55,0,.8,.15)', fill: 'forwards' }).onfinish = () => ghost.remove();
+        toEl.animate([{ transform: 'translateX(' + (dir * W) + 'px)' }, { transform: 'none' }],
+          { duration: 650, delay: 200, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+      };
+    };
+    const onRoute = () => {
+      const r = parse(), old = route;
+      if (old.name === r.name && r.name !== 'topic') {
+        route = r;
+        if (!r.anchor) window.scrollTo({ top: 0, behavior: 'smooth' });
+        else if ($(r.anchor)) $(r.anchor).scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      if (old.name === 'topic' && r.name === 'topic' && old.code === r.code) return;
+      setNav(r.name, !old.name);
+      const toEl = $('v-' + r.name);
+      if (!old.name) {
+        route = r;
+        ['home', 'topics', 'topic', 'analysis'].forEach((n) => { $('v-' + n).hidden = n !== r.name; });
+        if (r.name === 'topic') renderTopic(r.code);
+        if (r.name === 'analysis') loadAnalysis();
+        if (r.anchor && $(r.anchor)) $(r.anchor).scrollIntoView();
+        return;
+      }
+      const fromEl = $('v-' + old.name);
+      let dir = Math.sign(RANK[r.name] - RANK[old.name]);
+      if (!dir) { const g = state.goals || []; dir = g.findIndex((x) => x.goal_code === r.code) >= g.findIndex((x) => x.goal_code === old.code) ? 1 : -1; }
+      const run = slide(fromEl, toEl, dir);
+      route = r;
+      if (fromEl !== toEl) fromEl.hidden = true;
+      toEl.hidden = false;
+      if (r.name === 'topic') renderTopic(r.code);
+      if (r.name === 'analysis') loadAnalysis();
+      run();
+      if (r.anchor && $(r.anchor)) setTimeout(() => $(r.anchor).scrollIntoView({ behavior: 'smooth' }), 700);
+    };
+    window.addEventListener('hashchange', onRoute);
+    window.addEventListener('resize', () => setNav(route.name || 'home', true));
+
+    // ---------- справка «?» ----------
+    // кнопка «?» сама вырастает в окно справки и уезжает в центр, крестик возвращает её на место
+    const help = $('help'), qb = $('help-btn'), hin = help.querySelector('.help-in'), hq = help.querySelector('.help-q');
+    const box = (r, rad) => ({ top: r.top + 'px', left: r.left + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: rad, right: 'auto', bottom: 'auto', margin: '0px' });
+    const backdrop = (from, to, ms) => { try { help.animate([{ opacity: from }, { opacity: to }], { duration: ms, pseudoElement: '::backdrop', fill: 'forwards' }); } catch (e) { /* старый браузер: без анимации фона */ } };
+    let helpBusy = false;
+    // убираем все следы анимаций: справка всегда открывается видимой, кнопка всегда возвращается
+    const resetHelp = () => {
+      [help, hin, hq].forEach((el) => el.getAnimations().forEach((x) => x.cancel()));
+      try { help.getAnimations({ subtree: true }).forEach((x) => x.cancel()); } catch (e) { /* старый браузер */ }
+      help.classList.remove('morph'); qb.style.visibility = ''; helpBusy = false;
+    };
+    const openHelp = () => {
+      if (help.open || helpBusy) return;
+      resetHelp(); helpBusy = true;
+      const b = qb.getBoundingClientRect();
+      help.showModal(); help.scrollTop = 0; help.classList.add('morph');
+      const d = help.getBoundingClientRect();
+      qb.style.visibility = 'hidden';
+      const a = help.animate([box(b, '12px'), box(d, '26px')], { duration: 620, easing: 'cubic-bezier(.22,1,.36,1)' });
+      hq.animate([{ opacity: 1 }, { opacity: 1, offset: .15 }, { opacity: 0, offset: .45 }, { opacity: 0 }], { duration: 620 });
+      hin.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: 380, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+      backdrop(0, 1, 500);
+      a.onfinish = () => { help.classList.remove('morph'); helpBusy = false; };
+    };
+    const closeHelp = () => {
+      if (!help.open || helpBusy) return;
+      helpBusy = true;
+      const scrolled = help.scrollTop > 0;
+      hin.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(8px)' }], { duration: scrolled ? 160 : 120, easing: 'ease-in', fill: 'forwards' });
+      setTimeout(() => {
+        if (!help.open) return resetHelp();
+        help.scrollTop = 0; help.classList.add('morph');
+        const d = help.getBoundingClientRect(), b = qb.getBoundingClientRect();
+        const a = help.animate([box(d, '26px'), box(b, '12px')], { duration: 520, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards' });
+        hq.animate([{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1 }], { duration: 520, fill: 'forwards' });
+        backdrop(1, 0, 520);
+        a.onfinish = () => { help.close(); resetHelp(); };
+      }, scrolled ? 160 : 40);
+    };
+    help.addEventListener('close', resetHelp);
+    qb.addEventListener('click', openHelp);
+    $('help-x').addEventListener('click', closeHelp);
+    help.addEventListener('click', (e) => { if (e.target === help) closeHelp(); });
+    help.addEventListener('cancel', (e) => { e.preventDefault(); closeHelp(); });
+
+    const preloadCompares = async () => {
+      await Promise.all((state.goals || []).map((g) => state.compare[g.goal_code] ? null :
+        fetchBoth('/api/compare?goal=' + encodeURIComponent(g.goal_code), 'compare_' + g.goal_code + '.json').then((c) => { state.compare[g.goal_code] = c; }).catch(() => {})));
+      setSource(); renderTopics();
+    };
+    // ---------- старт ----------
+    const loadAll = async () => {
+      try {
+        const [goals, plan] = await Promise.all([fetchBoth('/api/goals', 'goals.json'), fetchBoth('/api/plan', 'plan.json')]);
+        state.goals = goals; state.plan = plan;
+        setSource(); renderSeg(); renderPlan(); renderTop(); renderTopics();
+        if (route.name === 'topic') renderTopic(route.code);
+        if (route.name === 'analysis') loadAnalysis();
+        loadCompare(); preloadCompares();
+      } catch (e) {
+        $('src-t').textContent = 'Нет связи с API';
+        $('finding').textContent = 'Не удалось загрузить данные диагностики.';
+        $('stage').innerHTML = '';
+        errBox($('topics-list'), 'Не удалось загрузить данные. Проверьте интернет и попробуйте ещё раз.', () => location.reload());
+        errBox($('plan-body'), 'План часов недоступен без данных.', () => location.reload());
+        $('compare-body').innerHTML = '';
+      }
+    };
+    onRoute();
+    loadAll();
+  }
+  </script>
+</body>
+</html>

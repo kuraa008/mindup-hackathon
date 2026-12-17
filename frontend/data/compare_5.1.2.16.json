@@ -1,0 +1,90 @@
+{
+  "goal_code": "5.1.2.16",
+  "pairs": [
+    {
+      "language": "ru",
+      "A": {
+        "classes": [
+          "5A"
+        ],
+        "n": 24,
+        "hours": 4,
+        "mean_gain": 8.8,
+        "small_sample": false,
+        "mean_pre": 36.9,
+        "mean_post": 45.7,
+        "mastery_share": 0.167,
+        "gain_per_hour": 2.2
+      },
+      "B": {
+        "classes": [
+          "5B"
+        ],
+        "n": 22,
+        "hours": 4,
+        "mean_gain": 19.1,
+        "small_sample": false,
+        "mean_pre": 35.9,
+        "mean_post": 55.0,
+        "mastery_share": 0.409,
+        "gain_per_hour": 4.78
+      },
+      "pre_diff": 1.0,
+      "comparable": true,
+      "small_sample": false,
+      "gain_diff_B_minus_A": 10.3,
+      "note": ""
+    },
+    {
+      "language": "kz",
+      "A": {
+        "classes": [
+          "5V"
+        ],
+        "n": 20,
+        "hours": 4,
+        "mean_gain": 8.9,
+        "small_sample": false,
+        "mean_pre": 34.4,
+        "mean_post": 43.4,
+        "mastery_share": 0.15,
+        "gain_per_hour": 2.24
+      },
+      "B": {
+        "classes": [
+          "5G"
+        ],
+        "n": 12,
+        "hours": 3,
+        "mean_gain": 19.5,
+        "small_sample": true,
+        "mean_pre": 34.3,
+        "mean_post": 53.8,
+        "mastery_share": 0.333,
+        "gain_per_hour": 6.5
+      },
+      "pre_diff": 0.1,
+      "comparable": true,
+      "small_sample": true,
+      "gain_diff_B_minus_A": 10.6,
+      "note": "малая выборка — вывод предварительный"
+    }
+  ],
+  "excluded_pairs": [],
+  "max_pre_diff": 5,
+  "summary": {
+    "A": {
+      "n": 44,
+      "mean_gain": 8.8,
+      "hours": 4.0,
+      "mastery_share": 0.159
+    },
+    "B": {
+      "n": 34,
+      "mean_gain": 19.2,
+      "hours": 3.6,
+      "mastery_share": 0.382
+    }
+  },
+  "conclusion": "В сопоставимых классах издание B даёт прирост больше на 10.4 балла (B: +19.2, A: +8.8) при близких часах (4.0 ч и 3.6 ч). Пар без малой выборки: 1 из 2."
+}
