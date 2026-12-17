@@ -12,7 +12,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 import analytics
-import explain as ai
+import explain as rules
 
 warnings.filterwarnings("ignore", message="pandas only supports SQLAlchemy")
 load_dotenv()
@@ -46,7 +46,7 @@ def load_data():
 def root():
     return {"status": "ok", "docs": "/docs",
             "endpoints": ["/api/goals", "/api/compare?goal=5.1.2.16", "/api/plan",
-                          "POST /api/explain"]}
+                          "/api/explain"]}
 
 
 @app.get("/api/goals")
@@ -70,11 +70,10 @@ def plan():
     return analytics.hours_plan(df, g)
 
 
-@app.post("/api/explain")
+@app.get("/api/explain")
 def explain():
-    """ИИ-обоснование переноса часа. Модель видит только числа из /api/plan и /api/compare.
-    Без ключа или при ошибке возвращает шаблонный текст plan.reason (source = "template")."""
+    """Обоснование переноса часа по правилам: текст из чисел /api/plan и /api/compare."""
     df, g = load_data()
     p = analytics.hours_plan(df, g)
     c = analytics.compare_editions(df, p["moved"]["to"])
-    return ai.explain(p, c)
+    return rules.explain(p, c)

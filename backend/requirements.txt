@@ -3,4 +3,3 @@ uvicorn[standard]
 pandas
 psycopg[binary]
 python-dotenv
-anthropic

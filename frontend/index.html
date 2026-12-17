@@ -414,7 +414,7 @@
         }).join('') +
         '</div><div class="totals"><span>Итого часов повторения</span><span>' + esc(sumB) + ' ч</span><span>' + esc(sumA) + ' ч</span><span class="delta same">' + (sumA === sumB ? 'не меняется' : sgn(sumA - sumB) + ' ч') + '</span></div></div>';
       h += '<div class="why"><div class="card reveal"><h3>Почему</h3><p id="why-text">' + esc(p.reason) + '</p>' +
-        '<div class="ai-row"><button class="ai-btn" id="ai-btn" type="button">✦ Объяснить решение</button><span class="ai-tag" id="ai-tag">Шаблон по данным</span><span class="ai-note" id="ai-note"></span></div></div><div class="ev reveal">' +
+        '<div class="ai-row"><button class="ai-btn" id="ai-btn" type="button">✦ Объяснить решение</button><span class="ai-tag" id="ai-tag">Кратко</span><span class="ai-note" id="ai-note"></span></div></div><div class="ev reveal">' +
         (ev.from_mastery_share != null ? '<div class="from"><b>' + esc(pct(ev.from_mastery_share)) + '</b><span>освоили «' + esc(from ? from.title : '') + '», n = ' + esc(ev.from_n) + '</span></div>' : '') +
         (ev.to_mastery_share != null ? '<div class="to"><b>' + esc(pct(ev.to_mastery_share)) + '</b><span>освоили «' + esc(to ? to.title : '') + '», n = ' + esc(ev.to_n) + '</span></div>' : '') +
         (ev.to_gain_per_hour != null ? '<div><b>' + esc(sgn(ev.to_gain_per_hour)) + '</b><span>балла в среднем за 1 час по этой теме</span></div>' : '') +
@@ -425,29 +425,23 @@
       flyHour();
       $('ai-btn').addEventListener('click', explain);
     };
-    // ИИ-обоснование: POST /api/explain. Модель видит только числа плана и сравнения;
-    // сервер сам откатывается на шаблон, если ключа нет или ИИ назвал число не из данных.
+    // Обоснование по правилам: GET /api/explain (текст собирает сервер из чисел плана и сравнения).
     const explain = async () => {
       const btn = $('ai-btn'), out = $('why-text'), tag = $('ai-tag'), note = $('ai-note');
-      btn.disabled = true; btn.textContent = 'Готовим объяснение…';
+      btn.disabled = true; btn.textContent = 'Собираем обоснование…';
       out.classList.add('loading'); note.textContent = '';
-      let r = null;
-      try {
-        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 40000);
-        const res = await fetch(API + '/api/explain', { method: 'POST', signal: ctl.signal });
-        clearTimeout(t);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        r = await res.json();
-      } catch (e) {
-        r = { text: state.plan.reason, source: 'template', note: 'ИИ-обоснование пока недоступно на сервере — показан шаблонный текст' };
+      let r = null, local = false;
+      try { r = await getJSON(API + '/api/explain'); }
+      catch (e) {
+        try { r = await getJSON(LOCAL + 'explain.json', 5000); local = true; }
+        catch (e2) { r = { text: state.plan.reason }; local = true; }
       }
       out.classList.remove('loading');
       out.textContent = r.text || state.plan.reason;
-      const isAI = r.source === 'ai';
-      tag.className = 'ai-tag' + (isAI ? ' ai' : '');
-      tag.textContent = isAI ? 'Текст ИИ' + (r.model ? ' · ' + r.model : '') + ' · числа сверены с данными' : 'Шаблон по данным';
-      note.textContent = r.note || (isAI ? 'Модель только пересказывает готовые цифры. Данные синтетические.' : '');
-      btn.disabled = false; btn.textContent = '↻ Объяснить ещё раз';
+      tag.className = 'ai-tag ai';
+      tag.textContent = 'Собрано по правилам из данных';
+      note.textContent = 'Каждое число взято из расчёта, ничего не придумано. Данные синтетические.' + (local ? ' Сервер недоступен — показана локальная копия.' : '');
+      btn.disabled = false; btn.textContent = '↻ Собрать ещё раз';
     };
     // «летящий» час: из строки-донора в строку трудной темы
     const flyHour = () => {

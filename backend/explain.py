@@ -1,152 +1,70 @@
-"""ИИ-обоснование переноса часа (POST /api/explain).
+"""Обоснование переноса часа по правилам (GET /api/explain).
 
-Модель получает ТОЛЬКО готовые числа из analytics.hours_plan и analytics.compare_editions
-и пересказывает их понятным языком для методиста. Сама ничего не считает.
-Если ключа нет, API недоступен или в тексте нашлось число, которого нет во входных данных,
-возвращается шаблонный текст plan["reason"].
-
-Ключ: переменная окружения ANTHROPIC_API_KEY (не хранить в репозитории и во фронтенде).
-Модель: ANTHROPIC_MODEL, по умолчанию claude-sonnet-5-5.
+Без нейросети: текст собирается из готовых ответов analytics.hours_plan и
+analytics.compare_editions. Каждое число берётся из расчёта, ничего не придумывается.
 """
-import json
-import os
-import re
-
 import analytics
 
-MODEL = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5-5")
-
-SYSTEM = (
-    "Ты помогаешь методисту школы понять решение по учебному плану математики 5 класса. "
-    "Тебе дают JSON с уже посчитанными цифрами. Напиши обоснование на русском языке, 3–5 предложений, "
-    "простым языком, без маркдауна, списков и заголовков.\n"
-    "Правила:\n"
-    "1. Используй только числа из JSON, ровно в том виде, как они даны (доли можно писать процентами, "
-    "округлив до целого). Ничего не считай сам, не придумывай чисел, тем и кодов целей.\n"
-    "2. Скажи, какой час и откуда куда переносится и почему (доли освоивших и n).\n"
-    "3. Упомяни сравнение изданий учебника по трудной теме и что общий объём часов не меняется.\n"
-    "4. Если в парах есть малая выборка, прямо скажи, что вывод по ней предварительный.\n"
-    "5. Последним предложением отметь, что данные синтетические и эффект — ориентировочная оценка."
-)
-
-_cache: dict = {}
+LANG = {"ru": "с русским языком обучения", "kz": "с казахским языком обучения"}
 
 
-def build_facts(plan: dict, compare: dict) -> dict:
-    """Компактный набор фактов для модели — только из ответов /api/plan и /api/compare."""
-    return {
-        "перенос": plan["moved"],
-        "всего_часов_повторения": plan.get("total_hours"),
-        "темы": [
-            {"код": r["goal_code"], "название": r["title"], "доля_освоивших": r["mastery_share"],
-             "n": r["n"], "часов_до": r["before"], "часов_после": r["after"]}
-            for r in plan.get("rows", [])
-        ],
-        "оценка_эффекта": plan.get("evidence"),
-        "сравнение_изданий": {
-            "цель": compare.get("goal_code"),
-            "итог": compare.get("summary"),
-            "вывод": compare.get("conclusion"),
-            "пары": [
-                {"язык": p["language"], "n_A": p["A"]["n"], "n_B": p["B"]["n"],
-                 "прирост_A": p["A"]["mean_gain"], "прирост_B": p["B"]["mean_gain"],
-                 "малая_выборка": p["small_sample"], "примечание": p["note"]}
-                for p in compare.get("pairs", [])
-            ],
-        },
-        "порог_освоения_баллов": analytics.MASTERY_THRESHOLD,
-        "данные": "синтетические",
-    }
+def _pct(x: float) -> str:
+    return f"{x * 100:.0f}%"
 
 
-_NUM = re.compile(r"\d+(?:[.,]\d+)?")
-
-
-def _norm(s: str) -> str:
-    s = s.replace(",", ".")
-    if "." in s:
-        s = s.rstrip("0").rstrip(".")
-    return s
-
-
-def allowed_numbers(facts: dict) -> set:
-    """Все числа, которые модель имеет право назвать."""
-    raw = json.dumps(facts, ensure_ascii=False)
-    allowed = {_norm(x) for x in _NUM.findall(raw)}
-
-    def walk(v):
-        if isinstance(v, float) and 0 <= v <= 1:   # доли → проценты
-            allowed.add(_norm(f"{v * 100:.0f}"))
-            allowed.add(_norm(f"{v * 100:.1f}"))
-        elif isinstance(v, dict):
-            for x in v.values():
-                walk(x)
-        elif isinstance(v, list):
-            for x in v:
-                walk(x)
-    walk(facts)
-    allowed.update({"1", "5"})  # «1 час», «5 класс»
-    return allowed
-
-
-def unknown_numbers(text: str, facts: dict) -> list:
-    codes = {r["код"] for r in facts["темы"]}
-    for c in sorted(codes, key=len, reverse=True):     # коды целей — не числа
-        text = text.replace(c, " ")
-    text = re.sub(r"\b\d[АБВГ]\b", " ", text)          # названия классов 5А, 5Г
-    allowed = allowed_numbers(facts)
-    return [x for x in _NUM.findall(text) if _norm(x) not in allowed]
-
-
-def ask_claude(facts: dict) -> tuple[str, str]:
-    """Возвращает (текст, модель). Бросает исключение при любой проблеме."""
-    import anthropic
-
-    client = anthropic.Anthropic(timeout=25.0, max_retries=1)
-    resp = client.beta.messages.create(
-        model=MODEL,
-        max_tokens=2000,
-        system=SYSTEM,
-        thinking={"type": "adaptive"},
-        output_config={"effort": "low"},
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",
-        messages=[{"role": "user", "content": "Данные:\n" + json.dumps(facts, ensure_ascii=False, indent=1)}],
-    )
-    if resp.stop_reason == "refusal":
-        raise RuntimeError("модель отказалась отвечать")
-    text = " ".join(b.text for b in resp.content if b.type == "text").strip()
-    if not text:
-        raise RuntimeError("пустой ответ")
-    return text, resp.model
+def _n1(x: float) -> str:
+    return f"{x:.1f}".replace(".", ",")
 
 
 def explain(plan: dict, compare: dict) -> dict:
-    facts = build_facts(plan, compare)
-    template = {"text": plan["reason"], "source": "template", "model": None}
-    if not os.getenv("ANTHROPIC_API_KEY"):
-        return {**template, "note": "ключ ИИ не настроен — показан шаблонный текст"}
+    rows = {r["goal_code"]: r for r in plan["rows"]}
+    mv, ev = plan["moved"], plan.get("evidence") or {}
+    frm, to = rows[mv["from"]], rows[mv["to"]]
+    points = []
 
-    key = json.dumps(facts, sort_keys=True, ensure_ascii=False)
-    if key in _cache:
-        return _cache[key]
+    # 1. Что делаем
+    points.append(
+        f"Переносим {mv['hours']} ч повторения с темы «{frm['title']}» ({frm['goal_code']}) "
+        f"на тему «{to['title']}» ({to['goal_code']})."
+    )
 
-    import anthropic
-    try:
-        text, model = ask_claude(facts)
-    except anthropic.AuthenticationError:
-        return {**template, "note": "неверный ключ ИИ — показан шаблонный текст"}
-    except anthropic.RateLimitError:
-        return {**template, "note": "лимит запросов к ИИ — показан шаблонный текст"}
-    except (anthropic.APIConnectionError, anthropic.APIStatusError):
-        return {**template, "note": "ИИ недоступен — показан шаблонный текст"}
-    except RuntimeError as e:
-        return {**template, "note": f"{e} — показан шаблонный текст"}
+    # 2. Почему именно эти темы (правило: донор — максимум освоивших, получатель — минимум)
+    best = " — лучше всего освоенная тема" if frm["mastery_share"] >= max(r["mastery_share"] for r in rows.values()) else ""
+    points.append(
+        f"Порог {analytics.MASTERY_THRESHOLD} баллов по первой теме достигли {_pct(frm['mastery_share'])} учеников "
+        f"(n = {frm['n']}){best}, а по второй только {_pct(to['mastery_share'])} "
+        f"(n = {to['n']}) — это самая трудная тема."
+    )
 
-    bad = unknown_numbers(text, facts)
-    if bad:
-        return {**template, "note": "в ответе ИИ нашлись числа не из данных (" + ", ".join(bad[:5]) + ") — показан шаблонный текст"}
+    # 3. Что показало сравнение изданий учебника по трудной теме
+    s = compare.get("summary") or {}
+    pairs = compare.get("pairs") or []
+    if s.get("A") and s.get("B"):
+        diff = s["B"]["mean_gain"] - s["A"]["mean_gain"]
+        better, worse = ("B", "A") if diff > 0 else ("A", "B")
+        points.append(
+            f"По этой теме издание {better} даёт прирост больше на {_n1(abs(diff))} балла "
+            f"(+{_n1(s[better]['mean_gain'])} против +{_n1(s[worse]['mean_gain'])}) при близком числе часов "
+            f"(A: {_n1(s['A']['hours'])} ч, B: {_n1(s['B']['hours'])} ч), поэтому стоит посмотреть, "
+            f"как тема объясняется в издании {better}."
+        )
+    small = [p for p in pairs if p["small_sample"]]
+    for p in small:
+        n_min = min(p["A"]["n"], p["B"]["n"])
+        points.append(
+            f"В классах {LANG.get(p['language'], p['language'])} одна из групп маленькая (n = {n_min}), "
+            f"поэтому вывод по ним предварительный."
+        )
+    if compare.get("excluded_pairs"):
+        points.append(f"Несопоставимых пар исключено: {len(compare['excluded_pairs'])}.")
 
-    result = {"text": text, "source": "ai", "model": model}
-    _cache[key] = result
-    return result
+    # 4. Ожидаемый эффект и ограничения
+    if ev.get("expected_extra_gain") is not None:
+        points.append(
+            f"Дополнительный час по трудной теме ориентировочно даёт +{_n1(ev['expected_extra_gain'])} балла "
+            f"(линейное допущение), на «{frm['title']}» остаётся {frm['after']} ч, "
+            f"а всего часов повторения по-прежнему {plan['total_hours']}."
+        )
+    points.append("Данные синтетические, поэтому это оценка для обсуждения, а не окончательный вывод.")
+
+    return {"text": " ".join(points), "points": points, "source": "rules"}
