@@ -144,8 +144,8 @@
     .ai-tag { padding: 4px 10px; border-radius: 999px; background: var(--paper); color: var(--muted); font-size: 13px; font-weight: 700; }
     .ai-tag.ai { background: var(--violet); color: #fff; }
     .ai-note { width: 100%; color: var(--muted); font-size: 13px; }
-    .why p.loading { color: var(--muted); animation: pulse 1.4s ease-in-out infinite; }
-    @keyframes pulse { 50% { opacity: .45; } }
+    .why p#why-text { transition: opacity .25s ease; }
+    .why p.swap { opacity: 0; }
     .why h3 { margin: 0 0 8px; font-size: 21px; }
     .why p { margin: 0; font-size: 17px; }
     .ev { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -423,25 +423,52 @@
       body.innerHTML = h;
       observe(body.querySelectorAll('.reveal'));
       flyHour();
-      $('ai-btn').addEventListener('click', explain);
+      $('ai-btn').onclick = explain;
     };
-    // Обоснование по правилам: GET /api/explain (текст собирает сервер из чисел плана и сравнения).
+    // Обоснование по правилам: текст собирается в браузере из чисел /api/plan и /api/compare.
+    // Ничего не считаем заново и не придумываем — только пересказываем ответы API.
+    const LANG_IN = { ru: 'с русским языком обучения', kz: 'с казахским языком обучения' };
+    const buildExplain = (p, c) => {
+      const rows = p.rows, ev = p.evidence || {};
+      const frm = rows.find((r) => r.goal_code === p.moved.from), to = rows.find((r) => r.goal_code === p.moved.to);
+      const best = frm.mastery_share >= Math.max(...rows.map((r) => r.mastery_share)) ? ' — лучше всего освоенная тема' : '';
+      const out = [
+        'Переносим ' + p.moved.hours + ' ч повторения с темы «' + frm.title + '» (' + frm.goal_code + ') на тему «' + to.title + '» (' + to.goal_code + ').',
+        'Порог ' + THRESHOLD + ' баллов по первой теме достигли ' + pct(frm.mastery_share) + ' учеников (n = ' + frm.n + ')' + best +
+          ', а по второй только ' + pct(to.mastery_share) + ' (n = ' + to.n + ') — это самая трудная тема.'
+      ];
+      const s = c && c.summary;
+      if (s && s.A && s.B) {
+        const d = s.B.mean_gain - s.A.mean_gain, bt = d > 0 ? 'B' : 'A', wr = d > 0 ? 'A' : 'B';
+        out.push('По этой теме издание ' + bt + ' даёт прирост больше на ' + n1(Math.abs(d)) + ' балла (+' + n1(s[bt].mean_gain) + ' против +' + n1(s[wr].mean_gain) +
+          ') при близком числе часов (A: ' + n1(s.A.hours) + ' ч, B: ' + n1(s.B.hours) + ' ч), поэтому стоит посмотреть, как тема объясняется в издании ' + bt + '.');
+      }
+      ((c && c.pairs) || []).filter((x) => x.small_sample).forEach((x) => {
+        out.push('В классах ' + (LANG_IN[x.language] || x.language) + ' одна из групп маленькая (n = ' + Math.min(x.A.n, x.B.n) + '), поэтому вывод по ним предварительный.');
+      });
+      if (c && c.excluded_pairs && c.excluded_pairs.length) out.push('Несопоставимых пар исключено: ' + c.excluded_pairs.length + '.');
+      if (ev.expected_extra_gain != null) {
+        out.push('Дополнительный час по трудной теме ориентировочно даёт +' + n1(ev.expected_extra_gain) + ' балла (линейное допущение), на «' + frm.title +
+          '» остаётся ' + frm.after + ' ч, а всего часов повторения по-прежнему ' + p.total_hours + '.');
+      }
+      out.push('Данные синтетические, поэтому это оценка для обсуждения, а не окончательный вывод.');
+      return out.join(' ');
+    };
     const explain = async () => {
       const btn = $('ai-btn'), out = $('why-text'), tag = $('ai-tag'), note = $('ai-note');
-      btn.disabled = true; btn.textContent = 'Собираем обоснование…';
-      out.classList.add('loading'); note.textContent = '';
-      let r = null, local = false;
-      try { r = await getJSON(API + '/api/explain'); }
-      catch (e) {
-        try { r = await getJSON(LOCAL + 'explain.json', 5000); local = true; }
-        catch (e2) { r = { text: state.plan.reason }; local = true; }
-      }
-      out.classList.remove('loading');
-      out.textContent = r.text || state.plan.reason;
-      tag.className = 'ai-tag ai';
-      tag.textContent = 'Собрано по правилам из данных';
-      note.textContent = 'Каждое число взято из расчёта, ничего не придумано. Данные синтетические.' + (local ? ' Сервер недоступен — показана локальная копия.' : '');
-      btn.disabled = false; btn.textContent = '↻ Собрать ещё раз';
+      const p = state.plan, goal = p.moved.to;
+      btn.disabled = true;
+      let c = state.compare[goal];
+      if (!c) { try { c = state.compare[goal] = await fetchBoth('/api/compare?goal=' + encodeURIComponent(goal), goal === FOCUS ? 'compare_' + FOCUS + '.json' : null); } catch (e) { c = null; } }
+      out.classList.add('swap');
+      setTimeout(() => {
+        out.textContent = buildExplain(p, c);
+        out.classList.remove('swap');
+        tag.className = 'ai-tag ai'; tag.textContent = 'Подробно';
+        note.textContent = 'Текст собран из чисел плана и сравнения изданий, ничего не придумано.' + (c ? '' : ' Сравнение изданий сейчас не загрузилось.');
+        btn.disabled = false; btn.textContent = '↺ Коротко';
+        btn.onclick = () => { out.textContent = p.reason; tag.className = 'ai-tag'; tag.textContent = 'Кратко'; note.textContent = ''; btn.textContent = '✦ Объяснить решение'; btn.onclick = explain; };
+      }, 250);
     };
     // «летящий» час: из строки-донора в строку трудной темы
     const flyHour = () => {
