@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f3ee">
   <meta name="description" content="Данные диагностики помогают методистам сравнивать результаты обучения и точнее планировать повторение тем.">
+  <script>try { if (localStorage.getItem('motion') === 'off') document.documentElement.classList.add('calm'); } catch (e) {}</script>
   <title>Методика обучения на основе данных</title>
   <meta name="claude:search" content="Лендинг прототипа для методистов: сравнение двух изданий учебника математики 5 класса по приросту баллов диагностики и перенос часа повторения на сравнение дробей (цель 5.1.2.16). Светлая страница с плавными анимациями, дашбордом и карточками.">
   <style>
@@ -426,13 +427,22 @@
       .footer-row { display: block; }
       .footer-links { margin-top: 13px; }
     }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; translate: none !important; }
-      .reveal { opacity: 1; transform: none; }
-      .tilt { transform: none; }
-      .shift-chip { display: none; }
-      .hero h1 em { background-size: 100% 26%; }
-    }
+    /* Анимация выключена кнопкой «Анимация» */
+    html.calm, html.calm *, html.calm *::before, html.calm *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; translate: none !important; }
+    html.calm .reveal { opacity: 1; transform: none; }
+    html.calm .tilt { transform: none; }
+    html.calm .shift-chip { display: none; }
+    html.calm .hero h1 em { background-size: 100% 26%; }
+
+    .motion-toggle { min-height: 44px; display: inline-flex; align-items: center; gap: 9px; padding: 0 12px; border: 1px solid var(--line); border-radius: 13px;
+      background: var(--white); color: #526762; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .motion-toggle:focus-visible, .button:focus-visible, .nav-cta:focus-visible { outline: 3px solid rgba(102,83,223,.45); outline-offset: 2px; }
+    .motion-toggle .sw { position: relative; width: 30px; height: 18px; border-radius: 99px; background: #d8d4e2; transition: background .4s ease; }
+    .motion-toggle .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .4s var(--ease); }
+    .motion-toggle[aria-pressed="true"] .sw { background: var(--green); }
+    .motion-toggle[aria-pressed="true"] .sw::after { transform: translateX(12px); }
+    .nav-right { display: flex; align-items: center; gap: 8px; }
+    @media (max-width: 680px) { .motion-toggle { padding: 0 9px; } .motion-toggle .lbl { display: none; } }
   </style>
 </head>
 <body>
@@ -451,7 +461,10 @@
         <a href="#install">Приложение</a>
         <a href="#learning">Обучение</a>
       </div>
-      <a class="nav-cta" href="#demo">Посмотреть демо <span aria-hidden="true">↗</span></a>
+      <div class="nav-right">
+        <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="true" title="Включить или выключить анимацию"><span class="sw" aria-hidden="true"></span><span class="lbl">Анимация</span></button>
+        <a class="nav-cta" href="#demo">Посмотреть демо <span aria-hidden="true">↗</span></a>
+      </div>
     </nav>
   </header>
 
@@ -648,7 +661,7 @@
     });
 
     const revealItems = document.querySelectorAll('.reveal');
-    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if ('IntersectionObserver' in window && !document.documentElement.classList.contains('calm')) {
       const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
@@ -663,8 +676,20 @@
     }
 
     {
-      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const root = document.documentElement;
+      const isCalm = () => root.classList.contains('calm');
+      const calm = isCalm();
+
+      // переключатель анимации (запоминается в браузере)
+      const tgl = document.getElementById('motion-toggle');
+      tgl.setAttribute('aria-pressed', String(!calm));
+      tgl.addEventListener('click', () => {
+        const off = !isCalm();
+        root.classList.toggle('calm', off);
+        tgl.setAttribute('aria-pressed', String(!off));
+        if (off) document.querySelectorAll('.reveal').forEach((el) => el.classList.add('visible'));
+        try { localStorage.setItem('motion', off ? 'off' : 'on'); } catch (e) {}
+      });
 
       // мягкая задержка для карточек в одной сетке
       document.querySelectorAll('.feature-grid, .steps, .course-grid').forEach((grid) => {
@@ -691,8 +716,9 @@
       addEventListener('scroll', onScroll, { passive: true });
       onScroll();
 
-      if (!calm) {
-        // плавный счёт цифр
+      {
+        // плавный счёт цифр (если анимация включена)
+        if (!calm)
         document.querySelectorAll('[data-count]').forEach((el) => {
           const end = +el.dataset.count, suf = el.dataset.suffix || '';
           const t0 = performance.now() + 900, dur = 1800;
@@ -709,7 +735,7 @@
         // наклон дашборда за курсором, с инерцией
         const art = document.querySelector('.hero-art');
         const tilt = document.querySelector('.tilt');
-        if (art && tilt && matchMedia('(pointer: fine)').matches) {
+        if (art && tilt && matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
           let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
           const loop = () => {
             cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06;
@@ -719,6 +745,7 @@
           };
           const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
           art.addEventListener('pointermove', (e) => {
+            if (isCalm()) return;
             const r = art.getBoundingClientRect();
             tx = ((e.clientX - r.left) / r.width - 0.5) * 6;
             ty = -((e.clientY - r.top) / r.height - 0.5) * 5;
