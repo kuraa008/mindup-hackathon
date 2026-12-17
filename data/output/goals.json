@@ -1,0 +1,186 @@
+[
+  {
+    "goal_code": "5.1.1.1",
+    "title": "Натуральные числа",
+    "n": 78,
+    "mastery_share": 0.923,
+    "small_sample": false,
+    "mastered": 72,
+    "mean_pre": 67.5,
+    "mean_post": 80.2,
+    "mean_gain": 12.8,
+    "by_class": [
+      {
+        "class": "5A",
+        "language": "ru",
+        "edition": "A",
+        "n": 24,
+        "mastery_share": 0.833,
+        "small_sample": false
+      },
+      {
+        "class": "5B",
+        "language": "ru",
+        "edition": "B",
+        "n": 22,
+        "mastery_share": 0.909,
+        "small_sample": false
+      },
+      {
+        "class": "5G",
+        "language": "kz",
+        "edition": "B",
+        "n": 12,
+        "mastery_share": 1.0,
+        "small_sample": true
+      },
+      {
+        "class": "5V",
+        "language": "kz",
+        "edition": "A",
+        "n": 20,
+        "mastery_share": 1.0,
+        "small_sample": false
+      }
+    ],
+    "is_hardest": false
+  },
+  {
+    "goal_code": "5.1.2.16",
+    "title": "Сравнение обыкновенных дробей",
+    "n": 78,
+    "mastery_share": 0.256,
+    "small_sample": false,
+    "mastered": 20,
+    "mean_pre": 35.6,
+    "mean_post": 49.0,
+    "mean_gain": 13.4,
+    "by_class": [
+      {
+        "class": "5A",
+        "language": "ru",
+        "edition": "A",
+        "n": 24,
+        "mastery_share": 0.167,
+        "small_sample": false
+      },
+      {
+        "class": "5B",
+        "language": "ru",
+        "edition": "B",
+        "n": 22,
+        "mastery_share": 0.409,
+        "small_sample": false
+      },
+      {
+        "class": "5G",
+        "language": "kz",
+        "edition": "B",
+        "n": 12,
+        "mastery_share": 0.333,
+        "small_sample": true
+      },
+      {
+        "class": "5V",
+        "language": "kz",
+        "edition": "A",
+        "n": 20,
+        "mastery_share": 0.15,
+        "small_sample": false
+      }
+    ],
+    "is_hardest": true
+  },
+  {
+    "goal_code": "5.1.2.20",
+    "title": "Десятичные дроби",
+    "n": 78,
+    "mastery_share": 0.756,
+    "small_sample": false,
+    "mastered": 59,
+    "mean_pre": 53.2,
+    "mean_post": 68.0,
+    "mean_gain": 14.8,
+    "by_class": [
+      {
+        "class": "5A",
+        "language": "ru",
+        "edition": "A",
+        "n": 24,
+        "mastery_share": 0.75,
+        "small_sample": false
+      },
+      {
+        "class": "5B",
+        "language": "ru",
+        "edition": "B",
+        "n": 22,
+        "mastery_share": 0.909,
+        "small_sample": false
+      },
+      {
+        "class": "5G",
+        "language": "kz",
+        "edition": "B",
+        "n": 12,
+        "mastery_share": 0.75,
+        "small_sample": true
+      },
+      {
+        "class": "5V",
+        "language": "kz",
+        "edition": "A",
+        "n": 20,
+        "mastery_share": 0.6,
+        "small_sample": false
+      }
+    ],
+    "is_hardest": false
+  },
+  {
+    "goal_code": "5.2.1.3",
+    "title": "Простые уравнения",
+    "n": 78,
+    "mastery_share": 0.603,
+    "small_sample": false,
+    "mastered": 47,
+    "mean_pre": 50.7,
+    "mean_post": 64.7,
+    "mean_gain": 14.0,
+    "by_class": [
+      {
+        "class": "5A",
+        "language": "ru",
+        "edition": "A",
+        "n": 24,
+        "mastery_share": 0.667,
+        "small_sample": false
+      },
+      {
+        "class": "5B",
+        "language": "ru",
+        "edition": "B",
+        "n": 22,
+        "mastery_share": 0.636,
+        "small_sample": false
+      },
+      {
+        "class": "5G",
+        "language": "kz",
+        "edition": "B",
+        "n": 12,
+        "mastery_share": 0.583,
+        "small_sample": true
+      },
+      {
+        "class": "5V",
+        "language": "kz",
+        "edition": "A",
+        "n": 20,
+        "mastery_share": 0.5,
+        "small_sample": false
+      }
+    ],
+    "is_hardest": false
+  }
+]
