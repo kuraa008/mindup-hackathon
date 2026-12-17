@@ -59,10 +59,13 @@
     .brow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
     .brow b { font-size: 15px; line-height: 1.25; }
     .brow small { grid-column: 1; color: var(--muted); font-size: 13px; }
-    .brow .cells { grid-row: 1 / 3; grid-column: 2; display: flex; gap: 6px; }
-    .cell { width: 30px; height: 30px; border-radius: 9px; background: var(--violet); }
-    .cell.gap { background: transparent; border: 2px dashed #cbc5dc; }
-    .cell.go { background: var(--sun); box-shadow: 0 6px 16px rgba(240,170,40,.45); }
+    .brow .track { grid-row: 1 / 3; grid-column: 2; width: 150px; }
+    /* линии часов: одна линия = часы темы, сегмент = 1 час */
+    .track { position: relative; display: flex; gap: 3px; height: 14px; border-radius: 99px; background: #eeebf2; }
+    .seg { height: 100%; border-radius: 99px; background: var(--violet); }
+    .seg.base.pale { background: #c9c3dd; }
+    .seg.ghost { background: transparent; border: 2px dashed #bdb6d2; }
+    .seg.moved { position: relative; z-index: 2; background: var(--sun); box-shadow: 0 4px 14px rgba(240,170,40,.55); }
     .board .verdict { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--sun-soft); font-size: 14px; font-weight: 650; line-height: 1.35; }
     .board .verdict b { flex: none; display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 8px; border-radius: 12px; background: var(--night); color: #fff; font-size: 17px; }
     .note { position: absolute; z-index: 2; display: flex; align-items: center; gap: 10px; max-width: 250px; padding: 10px 12px; border-radius: 14px; background: var(--card); box-shadow: 0 14px 34px rgba(32,26,56,.12); font-size: 13px; font-weight: 700; line-height: 1.3; }
@@ -137,18 +140,90 @@
     .say p { margin: 0; font-size: clamp(18px, 1.9vw, 22px); line-height: 1.45; font-weight: 600; }
 
     /* ---------- 3. план часов ---------- */
-    .prow { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .7fr); gap: 10px 18px; align-items: center; padding: 16px 0; border-top: 1px solid var(--line); }
+    .prow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 130px); gap: 10px 28px; align-items: center; padding: 18px 0; border-top: 1px solid var(--line); }
     .prow.headr { border-top: 0; padding-top: 0; color: var(--muted); font-size: 14px; font-weight: 700; }
     .prow b { display: block; font-size: 17px; line-height: 1.25; }
+    .prow b a { color: inherit; text-decoration: none; }
+    .prow b a:hover { color: var(--violet); }
     .prow .pm { color: var(--muted); font-size: 14px; }
-    .hours { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; min-height: 34px; }
-    .h { width: 34px; height: 34px; border-radius: 10px; background: #d8d3e8; }
-    .after .h { background: var(--violet); }
-    .h.ghost { background: transparent; border: 2px dashed #cbc5dc; }
-    .h.moved { position: relative; z-index: 2; background: var(--sun); box-shadow: 0 6px 18px rgba(240,170,40,.45); }
+    .lines { display: grid; gap: 9px; }
+    .ln { display: grid; grid-template-columns: 52px minmax(0, 1fr) 40px; gap: 12px; align-items: center; font-size: 14px; }
+    .ln > span { color: var(--muted); font-weight: 700; }
+    .ln > em { font-style: normal; font-weight: 800; text-align: right; }
+    .ln .track { height: 16px; padding: 0; background: #f0edf5; }
+    .ln .fill { flex: 1; display: flex; gap: 3px; height: 100%; transform-origin: left; scale: 0 1; transition: scale 1s var(--ease) calc(var(--i, 0) * .09s); }
+    .ln.after .fill { transition-delay: calc(var(--i, 0) * .09s + .12s); }
+    .shown .ln .fill { scale: 1 1; }
+    .ln.before .seg { background: #c9c3dd; }
     .delta { font-weight: 800; }
     .delta.up { color: var(--ok); } .delta.down { color: #a63a28; } .delta.same { color: var(--muted); font-weight: 600; }
-    .totals { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .7fr); gap: 18px; padding-top: 16px; border-top: 2px solid var(--ink); font-weight: 800; }
+    .totals { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 130px); gap: 18px 28px; padding-top: 16px; border-top: 2px solid var(--ink); font-weight: 800; }
+
+    /* ---------- навигация, справка, страницы ---------- */
+    .nav { position: relative; display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--bg); }
+    .nav a { position: relative; z-index: 1; padding: 8px 16px; border-radius: 10px; color: var(--muted); font-size: 15px; font-weight: 700; text-decoration: none; transition: color .3s ease; }
+    .nav a[aria-current="page"] { color: #fff; }
+    .nav .pill { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 10px; background: var(--ink); transition: left .5s var(--ease), width .5s var(--ease); }
+    .bar-r { display: flex; align-items: center; gap: 10px; }
+    .qbtn { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 18px; font-weight: 800; cursor: pointer; transition: scale .5s var(--ease), border-color .3s ease, background .3s ease; }
+    .qbtn:hover { scale: 1.08; border-color: var(--violet); background: var(--violet-soft); }
+    dialog.help { width: min(680px, 100% - 24px); max-height: min(84vh, 900px); padding: 0; border: 0; border-radius: 26px; background: var(--card); color: var(--ink); box-shadow: 0 40px 90px rgba(32,26,56,.3); }
+    dialog.help::backdrop { background: rgba(32,26,56,.38); backdrop-filter: blur(3px); }
+    .help-h { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 22px 24px 14px; background: var(--card); }
+    .help-h h2 { font-size: 26px; }
+    .help-b { padding: 0 24px 24px; }
+    .help-b > p { margin: 0 0 8px; color: var(--muted); }
+    .help dl { margin: 0; }
+    .help dt { margin-top: 18px; font-weight: 800; font-size: 17px; }
+    .help dt code { display: inline-block; margin-right: 8px; padding: 2px 8px; border-radius: 8px; background: var(--violet-soft); color: var(--violet); font: 800 15px/1.4 Onest, sans-serif; }
+    .help dd { margin: 4px 0 0; color: #463f5c; }
+    .help dd + dt { padding-top: 18px; border-top: 1px solid var(--line); }
+
+    .views { display: grid; }
+    .view { grid-area: 1 / 1; }
+    .view.leaving { position: fixed; z-index: 5; pointer-events: none; margin: 0; }
+    .view.leaving, .view.leaving * { animation: none !important; transition: none !important; }
+    .back { display: inline-flex; align-items: center; gap: 8px; margin-top: clamp(26px, 4vw, 44px); padding: 8px 14px 8px 10px; border-radius: 12px; color: var(--muted); font-weight: 700; text-decoration: none; transition: background .3s ease, color .3s ease; }
+    .back:hover { background: var(--card); color: var(--ink); }
+    .page-h { padding: clamp(28px, 4vw, 48px) 0 26px; }
+    .page-h h1 { font-size: clamp(34px, 4.6vw, 56px); line-height: 1.04; font-weight: 800; letter-spacing: -.045em; }
+    .page-h .gname { margin-bottom: 12px; }
+    .tlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .tcard { display: grid; gap: 14px; color: inherit; text-decoration: none; transition: translate .5s var(--ease), box-shadow .5s var(--ease), border-color .3s ease; }
+    .tcard:hover { translate: 0 -4px; border-color: #cfc8f2; box-shadow: 0 20px 40px rgba(32,26,56,.09); }
+    .tcard .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+    .tcard h3 { font-size: 23px; line-height: 1.15; }
+    .tcard code { font: 600 14px/1 Onest, sans-serif; color: var(--muted); }
+    .tcard .big { font-size: 40px; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+    .tcard.hard .big { color: var(--coral); }
+    .tcard .mini { height: 8px; border-radius: 99px; background: #eeebf2; overflow: hidden; }
+    .tcard .mini i { display: block; height: 100%; border-radius: inherit; background: var(--violet); transform-origin: left; animation: grow 1.2s .3s var(--ease) both; }
+    .tcard.hard .mini i { background: var(--coral); }
+    .tcard .facts { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--muted); font-size: 14px; }
+    .tcard .facts b { color: var(--ink); }
+    .tcard .open { color: var(--violet); font-weight: 700; font-size: 15px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .kpis div { padding: 6px 0 6px 18px; border-left: 2px solid var(--line); }
+    .kpis b { display: block; font-size: clamp(28px, 3vw, 38px); line-height: 1.05; letter-spacing: -.04em; }
+    .kpis span { color: var(--muted); font-size: 14px; }
+    .kpis .bad b { color: var(--coral); }
+    .crow { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) 56px; gap: 6px 20px; align-items: center; padding: 14px 0; }
+    .crow + .crow { border-top: 1px solid var(--line); }
+    .crow b { display: block; }
+    .crow small { color: var(--muted); font-size: 14px; }
+    .crow .bar2 { height: 14px; }
+    .crow .bar2 i { background: var(--violet); }
+    .crow strong { text-align: right; font-size: 18px; }
+    .tplan { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .tplan .lines { flex: 1 1 320px; }
+    .tplan p { flex: 1 1 280px; margin: 0; }
+    .pager { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+    .pager a { display: grid; gap: 2px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: inherit; text-decoration: none; transition: border-color .3s ease, translate .5s var(--ease); }
+    .pager a:hover { border-color: var(--violet); translate: 0 -2px; }
+    .pager a.next { margin-left: auto; text-align: right; }
+    .pager small { color: var(--muted); font-size: 13px; font-weight: 700; }
+    .gname a { color: inherit; text-decoration: none; background: linear-gradient(var(--violet), var(--violet)) 0 100% / 0 2px no-repeat; transition: background-size .4s var(--ease), color .3s ease; }
+    .gname a:hover { color: var(--violet); background-size: 100% 2px; }
     .why { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; align-items: start; }
     .why h3 { margin-bottom: 8px; font-size: 22px; }
     .why p { margin: 0; }
@@ -191,11 +266,23 @@
       .steps a + a { border-left: 0; border-top: 1px solid var(--line); }
       .goal { grid-template-columns: 1fr; }
       .gfoot { grid-column: 1; }
-      .prow, .totals { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-      .prow > :first-child, .totals > :first-child { grid-column: 1 / -1; }
+      .prow, .totals { grid-template-columns: minmax(0, 1fr); gap: 10px; }
       .prow.headr { display: none; }
-      .prow .before::before, .prow .after::before { display: block; width: 100%; color: var(--muted); font-size: 13px; font-weight: 700; }
-      .prow .before::before { content: "До"; } .prow .after::before { content: "После"; }
+      .bar .wrap { padding: 10px; }
+      .nav a { padding: 8px 12px; }
+      .tlist, .kpis { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .tlist { grid-template-columns: 1fr; }
+      .crow { grid-template-columns: minmax(0, 1fr) 52px; }
+      .crow .bar2 { grid-column: 1 / -1; grid-row: 2; }
+      .help-h, .help-b { padding-inline: 18px; }
+      .bar-r { display: contents; }
+      .brand { order: 1; flex: 1 1 calc(100% - 60px); }
+      .qbtn#help-btn { order: 2; }
+      .nav { order: 3; }
+      .src { order: 4; padding: 8px 10px; font-size: 13px; }
+      .tcard .big { font-size: 32px; }
+      .tcard h3 { font-size: 20px; }
+      .prow:nth-child(2) { border-top: 0; padding-top: 6px; }
       .why { grid-template-columns: 1fr; }
       .say { align-items: flex-start; }
     }
@@ -206,11 +293,53 @@
     <div class="wrap">
       <div class="brand"><span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 17.5 9.1 12l3.5 3.3L20 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.8 7H20v4.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <span>Учебная аналитика<small>Дашборд методиста, математика 5 класс</small></span></div>
-      <span class="src" id="src"><i></i><span id="src-t">Загружаем данные…</span></span>
+      <nav class="nav" id="nav" aria-label="Разделы сайта"><i class="pill" aria-hidden="true"></i><a href="#/" data-nav="home">Главная</a><a href="#/topics" data-nav="topics">Темы</a></nav>
+      <div class="bar-r">
+        <span class="src" id="src"><i></i><span id="src-t">Загружаем данные…</span></span>
+        <button class="qbtn" id="help-btn" type="button" aria-haspopup="dialog" aria-label="Что означают обозначения на сайте" title="Что означают обозначения">?</button>
+      </div>
     </div>
   </header>
 
-  <main class="wrap">
+  <dialog class="help" id="help" aria-labelledby="help-title">
+    <div class="help-h"><h2 id="help-title">Что здесь что значит</h2><button class="qbtn" id="help-x" type="button" aria-label="Закрыть">✕</button></div>
+    <div class="help-b">
+      <p>Короткие пояснения к обозначениям на страницах.</p>
+      <dl>
+        <dt><code>n</code>Число учеников</dt>
+        <dd>Сколько учеников попало в расчёт. «n = 78» — посчитано по результатам 78 учеников. Чем больше n, тем надёжнее вывод.</dd>
+        <dt>Освоили, доля освоивших</dt>
+        <dd>Какая часть учеников набрала на итоговой диагностике не меньше 60 баллов по этой цели. «Освоили 26%» — порог прошёл примерно каждый четвёртый.</dd>
+        <dt><code>60</code>Порог освоения</dt>
+        <dd>Балл итоговой диагностики, с которого цель считается освоенной.</dd>
+        <dt><code>5.1.2.16</code>Код цели</dt>
+        <dd>Номер цели обучения в типовой учебной программе. Первая цифра — класс, дальше раздел, подраздел и номер цели.</dd>
+        <dt>Входной и итоговый балл</dt>
+        <dd>Средний результат диагностики до изучения темы и после него. Запись «34,4 → 43,4» значит: было 34,4, стало 43,4.</dd>
+        <dt><code>+13,4</code>Прирост</dt>
+        <dd>Итоговый балл минус входной, в среднем по ученикам. Показывает, насколько вырос результат за время изучения темы.</dd>
+        <dt>Издание A и издание B</dt>
+        <dd>Два издания учебника математики. Классы учатся по одному из них.</dd>
+        <dt>Сопоставимые классы</dt>
+        <dd>Издания сравниваем только в классах с одним языком обучения, у которых входные баллы отличаются не больше чем на 5. Тогда разница в приросте меньше зависит от того, как класс был подготовлен.</dd>
+        <dt>Мало данных</dt>
+        <dd>В группе меньше 15 учеников. Вывод по такой группе предварительный.</dd>
+        <dt>Часы на тему</dt>
+        <dd>Сколько часов класс фактически потратил на тему по учебнику.</dd>
+        <dt>Часы повторения и перенос часа</dt>
+        <dd>Время на повторение тем. Час забираем у темы, которую освоили лучше всех, и отдаём самой трудной. Общее число часов не меняется. На линиях жёлтый отрезок — перенесённый час, пунктир — час, который забрали.</dd>
+        <dt><code>≈ +3,5</code>Ожидаемый прирост</dt>
+        <dd>Прикидка: средний прирост за 1 час по теме, умноженный на число добавленных часов. Считаем, что каждый час даёт одинаково (линейное допущение), поэтому это оценка, а не обещание.</dd>
+        <dt>Живые данные и локальная копия</dt>
+        <dd>Значок вверху показывает, откуда цифры: прямо с сервера (API) или из копии в самой странице, если сервер недоступен. Цифры в копии те же.</dd>
+        <dt>Синтетические данные</dt>
+        <dd>Данные созданы по формату кейса и не являются результатами реальных учеников. Выводы — для обсуждения, а не доказательство влияния учебника.</dd>
+      </dl>
+    </div>
+  </dialog>
+
+  <main class="wrap views" id="views">
+   <div class="view" id="v-home">
     <div class="hero">
       <div>
         <h1 class="finding" id="finding">Считаем, где нужнее час повторения…</h1>
@@ -244,6 +373,15 @@
         <button class="btn" id="replay" type="button">Показать перенос ещё раз</button></div>
       <div id="plan-body"><div class="sk" style="height:360px"></div></div>
     </section>
+   </div>
+
+   <div class="view" id="v-topics" hidden>
+    <div class="page-h"><h1>Темы</h1>
+      <p class="lead">Цели типовой программы в порядке изучения. Откройте тему, чтобы увидеть результаты по классам, сравнение изданий и часы повторения.</p></div>
+    <div class="tlist" id="topics-list"><div class="sk" style="height:240px"></div><div class="sk" style="height:240px"></div></div>
+   </div>
+
+   <div class="view" id="v-topic" hidden></div>
   </main>
 
   <footer>
@@ -252,10 +390,7 @@
       <span>Выводы предварительные и не доказывают причинный эффект учебника</span>
     </div>
   </footer>
-  <script>
-  // Запасная копия ответов API (data/output) на случай, если API недоступен. Обновляется вместе с frontend/data/*.json.
-  window.LOCAL_DATA = {"goals.json": [{"goal_code": "5.1.1.1", "title": "Натуральные числа", "n": 78, "mastery_share": 0.923, "small_sample": false, "mastered": 72, "mean_pre": 67.5, "mean_post": 80.2, "mean_gain": 12.8, "by_class": [{"class": "5A", "language": "ru", "edition": "A", "n": 24, "mastery_share": 0.833, "small_sample": false}, {"class": "5B", "language": "ru", "edition": "B", "n": 22, "mastery_share": 0.909, "small_sample": false}, {"class": "5G", "language": "kz", "edition": "B", "n": 12, "mastery_share": 1.0, "small_sample": true}, {"class": "5V", "language": "kz", "edition": "A", "n": 20, "mastery_share": 1.0, "small_sample": false}], "is_hardest": false}, {"goal_code": "5.1.2.16", "title": "Сравнение обыкновенных дробей", "n": 78, "mastery_share": 0.256, "small_sample": false, "mastered": 20, "mean_pre": 35.6, "mean_post": 49.0, "mean_gain": 13.4, "by_class": [{"class": "5A", "language": "ru", "edition": "A", "n": 24, "mastery_share": 0.167, "small_sample": false}, {"class": "5B", "language": "ru", "edition": "B", "n": 22, "mastery_share": 0.409, "small_sample": false}, {"class": "5G", "language": "kz", "edition": "B", "n": 12, "mastery_share": 0.333, "small_sample": true}, {"class": "5V", "language": "kz", "edition": "A", "n": 20, "mastery_share": 0.15, "small_sample": false}], "is_hardest": true}, {"goal_code": "5.1.2.20", "title": "Десятичные дроби", "n": 78, "mastery_share": 0.756, "small_sample": false, "mastered": 59, "mean_pre": 53.2, "mean_post": 68.0, "mean_gain": 14.8, "by_class": [{"class": "5A", "language": "ru", "edition": "A", "n": 24, "mastery_share": 0.75, "small_sample": false}, {"class": "5B", "language": "ru", "edition": "B", "n": 22, "mastery_share": 0.909, "small_sample": false}, {"class": "5G", "language": "kz", "edition": "B", "n": 12, "mastery_share": 0.75, "small_sample": true}, {"class": "5V", "language": "kz", "edition": "A", "n": 20, "mastery_share": 0.6, "small_sample": false}], "is_hardest": false}, {"goal_code": "5.2.1.3", "title": "Простые уравнения", "n": 78, "mastery_share": 0.603, "small_sample": false, "mastered": 47, "mean_pre": 50.7, "mean_post": 64.7, "mean_gain": 14.0, "by_class": [{"class": "5A", "language": "ru", "edition": "A", "n": 24, "mastery_share": 0.667, "small_sample": false}, {"class": "5B", "language": "ru", "edition": "B", "n": 22, "mastery_share": 0.636, "small_sample": false}, {"class": "5G", "language": "kz", "edition": "B", "n": 12, "mastery_share": 0.583, "small_sample": true}, {"class": "5V", "language": "kz", "edition": "A", "n": 20, "mastery_share": 0.5, "small_sample": false}], "is_hardest": false}], "plan.json": {"before": {"5.1.1.1": 2, "5.1.2.16": 1, "5.1.2.20": 2, "5.2.1.3": 1}, "after": {"5.1.1.1": 1, "5.1.2.16": 2, "5.1.2.20": 2, "5.2.1.3": 1}, "moved": {"from": "5.1.1.1", "to": "5.1.2.16", "hours": 1}, "reason": "Переносим 1 ч повторения с темы 5.1.1.1 «Натуральные числа» на 5.1.2.16 «Сравнение обыкновенных дробей». Порог освоения (60 баллов) на 5.1.1.1 достигли 92% учеников (n=78), а на 5.1.2.16 — только 26% (n=78). На 5.1.1.1 остаётся 1 ч повторения. По данным, 1 час работы над 5.1.2.16 в среднем даёт около +3.5 балла, поэтому дополнительный час — это ориентировочно +3.5 балла. Общий объём повторения не меняется: 6 ч.", "total_hours": 6, "rows": [{"goal_code": "5.1.1.1", "title": "Натуральные числа", "mastery_share": 0.923, "n": 78, "before": 2, "after": 1}, {"goal_code": "5.1.2.16", "title": "Сравнение обыкновенных дробей", "mastery_share": 0.256, "n": 78, "before": 1, "after": 2}, {"goal_code": "5.1.2.20", "title": "Десятичные дроби", "mastery_share": 0.756, "n": 78, "before": 2, "after": 2}, {"goal_code": "5.2.1.3", "title": "Простые уравнения", "mastery_share": 0.603, "n": 78, "before": 1, "after": 1}], "evidence": {"from_mastery_share": 0.923, "to_mastery_share": 0.256, "from_n": 78, "to_n": 78, "to_gain_per_hour": 3.48, "expected_extra_gain": 3.5}}, "compare_5.1.2.16.json": {"goal_code": "5.1.2.16", "pairs": [{"language": "ru", "A": {"classes": ["5A"], "n": 24, "hours": 4, "mean_gain": 8.8, "small_sample": false, "mean_pre": 36.9, "mean_post": 45.7, "mastery_share": 0.167, "gain_per_hour": 2.2}, "B": {"classes": ["5B"], "n": 22, "hours": 4, "mean_gain": 19.1, "small_sample": false, "mean_pre": 35.9, "mean_post": 55.0, "mastery_share": 0.409, "gain_per_hour": 4.78}, "pre_diff": 1.0, "comparable": true, "small_sample": false, "gain_diff_B_minus_A": 10.3, "note": ""}, {"language": "kz", "A": {"classes": ["5V"], "n": 20, "hours": 4, "mean_gain": 8.9, "small_sample": false, "mean_pre": 34.4, "mean_post": 43.4, "mastery_share": 0.15, "gain_per_hour": 2.24}, "B": {"classes": ["5G"], "n": 12, "hours": 3, "mean_gain": 19.5, "small_sample": true, "mean_pre": 34.3, "mean_post": 53.8, "mastery_share": 0.333, "gain_per_hour": 6.5}, "pre_diff": 0.1, "comparable": true, "small_sample": true, "gain_diff_B_minus_A": 10.6, "note": "малая выборка — вывод предварительный"}], "excluded_pairs": [], "max_pre_diff": 5, "summary": {"A": {"n": 44, "mean_gain": 8.8, "hours": 4.0, "mastery_share": 0.159}, "B": {"n": 34, "mean_gain": 19.2, "hours": 3.6, "mastery_share": 0.382}}, "conclusion": "В сопоставимых классах издание B даёт прирост больше на 10.4 балла (B: +19.2, A: +8.8) при близких часах (4.0 ч и 3.6 ч). Пар без малой выборки: 1 из 2."}};
-  </script>
+  <script>window.LOCAL_DATA = {"compare_5.1.1.1.json": {"goal_code": "5.1.1.1", "pairs": [{"language": "ru", "A": {"classes": ["5A"], "n": 24, "hours": 5, "mean_gain": 13.5, "small_sample": false, "mean_pre": 68.6, "mean_post": 82.0, "mastery_share": 0.833, "gain_per_hour": 2.69}, "B": {"classes": ["5B"], "n": 22, "hours": 5, "mean_gain": 11.0, "small_sample": false, "mean_pre": 68.7, "mean_post": 79.8, "mastery_share": 0.909, "gain_per_hour": 2.21}, "pre_diff": 0.1, "comparable": true, "small_sample": false, "gain_diff_B_minus_A": -2.5, "note": ""}, {"language": "kz", "A": {"classes": ["5V"], "n": 20, "hours": 5, "mean_gain": 14.7, "small_sample": false, "mean_pre": 66.6, "mean_post": 81.2, "mastery_share": 1.0, "gain_per_hour": 2.93}, "B": {"classes": ["5G"], "n": 12, "hours": 5, "mean_gain": 11.5, "small_sample": true, "mean_pre": 64.3, "mean_post": 75.8, "mastery_share": 1.0, "gain_per_hour": 2.3}, "pre_diff": 2.3, "comparable": true, "small_sample": true, "gain_diff_B_minus_A": -3.2, "note": "малая выборка — вывод предварительный"}], "excluded_pairs": [], "max_pre_diff": 5, "summary": {"A": {"n": 44, "mean_gain": 14.0, "hours": 5.0, "mastery_share": 0.909}, "B": {"n": 34, "mean_gain": 11.2, "hours": 5.0, "mastery_share": 0.941}}, "conclusion": "В сопоставимых классах издание A даёт прирост больше на 2.8 балла (A: +14.0, B: +11.2) при близких часах (5.0 ч и 5.0 ч). Пар без малой выборки: 1 из 2."}, "compare_5.1.2.16.json": {"goal_code": "5.1.2.16", "pairs": [{"language": "ru", "A": {"classes": ["5A"], "n": 24, "hours": 4, "mean_gain": 8.8, "small_sample": false, "mean_pre": 36.9, "mean_post": 45.7, "mastery_share": 0.167, "gain_per_hour": 2.2}, "B": {"classes": ["5B"], "n": 22, "hours": 4, "mean_gain": 19.1, "small_sample": false, "mean_pre": 35.9, "mean_post": 55.0, "mastery_share": 0.409, "gain_per_hour": 4.78}, "pre_diff": 1.0, "comparable": true, "small_sample": false, "gain_diff_B_minus_A": 10.3, "note": ""}, {"language": "kz", "A": {"classes": ["5V"], "n": 20, "hours": 4, "mean_gain": 8.9, "small_sample": false, "mean_pre": 34.4, "mean_post": 43.4, "mastery_share": 0.15, "gain_per_hour": 2.24}, "B": {"classes": ["5G"], "n": 12, "hours": 3, "mean_gain": 19.5, "small_sample": true, "mean_pre": 34.3, "mean_post": 53.8, "mastery_share": 0.333, "gain_per_hour": 6.5}, "pre_diff": 0.1, "comparable": true, "small_sample": true, "gain_diff_B_minus_A": 10.6, "note": "малая выборка — вывод предварительный"}], "excluded_pairs": [], "max_pre_diff": 5, "summary": {"A": {"n": 44, "mean_gain": 8.8, "hours": 4.0, "mastery_share": 0.159}, "B": {"n": 34, "mean_gain": 19.2, "hours": 3.6, "mastery_share": 0.382}}, "conclusion": "В сопоставимых классах издание B даёт прирост больше на 10.4 балла (B: +19.2, A: +8.8) при близких часах (4.0 ч и 3.6 ч). Пар без малой выборки: 1 из 2."}, "compare_5.1.2.20.json": {"goal_code": "5.1.2.20", "pairs": [{"language": "ru", "A": {"classes": ["5A"], "n": 24, "hours": 4, "mean_gain": 13.1, "small_sample": false, "mean_pre": 54.8, "mean_post": 67.9, "mastery_share": 0.75, "gain_per_hour": 3.28}, "B": {"classes": ["5B"], "n": 22, "hours": 4, "mean_gain": 17.9, "small_sample": false, "mean_pre": 54.7, "mean_post": 72.5, "mastery_share": 0.909, "gain_per_hour": 4.47}, "pre_diff": 0.1, "comparable": true, "small_sample": false, "gain_diff_B_minus_A": 4.8, "note": ""}, {"language": "kz", "A": {"classes": ["5V"], "n": 20, "hours": 4, "mean_gain": 12.5, "small_sample": false, "mean_pre": 51.3, "mean_post": 63.8, "mastery_share": 0.6, "gain_per_hour": 3.12}, "B": {"classes": ["5G"], "n": 12, "hours": 4, "mean_gain": 16.3, "small_sample": true, "mean_pre": 50.2, "mean_post": 66.6, "mastery_share": 0.75, "gain_per_hour": 4.08}, "pre_diff": 1.1, "comparable": true, "small_sample": true, "gain_diff_B_minus_A": 3.8, "note": "малая выборка — вывод предварительный"}], "excluded_pairs": [], "max_pre_diff": 5, "summary": {"A": {"n": 44, "mean_gain": 12.8, "hours": 4.0, "mastery_share": 0.682}, "B": {"n": 34, "mean_gain": 17.3, "hours": 4.0, "mastery_share": 0.853}}, "conclusion": "В сопоставимых классах издание B даёт прирост больше на 4.5 балла (B: +17.3, A: +12.8) при близких часах (4.0 ч и 4.0 ч). Пар без малой выборки: 1 из 2."}, "compare_5.2.1.3.json": {"goal_code": "5.2.1.3", "pairs": [{"language": "ru", "A": {"classes": ["5A"], "n": 24, "hours": 4, "mean_gain": 13.4, "small_sample": false, "mean_pre": 53.0, "mean_post": 66.3, "mastery_share": 0.667, "gain_per_hour": 3.34}, "B": {"classes": ["5B"], "n": 22, "hours": 4, "mean_gain": 15.4, "small_sample": false, "mean_pre": 52.8, "mean_post": 68.2, "mastery_share": 0.636, "gain_per_hour": 3.84}, "pre_diff": 0.2, "comparable": true, "small_sample": false, "gain_diff_B_minus_A": 2.0, "note": ""}, {"language": "kz", "A": {"classes": ["5V"], "n": 20, "hours": 4, "mean_gain": 13.4, "small_sample": false, "mean_pre": 47.7, "mean_post": 61.1, "mastery_share": 0.5, "gain_per_hour": 3.35}, "B": {"classes": ["5G"], "n": 12, "hours": 4, "mean_gain": 13.9, "small_sample": true, "mean_pre": 47.0, "mean_post": 60.9, "mastery_share": 0.583, "gain_per_hour": 3.48}, "pre_diff": 0.7, "comparable": true, "small_sample": true, "gain_diff_B_minus_A": 0.5, "note": "малая выборка — вывод предварительный"}], "excluded_pairs": [], "max_pre_diff": 5, "summary": {"A": {"n": 44, "mean_gain": 13.4, "hours": 4.0, "mastery_share": 0.591}, "B": {"n": 34, "mean_gain": 14.9, "hours": 4.0, "mastery_share": 0.617}}, "conclusion": "В сопоставимых классах издание B даёт прирост больше на 1.5 балла (B: +14.9, A: +13.4) при близких часах (4.0 ч и 4.0 ч). Пар без малой выборки: 1 из 2."}, "goals.json": [{"goal_code": "5.1.1.1", "title": "Натуральные числа", "n": 78, "mastery_share": 0.923, "small_sample": false, "mastered": 72, "mean_pre": 67.5, "mean_post": 80.2, "mean_gain": 12.8, "by_class": [{"class": "5A", "language": "ru", "edition": "A", "n": 24, "mastery_share": 0.833, "small_sample": false}, {"class": "5B", "language": "ru", "edition": "B", "n": 22, "mastery_share": 0.909, "small_sample": false}, {"class": "5G", "language": "kz", "edition": "B", "n": 12, "mastery_share": 1.0, "small_sample": true}, {"class": "5V", "language": "kz", "edition": "A", "n": 20, "mastery_share": 1.0, "small_sample": false}], "is_hardest": false}, {"goal_code": "5.1.2.16", "title": "Сравнение обыкновенных дробей", "n": 78, "mastery_share": 0.256, "small_sample": false, "mastered": 20, "mean_pre": 35.6, "mean_post": 49.0, "mean_gain": 13.4, "by_class": [{"class": "5A", "language": "ru", "edition": "A", "n": 24, "mastery_share": 0.167, "small_sample": false}, {"class": "5B", "language": "ru", "edition": "B", "n": 22, "mastery_share": 0.409, "small_sample": false}, {"class": "5G", "language": "kz", "edition": "B", "n": 12, "mastery_share": 0.333, "small_sample": true}, {"class": "5V", "language": "kz", "edition": "A", "n": 20, "mastery_share": 0.15, "small_sample": false}], "is_hardest": true}, {"goal_code": "5.1.2.20", "title": "Десятичные дроби", "n": 78, "mastery_share": 0.756, "small_sample": false, "mastered": 59, "mean_pre": 53.2, "mean_post": 68.0, "mean_gain": 14.8, "by_class": [{"class": "5A", "language": "ru", "edition": "A", "n": 24, "mastery_share": 0.75, "small_sample": false}, {"class": "5B", "language": "ru", "edition": "B", "n": 22, "mastery_share": 0.909, "small_sample": false}, {"class": "5G", "language": "kz", "edition": "B", "n": 12, "mastery_share": 0.75, "small_sample": true}, {"class": "5V", "language": "kz", "edition": "A", "n": 20, "mastery_share": 0.6, "small_sample": false}], "is_hardest": false}, {"goal_code": "5.2.1.3", "title": "Простые уравнения", "n": 78, "mastery_share": 0.603, "small_sample": false, "mastered": 47, "mean_pre": 50.7, "mean_post": 64.7, "mean_gain": 14.0, "by_class": [{"class": "5A", "language": "ru", "edition": "A", "n": 24, "mastery_share": 0.667, "small_sample": false}, {"class": "5B", "language": "ru", "edition": "B", "n": 22, "mastery_share": 0.636, "small_sample": false}, {"class": "5G", "language": "kz", "edition": "B", "n": 12, "mastery_share": 0.583, "small_sample": true}, {"class": "5V", "language": "kz", "edition": "A", "n": 20, "mastery_share": 0.5, "small_sample": false}], "is_hardest": false}], "plan.json": {"before": {"5.1.1.1": 2, "5.1.2.16": 1, "5.1.2.20": 2, "5.2.1.3": 1}, "after": {"5.1.1.1": 1, "5.1.2.16": 2, "5.1.2.20": 2, "5.2.1.3": 1}, "moved": {"from": "5.1.1.1", "to": "5.1.2.16", "hours": 1}, "reason": "Переносим 1 ч повторения с темы 5.1.1.1 «Натуральные числа» на 5.1.2.16 «Сравнение обыкновенных дробей». Порог освоения (60 баллов) на 5.1.1.1 достигли 92% учеников (n=78), а на 5.1.2.16 — только 26% (n=78). На 5.1.1.1 остаётся 1 ч повторения. По данным, 1 час работы над 5.1.2.16 в среднем даёт около +3.5 балла, поэтому дополнительный час — это ориентировочно +3.5 балла. Общий объём повторения не меняется: 6 ч.", "total_hours": 6, "rows": [{"goal_code": "5.1.1.1", "title": "Натуральные числа", "mastery_share": 0.923, "n": 78, "before": 2, "after": 1}, {"goal_code": "5.1.2.16", "title": "Сравнение обыкновенных дробей", "mastery_share": 0.256, "n": 78, "before": 1, "after": 2}, {"goal_code": "5.1.2.20", "title": "Десятичные дроби", "mastery_share": 0.756, "n": 78, "before": 2, "after": 2}, {"goal_code": "5.2.1.3", "title": "Простые уравнения", "mastery_share": 0.603, "n": 78, "before": 1, "after": 1}], "evidence": {"from_mastery_share": 0.923, "to_mastery_share": 0.256, "from_n": 78, "to_n": 78, "to_gain_per_hour": 3.48, "expected_extra_gain": 3.5}}};</script>
   <script>
   {
     const API = 'https://mindup-api.vercel.app';
@@ -279,7 +414,10 @@
       const step = (t) => { const k = Math.min(1, (t - t0) / 800), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); else el.textContent = txt; };
       requestAnimationFrame(step);
     };
-    const cells = (n, cls) => Array.from({ length: n }, () => '<span class="' + cls + '"></span>').join('');
+    // отрезки линии: ширина пропорциональна часам, scale — сколько часов занимает вся линия
+    const seg = (h, cls, scale) => h > 0 ? '<i class="seg ' + cls + '" style="width:calc(' + (h / scale * 100) + '% - 3px)"></i>' : '';
+    const hourLine = (r, isFrom, isTo, scale) => isTo ? seg(r.before, 'base', scale) + seg(r.after - r.before, 'moved', scale)
+      : seg(r.after, 'base', scale) + (isFrom ? seg(r.before - r.after, 'ghost', scale) : '');
 
     // ---------- загрузка: живой API, запасной вариант — локальные копии ----------
     let source = 'api';
@@ -322,8 +460,9 @@
       $('hero-lead').textContent = '«' + to.title + '» (' + to.goal_code + '). ' + (s
         ? 'В сопоставимых классах издание ' + w + ' даёт по ней прирост ' + sgn(s[w].mean_gain) + ' балла против ' + sgn(s[l].mean_gain) + ' у издания ' + l + '. Час берём у «' + from.title + '»: её освоили ' + pct(from.mastery_share) + '.'
         : 'Час берём у «' + from.title + '»: её освоили ' + pct(from.mastery_share) + '. Всего часов повторения по-прежнему ' + p.total_hours + '.') + ' Данные синтетические.';
+      const hmax = Math.max(from.before, from.after, to.before, to.after);
       const row = (r, isFrom) => '<div class="brow"><b>' + esc(r.title) + '</b><small>освоили ' + esc(pct(r.mastery_share)) + ', n = ' + esc(r.n) + '; было ' + esc(r.before) + ' ч, станет ' + esc(r.after) + ' ч</small>' +
-        '<div class="cells">' + (isFrom ? cells(r.after, 'cell') + cells(r.before - r.after, 'cell gap') : cells(r.before, 'cell') + cells(r.after - r.before, 'cell go')) + '</div></div>';
+        '<div class="track">' + hourLine(r, isFrom, !isFrom, hmax) + '</div></div>';
       $('stage').innerHTML =
         '<div class="board" title="Наведите, чтобы увидеть перенос ещё раз"><h3>Перенос часа повторения</h3><p>Всего часов: ' + esc(p.total_hours) + ' до и ' + esc(p.total_hours) + ' после</p>' +
           row(from, true) + row(to, false) +
@@ -340,7 +479,7 @@
     // жёлтая клетка перелетает к трудной теме: один раз после загрузки и по наведению на карточку
     let heroBusy = false;
     const flyHero = () => {
-      const st = $('stage'), src = st.querySelector('.cell.gap'), dst = st.querySelector('.cell.go');
+      const st = $('stage'), src = st.querySelector('.seg.ghost'), dst = st.querySelector('.seg.moved');
       if (!src || !dst || heroBusy) return;
       heroBusy = true;
       const a = src.getBoundingClientRect(), b = dst.getBoundingClientRect();
@@ -364,7 +503,7 @@
         const inside = x.mastery_share >= .2;
         const cls = (x.by_class || []).map((c) => '<span class="cl">' + esc(c.class) + ' <b>' + esc(pct(c.mastery_share)) + '</b><em>изд. ' + esc(c.edition) + ', ' + esc(({ ru: 'рус.', kz: 'каз.' })[c.language] || c.language) + (c.small_sample ? ', мало данных' : '') + '</em></span>').join('');
         return '<article class="goal' + (x.is_hardest ? ' hard' : '') + '">' +
-          '<div class="gname"><b>' + esc(x.title) + '</b><code>' + esc(x.goal_code) + '</code>' +
+          '<div class="gname"><b><a href="#/topic/' + esc(x.goal_code) + '">' + esc(x.title) + '</a></b><code>' + esc(x.goal_code) + '</code>' +
             (x.is_hardest ? '<span class="flag hot">самая трудная</span>' : '') + (x.small_sample ? '<span class="flag warn">мало данных</span>' : '') + '</div>' +
           '<div class="meter" role="img" aria-label="' + esc(x.title) + ': освоили ' + esc(pct(x.mastery_share)) + ' из ' + esc(x.n) + ' учеников"><i style="width:' + (x.mastery_share * 100) + '%;animation-delay:' + (.15 + i * .1) + 's"></i>' +
             '<span style="' + (inside ? 'color:#fff;left:14px' : 'left:calc(' + (x.mastery_share * 100) + '% + 12px)') + '">' + esc(pct(x.mastery_share)) + '</span></div>' +
@@ -416,7 +555,7 @@
       if (body.querySelector('.pair')) body.classList.add('busy');
       else body.innerHTML = '<div class="pairs"><div class="sk" style="height:300px"></div><div class="sk" style="height:300px"></div></div>';
       try {
-        state.compare[goal] = await fetchBoth('/api/compare?goal=' + encodeURIComponent(goal), goal === FOCUS ? 'compare_' + FOCUS + '.json' : null);
+        state.compare[goal] = await fetchBoth('/api/compare?goal=' + encodeURIComponent(goal), 'compare_' + goal + '.json');
         setSource();
         if (state.goal === goal) renderCompare();
         if (goal === FOCUS) renderTop();
@@ -427,22 +566,28 @@
     };
 
     // ---------- 3. план часов ----------
-    const blocks = (n, cls) => cells(n, 'h' + (cls ? ' ' + cls : ''));
+    // две линии на тему: «До» и «После»; жёлтый отрезок — перенесённый час, пунктир — забранный
+    const planLines = (r, p, scale) => {
+      const isTo = r.goal_code === p.moved.to, isFrom = r.goal_code === p.moved.from;
+      return '<div class="lines">' +
+        '<div class="ln before"><span>До</span><div class="track"><div class="fill">' + seg(r.before, 'base', scale) + '</div></div><em>' + esc(r.before) + ' ч</em></div>' +
+        '<div class="ln after"><span>После</span><div class="track"><div class="fill">' + hourLine(r, isFrom, isTo, scale) + '</div></div><em>' + esc(r.after) + ' ч</em></div></div>';
+    };
+    const planScale = (p) => Math.max(...p.rows.flatMap((r) => [r.before, r.after])) + 1;
     const renderPlan = () => {
       const p = state.plan, body = $('plan-body');
       if (!p || !p.rows) { body.innerHTML = '<p class="empty">Нет плана часов.</p>'; return; }
       const from = p.rows.find((r) => r.goal_code === p.moved.from), to = p.rows.find((r) => r.goal_code === p.moved.to);
       const sumB = p.rows.reduce((s, r) => s + r.before, 0), sumA = p.rows.reduce((s, r) => s + r.after, 0);
-      const ev = p.evidence || {};
-      let h = '<div class="card"><div class="prow headr"><span>Тема и доля освоивших</span><span>До</span><span>После</span><span>Изменение</span></div>' +
-        p.rows.map((r) => {
-          const d = r.after - r.before, isTo = r.goal_code === p.moved.to, isFrom = r.goal_code === p.moved.from;
-          const after = isTo ? blocks(r.before) + blocks(d, 'moved') : blocks(r.after) + (isFrom ? blocks(-d, 'ghost') : '');
-          return '<div class="prow" data-code="' + esc(r.goal_code) + '"><div><b>' + esc(r.title) + '</b><span class="pm">' + esc(r.goal_code) + ', освоили ' + esc(pct(r.mastery_share)) + ', n = ' + esc(r.n) + '</span></div>' +
-            '<div class="hours before">' + blocks(r.before) + '</div><div class="hours after">' + after + '</div>' +
+      const ev = p.evidence || {}, scale = planScale(p);
+      let h = '<div class="card"><div class="prow headr"><span>Тема и доля освоивших</span><span>Часы повторения</span><span>Изменение</span></div>' +
+        p.rows.map((r, i) => {
+          const d = r.after - r.before;
+          return '<div class="prow" data-code="' + esc(r.goal_code) + '" style="--i:' + i + '"><div><b><a href="#/topic/' + esc(r.goal_code) + '">' + esc(r.title) + '</a></b><span class="pm">' + esc(r.goal_code) + ', освоили ' + esc(pct(r.mastery_share)) + ', n = ' + esc(r.n) + '</span></div>' +
+            planLines(r, p, scale) +
             '<div class="delta ' + (d > 0 ? 'up' : d < 0 ? 'down' : 'same') + '">' + (d > 0 ? '+' + d + ' ч' : d < 0 ? '−' + (-d) + ' ч' : 'без изменений') + '</div></div>';
         }).join('') +
-        '<div class="totals"><span>Итого часов повторения</span><span>' + esc(sumB) + ' ч</span><span>' + esc(sumA) + ' ч</span><span class="delta same">' + (sumA === sumB ? 'не меняется' : sgn(sumA - sumB) + ' ч') + '</span></div></div>';
+        '<div class="totals"><span>Итого часов повторения</span><span>' + esc(sumB) + ' ч до и ' + esc(sumA) + ' ч после</span><span class="delta same">' + (sumA === sumB ? 'не меняется' : sgn(sumA - sumB) + ' ч') + '</span></div></div>';
       h += '<div class="why"><div class="whyt"><h3>Почему</h3><p id="why-text">' + esc(p.reason) + '</p>' +
         '<div class="ai-row"><button class="btn main" id="ai-btn" type="button">Объяснить подробнее</button><span class="ai-tag" id="ai-tag">Кратко</span><span class="ai-note" id="ai-note"></span></div></div><div class="ev">' +
         (ev.from_mastery_share != null ? '<div class="from"><b>' + esc(pct(ev.from_mastery_share)) + '</b><span>освоили «' + esc(from ? from.title : '') + '», n = ' + esc(ev.from_n) + '</span></div>' : '') +
@@ -493,7 +638,7 @@
       const p = state.plan, goal = p.moved.to;
       btn.disabled = true;
       let c = state.compare[goal];
-      if (!c) { try { c = state.compare[goal] = await fetchBoth('/api/compare?goal=' + encodeURIComponent(goal), goal === FOCUS ? 'compare_' + FOCUS + '.json' : null); } catch (e) { c = null; } }
+      if (!c) { try { c = state.compare[goal] = await fetchBoth('/api/compare?goal=' + encodeURIComponent(goal), 'compare_' + goal + '.json'); } catch (e) { c = null; } }
       out.classList.add('swap');
       setTimeout(() => {
         smoothText(out, buildExplain(p, c));
@@ -504,31 +649,187 @@
         btn.onclick = () => { smoothText(out, p.reason); tag.className = 'ai-tag'; tag.textContent = 'Кратко'; note.textContent = ''; btn.textContent = 'Объяснить подробнее'; btn.onclick = explain; };
       }, 250);
     };
-    // «летящий» час в таблице плана: из строки-донора в строку трудной темы
-    const flyHour = () => {
+    // «летящий» час в плане: из пунктира темы-донора в жёлтый отрезок трудной темы.
+    // Координаты берём от линии (она не масштабируется) и смещения отрезка внутри неё.
+    const segPos = (el) => { const t = el.closest('.track').getBoundingClientRect(); return { x: t.left + el.offsetLeft, y: t.top }; };
+    const flyHour = (delay = 300) => {
       const p = state.plan; if (!p) return;
       const body = $('plan-body');
-      const src = body.querySelector('.prow[data-code="' + CSS.escape(p.moved.from) + '"] .after .ghost');
-      body.querySelectorAll('.h.moved').forEach((dst, i) => {
+      const src = body.querySelector('.prow[data-code="' + CSS.escape(p.moved.from) + '"] .after .seg.ghost');
+      body.querySelectorAll('.seg.moved').forEach((dst, i) => {
         if (!src) return;
-        const a = src.getBoundingClientRect(), b = dst.getBoundingClientRect();
+        const a = segPos(src), b = segPos(dst), dx = a.x - b.x, dy = a.y - b.y;
         dst.animate([
-          { transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(1)', offset: 0 },
-          { transform: 'translate(' + ((a.left - b.left) / 2) + 'px,' + ((a.top - b.top) / 2 - 40) + 'px) scale(1.35)', offset: .5 },
+          { transform: 'translate(' + dx + 'px,' + dy + 'px)', offset: 0 },
+          { transform: 'translate(' + (dx / 2) + 'px,' + (dy / 2 - 34) + 'px) scaleY(1.6)', offset: .5 },
           { transform: 'none' }
-        ], { duration: 1500, delay: 300 + i * 150, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'backwards' });
+        ], { duration: 1400, delay: delay + i * 150, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'backwards' });
       });
     };
-    // перенос в таблице проигрывается, когда план впервые попадает на экран
-    const planIO = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { flyHour(); planIO.unobserve(e.target); } }), { threshold: .35 });
-    $('replay').addEventListener('click', () => { $('plan').scrollIntoView({ block: 'start' }); setTimeout(flyHour, 400); });
+    // линии плана растут, когда план впервые попадает на экран, затем перелетает час
+    const planIO = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('shown'); flyHour(1100); planIO.unobserve(e.target); } }), { threshold: .3 });
+    $('replay').addEventListener('click', () => { $('plan').scrollIntoView({ block: 'start' }); setTimeout(() => flyHour(0), 400); });
+
+    // ---------- раздел «Темы» ----------
+    const goalBy = (code) => (state.goals || []).find((x) => x.goal_code === code);
+    const planRow = (code) => state.plan && state.plan.rows ? state.plan.rows.find((r) => r.goal_code === code) : null;
+    const flags = (x) => (x.is_hardest ? '<span class="flag hot">самая трудная</span>' : '') + (x.small_sample ? '<span class="flag warn">мало данных</span>' : '');
+    const renderTopics = () => {
+      const g = state.goals, list = $('topics-list');
+      if (!g || !g.length) { list.innerHTML = '<p class="empty">Нет данных по целям.</p>'; return; }
+      list.innerHTML = g.map((x) => {
+        const r = planRow(x.goal_code);
+        return '<a class="card tcard' + (x.is_hardest ? ' hard' : '') + '" href="#/topic/' + esc(x.goal_code) + '">' +
+          '<div class="top"><div><code>' + esc(x.goal_code) + '</code><h3>' + esc(x.title) + '</h3></div><div class="big">' + esc(pct(x.mastery_share)) + '</div></div>' +
+          '<div class="mini" role="img" aria-label="Освоили ' + esc(pct(x.mastery_share)) + '"><i style="width:' + (x.mastery_share * 100) + '%"></i></div>' +
+          '<div class="facts"><span>Освоили <b>' + esc(x.mastered ?? Math.round(x.mastery_share * x.n)) + ' из ' + esc(x.n) + '</b></span><span>Прирост <b>' + esc(sgn(x.mean_gain)) + '</b></span>' +
+            (r ? '<span>Повторение <b>' + esc(r.before) + ' ч' + (r.after !== r.before ? ' → ' + esc(r.after) + ' ч' : '') + '</b></span>' : '') + flags(x) + '</div>' +
+          '<span class="open">Открыть тему</span></a>';
+      }).join('');
+    };
+
+    // ---------- страница одной темы ----------
+    const LANG_S = { ru: 'рус.', kz: 'каз.' };
+    const backLink = '<a class="back" href="#/topics"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Все темы</a>';
+    const planNote = (code) => {
+      const p = state.plan, r = planRow(code);
+      if (!p || !r) return '';
+      const from = planRow(p.moved.from), to = planRow(p.moved.to), ev = p.evidence || {};
+      if (code === p.moved.to) return 'Сюда переносим ' + p.moved.hours + ' ч повторения с темы «' + from.title + '»: её освоили ' + pct(from.mastery_share) + ', а эту только ' + pct(r.mastery_share) + '.' + (ev.expected_extra_gain != null ? ' Ожидаем около ' + sgn(ev.expected_extra_gain) + ' балла (линейное допущение).' : '');
+      if (code === p.moved.from) return 'Отсюда забираем ' + p.moved.hours + ' ч на тему «' + to.title + '»: эту тему освоили ' + pct(r.mastery_share) + ', а ту только ' + pct(to.mastery_share) + '. Остаётся ' + r.after + ' ч повторения.';
+      return 'Часы повторения по этой теме не меняются: ' + r.before + ' ч. Всего часов повторения ' + p.total_hours + '.';
+    };
+    const renderTopic = (code) => {
+      const v = $('v-topic'), g = state.goals;
+      if (!g) { v.innerHTML = backLink + '<div class="page-h"><div class="sk" style="height:120px"></div></div><div class="sk" style="height:320px"></div>'; return; }
+      const x = goalBy(code);
+      if (!x) { v.innerHTML = backLink + '<div class="page-h"><h1>Тема не найдена</h1><p class="lead">Цели с кодом ' + esc(code) + ' нет в данных.</p></div>'; return; }
+      const i = g.indexOf(x), prev = g[i - 1], next = g[i + 1], r = planRow(code), p = state.plan;
+      const order = { ru: 0, kz: 1 };
+      const cls = [...(x.by_class || [])].sort((a, b) => (order[a.language] ?? 9) - (order[b.language] ?? 9) || String(a.edition).localeCompare(b.edition));
+      v.innerHTML = backLink +
+        '<div class="page-h"><div class="gname"><code>' + esc(x.goal_code) + '</code>' + flags(x) + '</div><h1>' + esc(x.title) + '</h1>' +
+          '<p class="lead">Итоговая диагностика по этой цели: сколько учеников освоили тему, как вырос балл, как отличаются классы и издания учебника.</p></div>' +
+        '<div class="card"><div class="kpis">' +
+          '<div' + (x.is_hardest ? ' class="bad"' : '') + '><b>' + esc(pct(x.mastery_share)) + '</b><span>освоили, ' + esc(x.mastered ?? Math.round(x.mastery_share * x.n)) + ' из ' + esc(x.n) + ' учеников</span></div>' +
+          '<div><b>' + esc(n1(x.mean_pre)) + ' → ' + esc(n1(x.mean_post)) + '</b><span>средний балл: входной и итоговый</span></div>' +
+          '<div><b>' + esc(sgn(x.mean_gain)) + '</b><span>средний прирост, баллов</span></div>' +
+          (r ? '<div><b>' + esc(r.before) + (r.after !== r.before ? ' → ' + esc(r.after) : '') + ' ч</b><span>часы повторения' + (r.after !== r.before ? ', до и после переноса' : '') + '</span></div>' : '') +
+        '</div></div>' +
+        '<section class="block"><div class="head"><div><h2>Результаты по классам</h2><p class="lead">Доля освоивших в каждом классе. Порог — 60 баллов на итоговой диагностике.</p></div></div>' +
+          '<div class="card">' + cls.map((c) => '<div class="crow"><div><b>Класс ' + esc(c.class) + '</b><small>издание ' + esc(c.edition) + ', ' + esc(LANG_S[c.language] || c.language) + ', n = ' + esc(c.n) + (c.small_sample ? ', мало данных' : '') + '</small></div>' +
+            '<div class="bar2" role="img" aria-label="Класс ' + esc(c.class) + ': освоили ' + esc(pct(c.mastery_share)) + '"><i style="width:' + Math.max(1, c.mastery_share * 100) + '%"></i></div><strong>' + esc(pct(c.mastery_share)) + '</strong></div>').join('') + '</div></section>' +
+        '<section class="block"><div class="head"><div><h2>Какое издание даёт больший прирост</h2><p class="lead">Только классы с одним языком обучения и близкими входными баллами.</p></div></div>' +
+          '<div id="t-compare"><div class="pairs"><div class="sk" style="height:300px"></div><div class="sk" style="height:300px"></div></div></div></section>' +
+        (r && p ? '<section class="block"><div class="head"><div><h2>Часы повторения</h2></div></div><div class="card tplan" id="t-plan">' + planLines(r, p, planScale(p)) + '<p>' + esc(planNote(code)) + '</p></div></section>' : '') +
+        '<nav class="pager" aria-label="Соседние темы">' +
+          (prev ? '<a class="prev" href="#/topic/' + esc(prev.goal_code) + '"><small>Предыдущая тема</small><b>' + esc(prev.title) + '</b></a>' : '') +
+          (next ? '<a class="next" href="#/topic/' + esc(next.goal_code) + '"><small>Следующая тема</small><b>' + esc(next.title) + '</b></a>' : '') + '</nav>';
+      setTimeout(() => { const tp = $('t-plan'); if (tp) tp.classList.add('shown'); }, 450);
+      loadTopicCompare(code);
+    };
+    const renderTopicCompare = (code) => {
+      const box = $('t-compare'), c = state.compare[code];
+      if (!box || !c || route.code !== code) return;
+      if (!c.pairs || !c.pairs.length) { box.innerHTML = '<p class="empty">По этой цели нет сопоставимых пар классов.</p>'; return; }
+      const max = Math.max(...c.pairs.flatMap((p) => [p.A.mean_gain, p.B.mean_gain]), 1) * 1.1;
+      box.innerHTML = '<div class="pairs">' + c.pairs.map((p) => pairCard(p, max)).join('') + '</div>' +
+        (c.conclusion ? '<div class="say"><p>' + esc(c.conclusion) + '</p></div>' : '') +
+        (c.excluded_pairs && c.excluded_pairs.length ? '<p class="muted">Не сравниваем: ' + c.excluded_pairs.map((p) => esc(LANG[p.language] || p.language) + ' — ' + esc(p.note)).join('; ') + '.</p>' : '');
+    };
+    const loadTopicCompare = async (code) => {
+      if (state.compare[code]) return renderTopicCompare(code);
+      try {
+        state.compare[code] = await fetchBoth('/api/compare?goal=' + encodeURIComponent(code), 'compare_' + code + '.json');
+        setSource(); renderTopicCompare(code);
+      } catch (e) {
+        const box = $('t-compare');
+        if (box && route.code === code) errBox(box, 'Не удалось загрузить сравнение изданий по этой теме. Проверьте интернет и нажмите «Повторить».', () => loadTopicCompare(code));
+      }
+    };
+
+    // ---------- переходы между страницами: старая улетает влево, новая въезжает справа ----------
+    const RANK = { home: 0, topics: 1, topic: 2 };
+    let route = { name: null };
+    const parse = () => {
+      const h = location.hash;
+      if (h.startsWith('#/topic/')) return { name: 'topic', code: decodeURIComponent(h.slice(8)) };
+      if (h === '#/topics') return { name: 'topics' };
+      return { name: 'home', anchor: h && !h.startsWith('#/') ? h.slice(1) : null };
+    };
+    const setNav = (name, instant) => {
+      const key = name === 'home' ? 'home' : 'topics', nav = $('nav'), pill = nav.querySelector('.pill');
+      let act = null;
+      nav.querySelectorAll('a').forEach((a) => { const on = a.dataset.nav === key; if (on) act = a; on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+      if (!act) return;
+      if (instant) pill.style.transition = 'none';
+      pill.style.left = act.offsetLeft + 'px'; pill.style.width = act.offsetWidth + 'px';
+      if (instant) { pill.offsetWidth; pill.style.transition = ''; }
+    };
+    const slide = (fromEl, toEl, dir) => {
+      const rect = fromEl.getBoundingClientRect(), W = window.innerWidth;
+      const ghost = fromEl.cloneNode(true);
+      ghost.removeAttribute('id'); ghost.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
+      ghost.classList.add('leaving'); ghost.hidden = false;
+      Object.assign(ghost.style, { top: rect.top + 'px', left: rect.left + 'px', width: rect.width + 'px' });
+      document.body.appendChild(ghost);
+      return () => {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        ghost.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(' + (-dir * W) + 'px)', opacity: 0 }],
+          { duration: 320, easing: 'cubic-bezier(.55,0,.8,.15)', fill: 'forwards' }).onfinish = () => ghost.remove();
+        toEl.animate([{ transform: 'translateX(' + (dir * W) + 'px)' }, { transform: 'none' }],
+          { duration: 650, delay: 200, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+      };
+    };
+    const onRoute = () => {
+      const r = parse(), old = route;
+      if (old.name === r.name && r.name !== 'topic') {
+        route = r;
+        if (r.name === 'home' && !r.anchor) window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      if (old.name === 'topic' && r.name === 'topic' && old.code === r.code) return;
+      setNav(r.name, !old.name);
+      const toEl = $('v-' + r.name);
+      if (!old.name) {
+        route = r;
+        ['home', 'topics', 'topic'].forEach((n) => { $('v-' + n).hidden = n !== r.name; });
+        if (r.name === 'topic') renderTopic(r.code);
+        if (r.anchor && $(r.anchor)) $(r.anchor).scrollIntoView();
+        return;
+      }
+      const fromEl = $('v-' + old.name);
+      let dir = Math.sign(RANK[r.name] - RANK[old.name]);
+      if (!dir) { const g = state.goals || []; dir = g.findIndex((x) => x.goal_code === r.code) >= g.findIndex((x) => x.goal_code === old.code) ? 1 : -1; }
+      const run = slide(fromEl, toEl, dir);
+      route = r;
+      if (fromEl !== toEl) fromEl.hidden = true;
+      toEl.hidden = false;
+      if (r.name === 'topic') renderTopic(r.code);
+      run();
+      if (r.anchor && $(r.anchor)) setTimeout(() => $(r.anchor).scrollIntoView({ behavior: 'smooth' }), 700);
+    };
+    window.addEventListener('hashchange', onRoute);
+    window.addEventListener('resize', () => setNav(route.name || 'home', true));
+
+    // ---------- справка «?» ----------
+    const help = $('help');
+    const closeHelp = () => { help.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(12px) scale(.98)' }], { duration: 200, easing: 'ease-in' }).onfinish = () => help.close(); };
+    $('help-btn').addEventListener('click', () => {
+      help.showModal();
+      help.animate([{ opacity: 0, transform: 'translateY(18px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
+    });
+    $('help-x').addEventListener('click', closeHelp);
+    help.addEventListener('click', (e) => { if (e.target === help) closeHelp(); });
+    help.addEventListener('cancel', (e) => { e.preventDefault(); closeHelp(); });
 
     // ---------- старт ----------
     const loadAll = async () => {
       try {
         const [goals, plan] = await Promise.all([fetchBoth('/api/goals', 'goals.json'), fetchBoth('/api/plan', 'plan.json')]);
         state.goals = goals; state.plan = plan;
-        setSource(); renderGoals(); renderSeg(); renderPlan(); renderTop();
+        setSource(); renderGoals(); renderSeg(); renderPlan(); renderTop(); renderTopics();
+        if (route.name === 'topic') renderTopic(route.code);
         loadCompare();
       } catch (e) {
         $('src-t').textContent = 'Нет связи с API';
@@ -539,6 +840,7 @@
         $('compare-body').innerHTML = '';
       }
     };
+    onRoute();
     loadAll();
   }
   </script>
