@@ -4633,8 +4633,9 @@
       if (TOUR.on) return;
       tourEl();
       TOUR.on = true; TOUR.paused = false; TOUR.cur = null; TOUR.el = null; TOUR.i = 0; TOUR.side = 'r';
-      TOUR.card.getAnimations().forEach((a) => a.cancel()); TOUR.ring.getAnimations().forEach((a) => a.cancel());
+      clearTimeout(TOUR.rm); (TOUR.out || []).forEach((a) => a.cancel()); TOUR.out = null;
       document.body.append(TOUR.ring, TOUR.card);
+      TOUR.card.getAnimations().forEach((a) => a.cancel()); TOUR.ring.getAnimations().forEach((a) => a.cancel());
       tourPlace(true);
       TOUR.card.querySelector('[data-t="pause"]').textContent = 'Пауза';
       TOUR.card.querySelectorAll('.tour-btns button').forEach((b) => { b.disabled = true; });
@@ -4656,10 +4657,13 @@
       if (!TOUR.on) return;
       TOUR.on = false; clearTimeout(TOUR.timer); if (TOUR.bar) TOUR.bar.cancel(); cancelAnimationFrame(TOUR.raf);
       const ring = TOUR.ring, card = TOUR.card;
-      ring.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
-      card.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(16px)' }], { duration: 260, fill: 'forwards' });
+      // ссылки на анимации исчезновения храним: getAnimations() у снятого со страницы элемента их не видит,
+      // и при следующем запуске карточка оставалась прозрачной (экскурс «работал один раз»)
+      TOUR.out = [ring.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }),
+        card.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(16px)' }], { duration: 260, fill: 'forwards' })];
       // убираем по таймеру, а не по onfinish: так рамка и карточка точно исчезнут, даже если анимацию прервали
-      setTimeout(() => { if (TOUR.on) return; [ring, card].forEach((x) => { x.remove(); x.getAnimations().forEach((a) => a.cancel()); }); }, 320);
+      clearTimeout(TOUR.rm);
+      TOUR.rm = setTimeout(() => { if (TOUR.on) return; [ring, card].forEach((x) => x.remove()); (TOUR.out || []).forEach((a) => a.cancel()); TOUR.out = null; }, 320);
     };
     // кнопка живёт в окне «?»: сначала закрываем окно, потом запускаем экскурс
     const tourBtn = $('tour-btn'); if (tourBtn) tourBtn.addEventListener('click', () => { const h = $('help'); if (h && h.open) h.close(); tourStart(); });
