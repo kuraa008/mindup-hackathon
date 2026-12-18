@@ -419,6 +419,7 @@ class ExplainIn(BaseModel):
     picks: list[Pick] = Field(default_factory=list, max_length=40)
     custom_topics: list[str] = Field(default_factory=list, max_length=20)
     schedule: dict | None = None
+    lang: str = Field(default="ru", pattern="^(ru|kk)$")  # язык ответа ИИ: переключатель «Рус / Қаз» на сайте
 
 
 def _facts(body: ExplainIn) -> dict:
@@ -531,6 +532,10 @@ def explain(body: ExplainIn):
             if body.mode == "compare" else
             "Методист собрал график повторения (schedule_by_methodist). Объясни, почему такое распределение часов "
             "разумно или что стоит поправить, опираясь на долю освоивших по темам.")
+    system = AI_SYSTEM
+    if body.lang == "kk":
+        system += (" ВАЖНО: методист выбрал казахский язык интерфейса. Пиши весь ответ на казахском языке "
+                   "(кириллица), вместо «Совет:» пиши «Кеңес:». Коды целей и числа оставляй как в JSON.")
     client = anthropic.Anthropic(timeout=45.0, max_retries=1)
     try:
         r = client.beta.messages.create(
@@ -539,7 +544,7 @@ def explain(body: ExplainIn):
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",
             output_config={"effort": "low"},
-            system=AI_SYSTEM,
+            system=system,
             messages=[{"role": "user", "content": task + "\n\nДанные (JSON):\n" + json.dumps(facts, ensure_ascii=False)}],
         )
     except anthropic.APIError as e:
