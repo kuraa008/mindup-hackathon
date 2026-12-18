@@ -780,6 +780,21 @@
     .tdlg-l small { display: block; color: var(--muted); font-weight: 600; }
     #tdlg-name { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); font: inherit; }
     #tdlg-name:focus { outline: 3px solid var(--violet-soft); border-color: var(--violet); }
+    .tdlg-pk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .tdlg-chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 6px 5px 12px; border-radius: 12px; background: var(--ink); color: #fff; }
+    .tdlg-chip b { font-size: 15px; }
+    .tdlg-chip small { color: #cfc9e8; font-size: 12px; font-weight: 600; }
+    .tdlg-chip button { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 8px; background: rgba(255,255,255,.12); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; transition: background .25s ease, scale .3s var(--ease); }
+    .tdlg-chip button:hover { background: var(--coral); scale: 1.06; }
+    .tdlg-add { min-height: 40px; padding: 0 14px; border: 1.5px dashed var(--violet); border-radius: 12px; background: var(--violet-soft); color: var(--violet); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; transition: scale .4s var(--ease), background .25s ease; }
+    .tdlg-add:hover { scale: 1.03; background: #e1dcfb; }
+    .tdlg-add[aria-expanded="true"] { border-style: solid; background: var(--card); }
+    .tdlg-menu { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); }
+    .tdlg-menu .search { margin: 0; }
+    .tdlg-menu .tdlg-cls { max-height: min(300px, 38dvh); overflow: auto; padding-right: 4px; }
+    .tdlg-mf { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 14px; font-weight: 700; }
+    .tdlg-mf .btn { min-height: 38px; font-size: 14px; }
+    .tdlg-none { margin: 4px 0; }
     .tdlg-cls { display: grid; gap: 8px; }
     .tdlg-g { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px; align-items: start; }
     .tdlg-g > span { padding-top: 10px; color: var(--muted); font-size: 13px; font-weight: 700; }
@@ -1087,7 +1102,12 @@
       <label class="tdlg-l" for="tdlg-name">Имя и фамилия</label>
       <input class="inp" id="tdlg-name" maxlength="60" autocomplete="off" placeholder="Например, Асель Нурланова">
       <div class="tdlg-l">Классы <small>новый учитель заберёт их у прежних учителей вместе с годовым графиком</small></div>
-      <div class="tdlg-cls" id="tdlg-cls"></div>
+      <div class="tdlg-pk" id="tdlg-pk"></div>
+      <div class="tdlg-menu" id="tdlg-menu" hidden>
+        <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="tdlg-cq" type="search" placeholder="Класс или учитель, например 7А" autocomplete="off" aria-label="Найти класс"></label>
+        <div class="tdlg-cls" id="tdlg-cls"></div>
+        <div class="tdlg-mf"><span id="tdlg-n" aria-live="polite"></span><button class="btn dark" type="button" id="tdlg-done">Готово</button></div>
+      </div>
       <p class="tdlg-sum" id="tdlg-sum" aria-live="polite"></p>
       <p class="tdlg-err" id="tdlg-err" role="alert"></p>
       <div class="tdlg-f"><button class="btn" type="button" id="tdlg-cancel">Отмена</button><button class="btn dark" type="submit" id="tdlg-ok">Добавить учителя</button></div>
@@ -2498,18 +2518,40 @@
     const TD = { sel: new Set(), busy: false };
     const tdShort = (n) => { const w = String(n).split(/\s+/); return w.length > 1 ? w[0] + ' ' + w[1][0] + '.' : n; };
     const tdOwners = () => { const o = {}; (YR.teachers || []).forEach((t) => t.classes.forEach((c) => { o[c] = t; })); return o; };
-    const tdRender = () => {
-      const own = tdOwners(), cls = Object.keys(own).sort((a, b) => parseInt(a) - parseInt(b) || a.slice(-1).localeCompare(b.slice(-1)));
+    const tdSorted = (own) => Object.keys(own).sort((a, b) => parseInt(a) - parseInt(b) || clsRu(a).localeCompare(clsRu(b), 'ru'));
+    // выбранные классы — чипы с крестиком; весь список — только в меню «Выбрать класс» (с поиском)
+    const tdChips = () => {
+      const own = tdOwners(), picked = tdSorted(own).filter((c) => TD.sel.has(c)), menu = !$('tdlg-menu').hidden;
+      $('tdlg-pk').innerHTML = picked.map((c) => '<span class="tdlg-chip" data-chip="' + esc(c) + '"><b>' + esc(clsRu(c)) + '</b><small>у ' + esc(tdShort(own[c].name)) + '</small>' +
+        '<button type="button" data-tcx="' + esc(c) + '" aria-label="Убрать класс ' + esc(clsRu(c)) + '">×</button></span>').join('') +
+        '<button type="button" class="tdlg-add" id="tdlg-pick" aria-expanded="' + menu + '" aria-controls="tdlg-menu">' + (menu ? 'Скрыть список' : picked.length ? '+ Ещё класс' : '+ Выбрать класс') + '</button>';
+      $('tdlg-sum').innerHTML = picked.length ? 'Заберёт: ' + picked.map((c) => '<b>' + esc(clsRu(c)) + '</b> у ' + esc(own[c] ? own[c].name : '—')).join(', ') + '. Уроки и темы класса сохранятся.' : 'Нажмите «Выбрать класс» — можно отметить несколько.';
+      $('tdlg-n').textContent = 'Выбрано: ' + picked.length;
+    };
+    const tdList = () => {
+      const own = tdOwners(), k = norm(TD.q || '').replace(/\s+/g, '');
+      const cls = tdSorted(own).filter((c) => !k || norm(clsRu(c)).includes(k) || norm(c).includes(k) || norm(own[c].name).replace(/\s+/g, '').includes(k));
       const gr = [...new Set(cls.map((c) => parseInt(c)))];
       $('tdlg-cls').innerHTML = gr.map((g) => '<div class="tdlg-g"><span>' + g + ' класс</span><div>' + cls.filter((c) => parseInt(c) === g).map((c) =>
-        '<button type="button" data-tc="' + esc(c) + '" aria-pressed="' + TD.sel.has(c) + '"><b>' + esc(clsRu(c)) + '</b><small>' + esc(tdShort(own[c].name)) + '</small></button>').join('') + '</div></div>').join('');
-      const picked = [...TD.sel];
-      $('tdlg-sum').innerHTML = picked.length ? 'Заберёт: ' + picked.map((c) => '<b>' + esc(clsRu(c)) + '</b> у ' + esc(own[c] ? own[c].name : '—')).join(', ') + '. Уроки и темы класса сохранятся.' : 'Выберите хотя бы один класс.';
+        '<button type="button" data-tc="' + esc(c) + '" aria-pressed="' + TD.sel.has(c) + '"><b>' + esc(clsRu(c)) + '</b><small>' + esc(tdShort(own[c].name)) + '</small></button>').join('') + '</div></div>').join('') ||
+        '<p class="muted tdlg-none">Класс не найден. Попробуйте «7А» или фамилию учителя.</p>';
+    };
+    const tdRender = () => { tdChips(); if (!$('tdlg-menu').hidden) tdList(); };
+    const tdMenu = (open) => {
+      const m = $('tdlg-menu'); if (open === !m.hidden) return;
+      if (open) {
+        m.hidden = false; TD.q = ''; $('tdlg-cq').value = ''; tdList(); tdChips();
+        m.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.16,1,.3,1)' });
+        setTimeout(() => $('tdlg-cq').focus(), 40);
+      } else {
+        m.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 180, easing: 'ease-in' }).onfinish = () => { m.hidden = true; tdChips(); const b = $('tdlg-pick'); if (b) b.focus(); };
+      }
     };
     const tdOpen = async (from) => {
       const dlg = $('tdlg');
-      TD.sel = new Set(); TD.from = from; $('tdlg-name').value = ''; $('tdlg-err').textContent = '';
-      $('tdlg-cls').innerHTML = '<div class="sk" style="height:180px"></div>';
+      TD.sel = new Set(); TD.from = from; TD.q = ''; $('tdlg-name').value = ''; $('tdlg-err').textContent = '';
+      $('tdlg-menu').hidden = true; $('tdlg-sum').textContent = '';
+      $('tdlg-pk').innerHTML = '<div class="sk" style="height:44px;width:170px"></div>';
       dlg.showModal();
       dlg.querySelector('.tdlg-in').animate([{ opacity: 0, transform: 'translateY(18px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
       setTimeout(() => $('tdlg-name').focus(), 60);
@@ -2524,8 +2566,22 @@
       const b = e.target.closest('[data-tc]'); if (!b) return;
       const c = b.dataset.tc; TD.sel.has(c) ? TD.sel.delete(c) : TD.sel.add(c);
       b.setAttribute('aria-pressed', TD.sel.has(c)); b.animate([{ scale: .92 }, { scale: 1 }], { duration: 300, easing: 'cubic-bezier(.16,1,.3,1)' });
-      $('tdlg-err').textContent = ''; tdRender();
+      $('tdlg-err').textContent = ''; tdChips();
+      const chip = document.querySelector('#tdlg-pk [data-chip="' + c + '"]'); if (chip) chip.animate([{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.16,1,.3,1)' });
     });
+    $('tdlg-pk').addEventListener('click', (e) => {
+      if (e.target.closest('#tdlg-pick')) { tdMenu($('tdlg-menu').hidden); return; }
+      const x = e.target.closest('[data-tcx]'); if (!x) return;
+      const c = x.dataset.tcx, chip = x.closest('.tdlg-chip');
+      TD.sel.delete(c);
+      chip.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.8)' }], { duration: 180, easing: 'ease-in', fill: 'forwards' }).onfinish = () => { tdRender(); const b = $('tdlg-pick'); if (b) b.focus(); };
+    });
+    $('tdlg-cq').addEventListener('input', (e) => { TD.q = e.target.value; tdList(); });
+    $('tdlg-cq').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); const b = $('tdlg-cls').querySelector('[data-tc]'); if (b && $('tdlg-cls').querySelectorAll('[data-tc]').length === 1) b.click(); }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); tdMenu(false); }
+    });
+    $('tdlg-done').addEventListener('click', () => tdMenu(false));
     $('tdlg-x').addEventListener('click', tdClose); $('tdlg-cancel').addEventListener('click', tdClose);
     $('tdlg').addEventListener('cancel', (e) => { e.preventDefault(); tdClose(); });
     $('tdlg-f').addEventListener('submit', async (e) => {
