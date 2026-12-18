@@ -4478,6 +4478,9 @@
       const nT = (YR.teachers || []).length, grades = [...new Set(goals.map((x) => gradeOf(x.goal_code)))].sort((a, b) => a - b);
       const mh = (p.moved && p.moved.hours) || 1;
       return [
+        { hash: '#/', sel: '#hm-path', wait: '#hm-path .hm-step', chip: 'Что это', ok: 0,
+          h: 'EduLens — инструмент методиста',
+          t: 'Сайт читает входную и итоговую диагностику и показывает, где программа буксует: какие цели освоили хуже, какое издание учебника даёт больший прирост и куда перенести час повторения. Здесь — главный вывод: «' + (to.title || g.title || FOCUS) + '» освоили ' + pct(to.mastery_share ?? g.mastery_share ?? 0) + ', поэтому ей +' + mh + ' ч.' },
         { hash: '#/topics', sel: '#topics-list .tcard', wait: '#topics-list .tcard', chip: 'Раздел «Мои темы»', ok: 0,
           h: 'Каждая цель обучения — карточка',
           t: 'В данных ' + goals.length + ' целей ' + (grades.length ? grades[0] + '–' + grades[grades.length - 1] + ' классов' : '') + ', из них ' + low + ' освоили меньше половины учеников. На карточке — код цели, доля освоивших и n. Методист оставляет только свои темы; остальные — во «Всех темах», убранную тему можно вернуть.' },
@@ -4829,6 +4832,6 @@
     loadAll();
   }
   </script>
-  <script src="i18n.js?v=12"></script>
+  <script src="i18n.js?v=13"></script>
 </body>
 </html>
