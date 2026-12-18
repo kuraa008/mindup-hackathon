@@ -448,6 +448,59 @@ AI_SYSTEM = (
 )
 
 
+# Провайдер ИИ: если задан GEMINI_API_KEY, используем Gemini; иначе Anthropic (ANTHROPIC_API_KEY).
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+
+
+def ai_configured() -> bool:
+    return bool(os.getenv("GEMINI_API_KEY") or os.getenv("ANTHROPIC_API_KEY"))
+
+
+def _llm(system: str, user: str, max_tokens: int) -> tuple[str, str]:
+    """Один запрос к ИИ. Возвращает (текст, модель). Ошибки провайдера превращаются в HTTPException 502."""
+    gkey = os.getenv("GEMINI_API_KEY")
+    if gkey:
+        import urllib.error
+        import urllib.request
+        req = urllib.request.Request(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
+            data=json.dumps({
+                "systemInstruction": {"parts": [{"text": system}]},
+                "contents": [{"role": "user", "parts": [{"text": user}]}],
+                "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0.3,
+                                     "thinkingConfig": {"thinkingBudget": 0}},
+            }).encode("utf-8"),
+            headers={"Content-Type": "application/json", "x-goog-api-key": gkey}, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=45) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            raise HTTPException(502, f"ИИ недоступен: Gemini вернул {e.code}")
+        except Exception as e:
+            raise HTTPException(502, f"ИИ недоступен: {type(e).__name__}")
+        cand = (data.get("candidates") or [{}])[0]
+        text = "".join(pt.get("text", "") for pt in (cand.get("content") or {}).get("parts", [])).strip()
+        if not text:
+            raise HTTPException(502, "ИИ вернул пустой ответ")
+        return text, GEMINI_MODEL
+    import anthropic  # импорт здесь, чтобы остальные эндпоинты работали и без пакета
+    client = anthropic.Anthropic(timeout=45.0, max_retries=1)
+    try:
+        r = client.beta.messages.create(
+            model=AI_MODEL, max_tokens=max_tokens, betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+            output_config={"effort": "low"}, system=system,
+            messages=[{"role": "user", "content": user}],
+        )
+    except anthropic.APIError as e:
+        raise HTTPException(502, f"ИИ недоступен: {type(e).__name__}")
+    if r.stop_reason == "refusal":
+        raise HTTPException(502, "ИИ отказался отвечать")
+    text = "".join(b.text for b in r.content if b.type == "text").strip()
+    if not text:
+        raise HTTPException(502, "ИИ вернул пустой ответ")
+    return text, r.model
+
+
 class Pick(BaseModel):
     goal: str = Field(max_length=20)
     ed: str = Field(default="AB", pattern="^(A|B|AB)$")
@@ -527,45 +580,30 @@ MATCH_SYSTEM = (
 @app.post("/api/match_topics")
 def match_topics(body: MatchIn):
     """ИИ сопоставляет названия тем из загруженного КТП с кодами целей. Коды проверяются по списку целей."""
-    if not os.getenv("ANTHROPIC_API_KEY"):
-        raise HTTPException(503, "ИИ не настроен: нет ANTHROPIC_API_KEY на сервере")
+    if not ai_configured():
+        raise HTTPException(503, "ИИ не настроен: нет GEMINI_API_KEY или ANTHROPIC_API_KEY на сервере")
     titles = [t.strip()[:160] for t in body.titles if t and t.strip()]
     if not titles:
         raise HTTPException(400, "Нет тем для сопоставления")
-    import anthropic
-
     df, g = load_data()
     goals = [{"code": r.goal_code, "title": r.title} for r in g.itertuples()
              if not body.grade or str(r.goal_code).split(".")[0] == body.grade]
     codes = {x["code"] for x in goals}
-    client = anthropic.Anthropic(timeout=45.0, max_retries=1)
-    try:
-        r = client.beta.messages.create(
-            model=AI_MODEL, max_tokens=4000, betas=["server-side-fallback-2026-07-01"], fallbacks="default",
-            output_config={"effort": "low"}, system=MATCH_SYSTEM,
-            messages=[{"role": "user", "content": json.dumps({"ktp_topics": titles, "goals": goals}, ensure_ascii=False)}],
-        )
-    except anthropic.APIError as e:
-        raise HTTPException(502, f"ИИ недоступен: {type(e).__name__}")
-    if r.stop_reason == "refusal":
-        raise HTTPException(502, "ИИ отказался отвечать")
-    text = "".join(b.text for b in r.content if b.type == "text").strip()
+    text, model = _llm(MATCH_SYSTEM, json.dumps({"ktp_topics": titles, "goals": goals}, ensure_ascii=False), 4000)
     try:
         raw = json.loads(text[text.index("{"): text.rindex("}") + 1])
     except ValueError:
         raise HTTPException(502, "ИИ вернул ответ не в том формате")
-    return {"matches": {t: (raw.get(t) if raw.get(t) in codes else None) for t in titles}, "source": "ai", "model": r.model}
+    return {"matches": {t: (raw.get(t) if raw.get(t) in codes else None) for t in titles}, "source": "ai", "model": model}
 
 
 @app.post("/api/explain")
 def explain(body: ExplainIn):
     """Короткое объяснение выбранного сравнения или графика повторения. Модель видит только данные API."""
-    if not os.getenv("ANTHROPIC_API_KEY"):
-        raise HTTPException(503, "ИИ не настроен: нет ANTHROPIC_API_KEY на сервере")
+    if not ai_configured():
+        raise HTTPException(503, "ИИ не настроен: нет GEMINI_API_KEY или ANTHROPIC_API_KEY на сервере")
     if not body.picks and not body.custom_topics:
         raise HTTPException(400, "Не выбрано ни одной темы")
-    import anthropic  # импорт здесь, чтобы остальные эндпоинты работали и без пакета
-
     facts = _facts(body)
     task = ("Объясни методисту, что видно в выбранных темах и изданиях учебника, и дай совет."
             if body.mode == "compare" else
@@ -575,22 +613,5 @@ def explain(body: ExplainIn):
     if body.lang == "kk":
         system += (" ВАЖНО: методист выбрал казахский язык интерфейса. Пиши весь ответ на казахском языке "
                    "(кириллица), вместо «Совет:» пиши «Кеңес:». Коды целей и числа оставляй как в JSON.")
-    client = anthropic.Anthropic(timeout=45.0, max_retries=1)
-    try:
-        r = client.beta.messages.create(
-            model=AI_MODEL,
-            max_tokens=3000,
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
-            output_config={"effort": "low"},
-            system=system,
-            messages=[{"role": "user", "content": task + "\n\nДанные (JSON):\n" + json.dumps(facts, ensure_ascii=False)}],
-        )
-    except anthropic.APIError as e:
-        raise HTTPException(502, f"ИИ недоступен: {type(e).__name__}")
-    if r.stop_reason == "refusal":
-        raise HTTPException(502, "ИИ отказался отвечать")
-    text = "".join(b.text for b in r.content if b.type == "text").strip()
-    if not text:
-        raise HTTPException(502, "ИИ вернул пустой ответ")
-    return {"text": text, "model": r.model, "source": "ai"}
+    text, model = _llm(system, task + "\n\nДанные (JSON):\n" + json.dumps(facts, ensure_ascii=False), 3000)
+    return {"text": text, "model": model, "source": "ai"}
