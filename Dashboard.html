@@ -140,14 +140,39 @@
     .note.n2 .ic { background: var(--violet-soft); color: var(--violet); }
 
     /* ---------- полоса разделов с ключевыми цифрами ---------- */
-    .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-    .steps a { display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px; color: inherit; text-decoration: none; transition: background .3s ease; }
-    .steps a + a { border-left: 1px solid var(--line); }
-    .steps a:hover { background: var(--card); }
-    .steps em { flex: none; min-width: 64px; font-style: normal; color: var(--violet); font-weight: 800; font-size: 26px; line-height: 1; letter-spacing: -.03em; }
-    .steps b { display: block; font-size: 15px; }
-    .steps span { color: var(--muted); font-size: 14px; }
-    .steps strong { color: var(--ink); }
+    /* ---------- главная: все разделы сайта карточками с ключевой цифрой ---------- */
+    .map { padding-top: 8px; }
+    .map-h { margin-bottom: 16px; font-size: clamp(22px, 2.4vw, 28px); }
+    .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .tile { --mx: 50%; --my: 0%; position: relative; isolation: isolate; display: grid; grid-template-rows: auto auto 1fr auto; gap: 4px; min-height: 172px; padding: 20px 22px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); color: inherit; text-decoration: none; overflow: hidden;
+      opacity: 0; transform: translateY(26px) scale(.97); transition: opacity .7s var(--ease) calc(var(--i) * 80ms), transform .7s var(--ease) calc(var(--i) * 80ms), border-color .3s ease, box-shadow .5s var(--ease); }
+    .tiles.in .tile { opacity: 1; transform: none; }
+    .tiles.in .tile:hover { transform: translateY(-6px); border-color: #cfc7fb; box-shadow: 0 22px 44px rgba(32,26,56,.10); transition-delay: 0s; }
+    .tiles.in .tile:active { transform: translateY(-2px) scale(.98); transition-duration: .15s; }
+    .tile::before { content: ""; position: absolute; z-index: -1; inset: 0; background: radial-gradient(260px circle at var(--mx) var(--my), rgba(91,75,214,.12), transparent 70%); opacity: 0; transition: opacity .4s ease; }
+    .tile:hover::before { opacity: 1; }
+    .tl { color: var(--muted); font-size: 14px; font-weight: 700; }
+    .tv { font-size: clamp(30px, 3vw, 38px); line-height: 1.05; font-weight: 800; letter-spacing: -.04em; color: var(--ink); }
+    .tv.hot { color: var(--coral); }
+    .tv.vio { color: var(--violet); }
+    .ts { color: var(--muted); font-size: 14px; line-height: 1.4; }
+    .ts strong { color: var(--ink); font-weight: 700; }
+    .tm { display: grid; gap: 5px; margin-top: 8px; }
+    .tm:empty { display: none; }
+    .tm .mb { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: center; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .tm .mb > span:last-child, .tm .one { height: 8px; border-radius: 99px; background: #eeebf2; overflow: hidden; }
+    .tm i { display: block; height: 100%; border-radius: inherit; background: #b7b1cc; transform: scaleX(0); transform-origin: left; transition: transform 1.2s var(--ease) calc(.35s + var(--i) * 80ms); }
+    .tm i.w { background: var(--violet); }
+    .tm i.c { background: var(--coral); }
+    .tiles.in .tm i { transform: scaleX(1); }
+    .tm .mspark { display: flex; align-items: flex-end; gap: 4px; height: 44px; border-bottom: 1px solid var(--line); }
+    .tm .mx { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; font-weight: 600; }
+    .tm .mspark i { flex: 1 1 0; height: 100%; border-radius: 4px 4px 0 0; background: #d3cde6; transform: scaleY(0); transform-origin: bottom; transition: transform .9s var(--ease) calc(.3s + var(--k) * 50ms); }
+    .tm .mspark i.c { background: var(--coral); }
+    .tiles.in .tm .mspark i { transform: scaleY(1); }
+    .ta { position: absolute; top: 18px; right: 20px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--bg); font-style: normal; font-weight: 800; transition: transform .45s var(--ease), background .3s ease, color .3s ease; }
+    .tile:hover .ta { transform: translateX(4px); background: var(--violet); color: #fff; }
+    .tv.load { width: 70px; height: 38px; border-radius: 10px; color: transparent; background: #e9e6ee; animation: sk 1.4s ease-in-out infinite; }
 
     section.block { padding: clamp(44px, 6vw, 80px) 0 0; }
     .head { display: flex; align-items: end; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; margin-bottom: 24px; }
@@ -823,6 +848,7 @@
 
     @media (max-width: 900px) {
       .hero { grid-template-columns: 1fr; }
+      .tiles { grid-template-columns: 1fr 1fr; }
       .stage { min-height: 380px; }
     }
     @media (max-width: 760px) {
@@ -836,8 +862,11 @@
       .stage { min-height: 0; padding: 70px 0 74px; }
       .board { width: calc(100% - 28px); padding: 16px; }
       .note { max-width: 210px; font-size: 12px; }
-      .steps { grid-template-columns: 1fr; }
-      .steps a + a { border-left: 0; border-top: 1px solid var(--line); }
+      .tiles { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .tile { min-height: 0; padding: 16px; border-radius: 18px; }
+      .ta { top: 12px; right: 12px; width: 26px; height: 26px; border-radius: 8px; font-size: 14px; }
+      .tl { padding-right: 28px; font-size: 13px; }
+      .ts { font-size: 13px; }
       .goal { grid-template-columns: 1fr; }
       .gfoot { grid-column: 1; }
       .prow, .totals { grid-template-columns: minmax(0, 1fr); gap: 10px; }
@@ -965,21 +994,27 @@
     <div class="hero">
       <div>
         <h1 class="finding" id="finding">Считаем, где нужнее час повторения…</h1>
-        <p class="lead" id="hero-lead">Трудные темы, сравнение двух изданий учебника и план часов повторения — по результатам входной и итоговой диагностики.</p>
+        <p class="lead" id="hero-lead">Трудные темы, сравнение изданий и план часов — по входной и итоговой диагностике.</p>
         <div class="hero-cta"><button class="btn main" id="tour-btn" type="button"><i class="play" aria-hidden="true"></i>Сценарий защиты · 1 минута</button><span>цель 5.1.2.16 по трём пунктам кейса</span></div>
       </div>
       <div class="stage" id="stage"><div class="board"><div class="sk" style="height:260px"></div></div></div>
     </div>
 
-    <nav class="steps" id="steps" aria-label="Разделы">
-      <a href="#/topics"><em>…</em><div><b>Трудные темы</b><span>доля освоивших по каждой цели</span></div></a>
-      <a href="#/topics/compare"><em>…</em><div><b>Сравнение изданий</b><span>прирост в сопоставимых классах</span></div></a>
-      <a href="#plan"><em>…</em><div><b>План часов</b><span>до и после переноса</span></div></a>
-    </nav>
+    <section class="map" aria-labelledby="map-h">
+      <h2 class="map-h" id="map-h">Что есть на сайте</h2>
+      <div class="tiles" id="tiles">
+        <a class="tile" href="#/topics" style="--i:0"><span class="tl">Мои темы</span><b class="tv" data-k="goals">…</b><span class="ts" data-k="goals-s">целей обучения: доля освоивших и n</span><span class="tm" data-k="goals-m"></span><i class="ta" aria-hidden="true">→</i></a>
+        <a class="tile" href="#/topic/5.1.2.16" style="--i:1"><span class="tl">Трудная тема</span><b class="tv" data-k="hard">…</b><span class="ts" data-k="hard-s">классы, соседние цели, проверка вывода</span><span class="tm" data-k="hard-m"></span><i class="ta" aria-hidden="true">→</i></a>
+        <a class="tile" href="#/analysis" style="--i:2"><span class="tl">Сравнение изданий</span><b class="tv" data-k="ed">…</b><span class="ts" data-k="ed-s">прирост в сопоставимых классах</span><span class="tm" data-k="ed-m"></span><i class="ta" aria-hidden="true">→</i></a>
+        <a class="tile" href="#plan" style="--i:3"><span class="tl">План часов</span><b class="tv" data-k="plan">…</b><span class="ts" data-k="plan-s">до и после, общее время то же</span><i class="ta" aria-hidden="true">→</i></a>
+        <a class="tile" href="#/schedule" style="--i:4"><span class="tl">Расписание учителей</span><b class="tv" data-k="tch">…</b><span class="ts" data-k="tch-s">годовой график, КТП в Excel</span><i class="ta" aria-hidden="true">→</i></a>
+        <a class="tile" href="#/build" style="--i:5"><span class="tl">Составить график</span><b class="tv">4 шага</b><span class="ts">темы → сложность → часы → Excel, Word, PDF</span><i class="ta" aria-hidden="true">→</i></a>
+      </div>
+    </section>
 
     <section class="block" id="plan">
       <div class="head"><div><h2>План часов повторения: до и после</h2>
-        <p class="lead">Час забираем у темы, которую освоили лучше всех, и отдаём самой трудной. Общее время не меняется.</p></div>
+        <p class="lead">Час — от самой освоенной темы к самой трудной. Всего часов столько же.</p></div>
         <div class="plan-btns"><button class="btn" id="replay" type="button">Показать перенос ещё раз</button><button class="btn dark" id="ktp-home" type="button">Скачать КТП с переносом (Excel)</button></div></div>
       <div id="plan-body"><div class="sk" style="height:360px"></div></div>
     </section>
@@ -1148,29 +1183,58 @@
       const to = p.rows.find((r) => r.goal_code === p.moved.to), from = p.rows.find((r) => r.goal_code === p.moved.from);
       const s = c && c.summary && c.summary.A && c.summary.B ? c.summary : null;
       const w = s ? (s.B.mean_gain >= s.A.mean_gain ? 'B' : 'A') : '', l = w === 'B' ? 'A' : 'B';
-      $('finding').textContent = 'Самую трудную тему освоили только ' + pct(hard.mastery_share) + '. Переносим туда час повторения.';
-      $('hero-lead').textContent = '«' + to.title + '». ' + (s
-        ? 'В сопоставимых классах издание ' + w + ' даёт по ней прирост ' + sgn(s[w].mean_gain) + ' балла против ' + sgn(s[l].mean_gain) + ' у издания ' + l + (lessHours(s[w], s[l]) ? ', причём при меньшем числе часов (' + hrs(s[w].hours) + ' против ' + hrs(s[l].hours) + ')' : '') + '. Час берём у «' + from.title + '»: её освоили ' + pct(from.mastery_share) + '.'
-        : 'Час берём у «' + from.title + '»: её освоили ' + pct(from.mastery_share) + '. Всего часов повторения по-прежнему ' + p.total_hours + '.') + '';
+      $('finding').textContent = 'Трудную тему освоили ' + pct(hard.mastery_share) + '. Даём ей +' + p.moved.hours + ' ч повторения.';
+      $('hero-lead').textContent = '«' + to.title + '»' + (s
+        ? '. Издание ' + w + ': ' + sgn(s[w].mean_gain) + ' балла против ' + sgn(s[l].mean_gain) + (lessHours(s[w], s[l]) ? ', и за меньшее число часов.' : '.')
+        : '. Час берём у «' + from.title + '» (освоили ' + pct(from.mastery_share) + '), всего часов по-прежнему ' + p.total_hours + '.');
       const hmax = Math.max(from.before, from.after, to.before, to.after);
       const row = (r, isFrom) => '<div class="brow"><b>' + esc(r.title) + '</b><small>освоили ' + esc(pct(r.mastery_share)) + ', n = ' + esc(r.n) + '; было ' + esc(r.before) + ' ч, станет ' + esc(r.after) + ' ч</small>' +
         '<div class="track">' + hourLine(r, isFrom, !isFrom, hmax) + '</div></div>';
       $('stage').innerHTML =
         '<div class="board" title="Наведите, чтобы увидеть перенос ещё раз"><h3>Перенос часа повторения</h3><p>Всего часов: ' + esc(p.total_hours) + ' до и ' + esc(p.total_hours) + ' после</p>' +
           row(from, true) + row(to, false) +
-          '<div class="verdict"><b>+' + esc(p.moved.hours) + ' ч</b><span>на самую трудную тему; гипотеза для проверки: около ' + esc(sgn((p.evidence || {}).expected_extra_gain || 0)) + ' балла</span></div></div>' +
+          '<div class="verdict"><b>+' + esc(p.moved.hours) + ' ч</b><span>на самую трудную тему · гипотеза: ≈ ' + esc(sgn((p.evidence || {}).expected_extra_gain || 0)) + ' балла</span></div></div>' +
         '<div class="note n1"><span class="ic">!</span><span>Освоили ' + esc(pct(hard.mastery_share)) + '<small>цель ' + esc(hard.goal_code) + ', n = ' + esc(hard.n) + '</small></span></div>' +
         (s ? '<div class="note n2"><span class="ic">' + w + '</span><span>Издание ' + w + ': ' + esc(sgn(s[w].mean_gain)) + '<small>против ' + esc(sgn(s[l].mean_gain)) + ' у издания ' + l + '</small></span></div>' : '');
-      // полоса разделов с ключевыми цифрами
-      const sp = $('steps').querySelectorAll('span'), em = $('steps').querySelectorAll('em');
-      em[0].textContent = pct(hard.mastery_share);
-      sp[0].innerHTML = 'освоили самую трудную тему: <strong>' + esc(hard.title) + '</strong>';
-      if (s) { em[1].textContent = sgn(s[w].mean_gain - s[l].mean_gain); sp[1].innerHTML = 'балла прироста у издания <strong>' + w + '</strong> по трудной теме'; }
-      else { em[1].textContent = 'A/B'; }
-      em[2].textContent = '+' + p.moved.hours + ' ч';
-      sp[2].innerHTML = 'на самую трудную тему, всего <strong>' + esc(p.total_hours) + ' ч</strong> повторения';
+      renderTiles(hard, s, w, l, to);
       loopHero();
     };
+    // ---------- главная: карточки разделов, цифры только из API ----------
+    const tk = (k) => document.querySelector('#tiles [data-k="' + k + '"]');
+    const tileVal = (k, v, cls) => { const el = tk(k); if (!el) return; el.className = 'tv' + (cls ? ' ' + cls : ''); if (el.dataset.v === v) return; el.dataset.v = v; el.textContent = v; delete el.dataset.done; countTiles(); };
+    const renderTiles = (hard, s, w, l, to) => {
+      const g = state.goals, p = state.plan, gr = g.map((x) => +gradeOf(x.goal_code)).filter(isFinite);
+      tileVal('goals', String(g.length));
+      const g0 = Math.min(...gr), g1 = Math.max(...gr);
+      const nn = g.length % 100, n10 = g.length % 10;
+      tk('goals-s').textContent = (n10 === 1 && nn !== 11 ? 'цель ' : n10 >= 2 && n10 <= 4 && (nn < 12 || nn > 14) ? 'цели ' : 'целей ') + (g0 === g1 ? g0 + ' класса' : g0 + '–' + g1 + ' классов') + ': доля освоивших и n';
+      // сколько целей в каждом десятке процентов освоивших; столбик с трудной темой — красный
+      const bins = Array(10).fill(0); g.forEach((x) => { bins[Math.min(9, Math.floor(x.mastery_share * 10))]++; });
+      const hb = Math.min(9, Math.floor(hard.mastery_share * 10)), bmax = Math.max(...bins);
+      tk('goals-m').innerHTML = '<span class="mspark" role="img" aria-label="Сколько целей по доле освоивших, от 0 до 100%">' + bins.map((v, k) => '<i' + (k === hb ? ' class="c"' : '') + ' title="' + (k * 10) + '–' + (k * 10 + 10) + '%: ' + v + '" style="height:' + (v ? Math.max(8, v / bmax * 100) : 0) + '%;--k:' + k + '"></i>').join('') + '</span><span class="mx"><span>0%</span><span>освоили</span><span>100%</span></span>';
+      const ht = tk('hard').closest('a'); ht.href = '#/topic/' + hard.goal_code;
+      tileVal('hard', pct(hard.mastery_share), 'hot');
+      tk('hard-s').innerHTML = '<strong>«' + esc(hard.title) + '»</strong>: классы, соседние цели, проверка вывода';
+      tk('hard-m').innerHTML = '<span class="one"><i class="c" style="width:' + Math.round(hard.mastery_share * 100) + '%"></i></span>';
+      if (s) {
+        tileVal('ed', sgn(s[w].mean_gain - s[l].mean_gain), 'vio');
+        tk('ed-s').innerHTML = 'балла у издания <strong>' + w + '</strong>' + (lessHours(s[w], s[l]) ? ' при ' + esc(hrs(s[w].hours)) + ' против ' + esc(hrs(s[l].hours)) : '') + ' — в сопоставимых классах';
+        const mx = Math.max(s.A.mean_gain, s.B.mean_gain, 1);
+        tk('ed-m').innerHTML = ['A', 'B'].map((e) => '<span class="mb"><span>' + e + '</span><span><i' + (e === w ? ' class="w"' : '') + ' style="width:' + Math.max(3, s[e].mean_gain / mx * 100) + '%"></i></span></span>').join('');
+      } else tileVal('ed', 'A / B', 'vio');
+      tileVal('plan', '+' + p.moved.hours + ' ч');
+      tk('plan-s').innerHTML = 'на «' + esc(to.title) + '»; всего <strong>' + esc(p.total_hours) + ' ч</strong>, как и было';
+      if (tk('tch').textContent === '…') {
+        tk('tch').className = 'tv load';
+        yrTeachers().then((t) => { tileVal('tch', String(t.length)); tk('tch-s').textContent = 'учителей: годовой график, КТП в Excel'; })
+          .catch(() => { tileVal('tch', 'КТП'); });
+      }
+    };
+    // числа «набегают» от нуля, когда карточки впервые видны
+    let tilesIn = false;
+    const countTiles = () => { if (tilesIn) document.querySelectorAll('#tiles .tv[data-k]').forEach((el) => { if (el.dataset.done || el.textContent === '…' || el.classList.contains('load')) return; el.dataset.done = '1'; tween(el, 0); }); };
+    new IntersectionObserver((es, io) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); tilesIn = true; countTiles(); io.disconnect(); } }), { threshold: .15 }).observe($('tiles'));
+    $('tiles').addEventListener('pointermove', (e) => { const t = e.target.closest('.tile'); if (!t) return; const r = t.getBoundingClientRect(); t.style.setProperty('--mx', (e.clientX - r.left) + 'px'); t.style.setProperty('--my', (e.clientY - r.top) + 'px'); });
     // линия трудной темы плавно удлиняется, линия темы-донора укорачивается: после загрузки и по наведению
     let heroBusy = false;
     const flyHero = () => {
@@ -1304,7 +1368,7 @@
             '<div class="delta ' + (d > 0 ? 'up' : d < 0 ? 'down' : 'same') + '">' + (d > 0 ? '+' + d + ' ч' : d < 0 ? '−' + (-d) + ' ч' : 'без изменений') + '</div></div>';
         }).join('') +
         '<div class="totals"><span>Итого часов повторения</span><span>' + esc(sumB) + ' ч до и ' + esc(sumA) + ' ч после</span><span class="delta same">' + (sumA === sumB ? 'не меняется' : sgn(sumA - sumB) + ' ч') + '</span></div></div>';
-      h += '<div class="why"><div class="whyt"><h3>Почему</h3><p id="why-text" title="' + esc(p.reason) + '">' + esc(tidyReason(p.reason, p.rows)) + '</p>' +
+      h += '<div class="why"><div class="whyt"><h3>Почему</h3><p id="why-text" title="' + esc(p.reason) + '">' + esc(shortReason(p)) + '</p>' +
         '<div class="ai-row"><button class="btn main" id="ai-btn" type="button">Объяснить подробнее</button><span class="ai-tag" id="ai-tag">Кратко</span><span class="ai-note" id="ai-note"></span></div></div><div class="ev">' +
         (ev.from_mastery_share != null ? '<div class="from"><b>' + esc(pct(ev.from_mastery_share)) + '</b><span>освоили «' + esc(from ? from.title : '') + '», n = ' + esc(ev.from_n) + '</span></div>' : '') +
         (ev.to_mastery_share != null ? '<div class="to"><b>' + esc(pct(ev.to_mastery_share)) + '</b><span>освоили «' + esc(to ? to.title : '') + '», n = ' + esc(ev.to_n) + '</span></div>' : '') +
@@ -1315,6 +1379,8 @@
       $('ai-btn').onclick = explain;
       planIO.observe(body);
     };
+    // «Кратко»: две первые фразы обоснования от API (что переносим и почему), гипотезу показывают цифры справа
+    const shortReason = (p) => (tidyReason(p.reason, p.rows).match(/[^.!?]+(?:[.!?]+|$)/g) || []).slice(0, 2).join('').trim();
     const LANG_IN = { ru: 'с русским языком обучения', kz: 'с казахским языком обучения' };
     const buildExplain = (p, c) => {
       const rows = p.rows, ev = p.evidence || {};
@@ -1395,7 +1461,7 @@
         btn.disabled = false; btn.textContent = 'Коротко';
         btn.onclick = () => {
           btn.disabled = true; btn.textContent = 'Пишу…'; tag.className = 'ai-tag'; tag.textContent = 'Кратко'; note.textContent = '';
-          typeSwap(out, tidyReason(p.reason, p.rows), () => { btn.disabled = false; btn.textContent = 'Объяснить подробнее'; btn.onclick = explain; });
+          typeSwap(out, shortReason(p), () => { btn.disabled = false; btn.textContent = 'Объяснить подробнее'; btn.onclick = explain; });
         };
       });
     };
