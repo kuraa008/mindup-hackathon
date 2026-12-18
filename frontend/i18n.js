@@ -36,6 +36,22 @@
     'Короткие пояснения к обозначениям на страницах.': 'Беттердегі белгілерге қысқа түсініктеме.',
     'Настройки: тема и положение панели': 'Баптаулар: тақырып және панель орны',
     'Настройки': 'Баптаулар',
+    'Язык': 'Тіл',
+    'Тема': 'Тақырып',
+    'Панель разделов': 'Бөлімдер панелі',
+    'Светлая': 'Ашық',
+    'Тёмная': 'Қараңғы',
+    'Как в системе': 'Жүйедегідей',
+    'Сверху': 'Жоғарыда',
+    'Снизу': 'Төменде',
+    'Слева': 'Сол жақта',
+    'Справа': 'Оң жақта',
+    'стрелка у края': 'шеттегі көрсеткі',
+    'Как было': 'Бұрынғыдай',
+    'Панель слева или справа — страницы листаются сверху вниз. Сверху или снизу — слева направо. Настройки сохраняются в этом браузере.':
+      'Панель сол немесе оң жақта — беттер жоғарыдан төмен ауысады. Жоғарыда немесе төменде — солдан оңға. Баптаулар осы браузерде сақталады.',
+    'На телефоне панель — сверху или снизу. «Слева» и «Справа» — это стрелка у края экрана: нажмите, и разделы выедут сбоку.':
+      'Телефонда панель — жоғарыда немесе төменде. «Сол жақта» және «Оң жақта» — экран шетіндегі көрсеткі: басыңыз, бөлімдер бүйірден шығады.',
     'Открыть разделы': 'Бөлімдерді ашу',
     'Закрыть': 'Жабу',
     'Отмена': 'Бас тарту',
@@ -783,13 +799,8 @@
         touchedEl.forEach(function (el) { if (!el.isConnected) touchedEl.delete(el); });
       }
       document.documentElement.lang = lang === 'kk' ? 'kk' : 'ru';
-      var b = document.getElementById('lang-btn');
-      if (b) {
-        b.textContent = lang === 'kk' ? 'РУС' : 'ҚАЗ';
-        b.setAttribute('aria-label', lang === 'kk' ? 'Перейти на русский язык' : 'Қазақ тіліне ауысу');
-        b.title = b.getAttribute('aria-label');
-        textSet.set(b.firstChild, b.textContent); attrSet.set(b, { 'aria-label': b.getAttribute('aria-label'), title: b.title });
-      }
+      var opts = document.querySelectorAll('[data-set-lang]');
+      for (var i = 0; i < opts.length; i++) opts[i].setAttribute('aria-pressed', String(opts[i].getAttribute('data-set-lang') === lang));
     } finally { busy = false; }
     fixNavPill();
   }
@@ -831,19 +842,26 @@
     applyAll();
   }
 
-  function addButton() {
-    var host = document.querySelector('.bar-r');
-    if (!host || document.getElementById('lang-btn')) return;
-    var b = document.createElement('button');
-    b.type = 'button'; b.id = 'lang-btn'; b.className = 'qbtn lang-btn';
-    b.setAttribute('data-no-i18n', '');
-    b.addEventListener('click', function () { setLang(lang === 'kk' ? 'ru' : 'kk'); });
-    var help = document.getElementById('help-btn');
-    host.insertBefore(b, help && help.parentNode === host ? help : null);
+  // Раздел «Язык» в окне «Настройки» (кнопка-шестерёнка): две плитки как у «Темы».
+  function addSettings() {
+    var dlg = document.getElementById('setdlg');
+    if (!dlg || document.getElementById('set-lang')) return;
+    var sec = document.createElement('div');
+    sec.className = 'set-sec';
+    sec.innerHTML = '<b>Язык</b><div class="set-row lang" id="set-lang">' +
+      '<button type="button" class="set-opt" data-set-lang="ru" data-no-i18n><span class="lg">РУС</span>Русский</button>' +
+      '<button type="button" class="set-opt" data-set-lang="kk" data-no-i18n><span class="lg">ҚАЗ</span>Қазақша</button></div>';
+    var note = document.getElementById('set-note');
+    var anchor = note || dlg.querySelector('.tdlg-f');
+    anchor.parentNode.insertBefore(sec, anchor);
+    sec.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-set-lang]');
+      if (b && b.getAttribute('data-set-lang') !== lang) setLang(b.getAttribute('data-set-lang'));
+    });
     var st = document.createElement('style');
-    // казахские подписи меню длиннее: на широком экране меню не сжимается (сжимается подзаголовок логотипа), отступы чуть меньше
-    st.textContent = '.qbtn.lang-btn{width:auto;min-width:44px;padding:0 10px;font-size:12px;font-weight:700;letter-spacing:.04em}' +
-      '@media (max-width:760px){.qbtn.lang-btn{order:3;min-width:38px;padding:0 6px;font-size:11px}}' +   // на телефоне .bar-r = contents: ставим рядом с «?»
+    st.textContent = '.set-row.lang{grid-template-columns:repeat(2,minmax(0,1fr))}' +
+      '.set-opt .lg{display:grid;place-items:center;width:44px;height:28px;border-radius:8px;background:var(--bg);font-size:12px;letter-spacing:.06em}' +
+      // казахские подписи меню длиннее: на широком экране меню не сжимается (сжимается подзаголовок логотипа), отступы чуть меньше
       '@media (min-width:761px){html[lang="kk"]:not([data-nav="left"]):not([data-nav="right"]) .bar .nav{flex-shrink:0}' +
       'html[lang="kk"]:not([data-nav="left"]):not([data-nav="right"]) .bar .nav a{flex-shrink:0;padding-left:11px;padding-right:11px}' +
       'html[lang="kk"] .bar .brand{min-width:0}}';
@@ -865,7 +883,7 @@
   }
 
   function start() {
-    addButton();
+    addSettings();
     applyAll();
     mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
   }
