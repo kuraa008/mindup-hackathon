@@ -1079,8 +1079,7 @@
     </section>
 
     <section class="block" id="plan">
-      <div class="head"><div><h2>План часов повторения: до и после</h2>
-        <p class="lead">Час — от самой освоенной темы к самой трудной. Всего часов столько же.</p></div>
+      <div class="head"><div><h2>План часов повторения: до и после</h2></div>
         <div class="plan-btns"><button class="btn" id="replay" type="button">Показать перенос ещё раз</button><button class="btn dark" id="ktp-home" type="button">Скачать КТП с переносом (Excel)</button></div></div>
       <div id="plan-body"><div class="sk" style="height:360px"></div></div>
     </section>
@@ -1258,9 +1257,7 @@
       $('stage').innerHTML =
         '<div class="board" title="Наведите, чтобы увидеть перенос ещё раз"><h3>Перенос часа повторения</h3><p>Всего часов: ' + esc(p.total_hours) + ' до и ' + esc(p.total_hours) + ' после</p>' +
           row(from, true) + row(to, false) +
-          '<div class="verdict"><b>+' + esc(p.moved.hours) + ' ч</b><span>на самую трудную тему · гипотеза: ≈ ' + esc(sgn((p.evidence || {}).expected_extra_gain || 0)) + ' балла</span></div></div>' +
-        '<div class="note n1"><span class="ic">!</span><span>Освоили ' + esc(pct(hard.mastery_share)) + '<small>цель ' + esc(hard.goal_code) + ', n = ' + esc(hard.n) + '</small></span></div>' +
-        (s ? '<div class="note n2"><span class="ic">' + w + '</span><span>Издание ' + w + ': ' + esc(sgn(s[w].mean_gain)) + '<small>против ' + esc(sgn(s[l].mean_gain)) + ' у издания ' + l + '</small></span></div>' : '');
+          '<div class="verdict"><b>+' + esc(p.moved.hours) + ' ч</b><span>на самую трудную тему</span></div></div>';
       renderTiles(hard, s, w, l, to);
       loopHero();
     };
@@ -1434,12 +1431,7 @@
         }).join('') +
         '<div class="totals"><span>Итого часов повторения</span><span>' + esc(sumB) + ' ч до и ' + esc(sumA) + ' ч после</span><span class="delta same">' + (sumA === sumB ? 'не меняется' : sgn(sumA - sumB) + ' ч') + '</span></div></div>';
       h += '<div class="why"><div class="whyt"><h3>Почему</h3><p id="why-text" title="' + esc(p.reason) + '">' + esc(shortReason(p)) + '</p>' +
-        '<div class="ai-row"><button class="btn main" id="ai-btn" type="button">Объяснить подробнее</button><span class="ai-tag" id="ai-tag">Кратко</span><span class="ai-note" id="ai-note"></span></div></div><div class="ev">' +
-        (ev.from_mastery_share != null ? '<div class="from"><b>' + esc(pct(ev.from_mastery_share)) + '</b><span>освоили «' + esc(from ? from.title : '') + '», n = ' + esc(ev.from_n) + '</span></div>' : '') +
-        (ev.to_mastery_share != null ? '<div class="to"><b>' + esc(pct(ev.to_mastery_share)) + '</b><span>освоили «' + esc(to ? to.title : '') + '», n = ' + esc(ev.to_n) + '</span></div>' : '') +
-        (ev.to_gain_per_hour != null ? '<div><b>' + esc(sgn(ev.to_gain_per_hour)) + '</b><span>балла в среднем за 1 час по этой теме</span></div>' : '') +
-        (ev.expected_extra_gain != null ? '<div><b>≈ ' + esc(sgn(ev.expected_extra_gain)) + '</b><span>гипотеза для проверки на следующей диагностике: столько даст доп. час, если каждый час даёт средний прирост темы за 1 ч</span></div>' : '') +
-      '</div></div>';
+        '<div class="ai-row"><button class="btn main" id="ai-btn" type="button">Объяснить подробнее</button><span class="ai-tag" id="ai-tag">Кратко</span><span class="ai-note" id="ai-note"></span></div></div>';
       body.innerHTML = h;
       $('ai-btn').onclick = explain;
       planIO.observe(body);
