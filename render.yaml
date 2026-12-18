@@ -1,0 +1,16 @@
+# Render Blueprint: сайт EduLens как статический сайт (запасная площадка к Vercel).
+# Данные сайт берёт с API https://mindup-api.vercel.app (CORS открыт), сервер здесь не нужен.
+# Подключение: dashboard.render.com → New → Blueprint → репозиторий kuraa008/mindup-hackathon.
+services:
+  - type: web
+    name: edulens
+    runtime: static
+    plan: free
+    branch: main
+    autoDeploy: true
+    buildCommand: echo "static site, no build"
+    staticPublishPath: ./frontend
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: no-cache
