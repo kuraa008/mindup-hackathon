@@ -1224,23 +1224,22 @@
     let typeRun = 0;
     const typeSwap = (el, text, done) => {
       const run = ++typeRun, old = el.textContent;
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { smoothText(el, text); if (done) done(); return; }
       const tn = document.createTextNode(old), caret = document.createElement('span');
       caret.className = 'tcaret'; caret.setAttribute('aria-hidden', 'true');
       el.style.minHeight = el.offsetHeight + 'px'; // пока стираем, блок не схлопывается и страница не прыгает
       el.textContent = ''; el.append(tn, caret); el.classList.add('typing'); el.setAttribute('aria-busy', 'true');
-      const tErase = Math.min(520, 160 + old.length * 1.2), tType = Math.min(2200, 300 + text.length * 7);
+      const tErase = Math.min(450, 150 + old.length), tType = Math.min(1300, 250 + text.length * 3);
       const t0 = performance.now();
       const step = (now) => {
         if (run !== typeRun) return;
         const t = now - t0;
         if (t < tErase) {
           const k = t / tErase; tn.data = old.slice(0, Math.round(old.length * (1 - k * k)));
-        } else if (t < tErase + 160) {
+        } else if (t < tErase + 120) {
           tn.data = '';
         } else {
-          const k = Math.min(1, (t - tErase - 160) / tType);
-          tn.data = text.slice(0, Math.round(text.length * (1 - Math.pow(1 - k, 1.6))));
+          const k = Math.min(1, (t - tErase - 120) / tType);
+          tn.data = text.slice(0, Math.round(text.length * k));
           if (k >= 1) {
             el.textContent = text; el.classList.remove('typing'); el.removeAttribute('aria-busy');
             const h0 = el.offsetHeight; el.style.minHeight = ''; const h1 = el.offsetHeight;
