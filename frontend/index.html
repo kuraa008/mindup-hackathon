@@ -126,6 +126,7 @@
     .sub-v b { margin-right: 4px; }
     .sub-n { margin: 10px 0 0; font-size: 12px; }
     @media (max-width: 640px) { .sub-r { grid-template-columns: minmax(0, 1fr) 48px; } .sub-r .bar2 { grid-column: 1 / -1; grid-row: 2; } }
+    .plan-btns { display: flex; flex-wrap: wrap; gap: 10px; }
     .hedge { margin: 14px 0 0; padding: 12px 16px; border-left: 3px solid var(--violet); border-radius: 4px 12px 12px 4px; background: var(--violet-soft); color: var(--ink); font-size: 14px; line-height: 1.5; }
     .caveat { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
     .caveat .ic { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--violet-soft); color: var(--violet); font: 800 12px/1 Onest, sans-serif; }
@@ -780,6 +781,10 @@
     .yr-exp small { display: block; margin-top: 2px; opacity: .72; font-size: 13px; }
     .yr-exp .btn { min-width: 92px; border-color: rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; }
     .yr-exp .btn:hover { border-color: #fff; background: rgba(255,255,255,.16); }
+    .yr-exp.ktp { margin-top: -6px; background: var(--violet-soft); color: var(--ink); }
+    .yr-exp.ktp .btn { border-color: #cfc7fb; background: var(--card); color: var(--ink); }
+    .yr-exp.ktp .btn.dark { border-color: var(--ink); background: var(--ink); color: #fff; }
+    .yr-exp.ktp .btn:hover { border-color: var(--violet); }
     .yr-classes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; margin-top: 18px; }
     .yr-class h3 { font-size: 26px; letter-spacing: -.02em; }
     .yr-facts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0 16px; color: var(--muted); font-size: 14px; }
@@ -971,7 +976,7 @@
     <section class="block" id="plan">
       <div class="head"><div><h2>План часов повторения: до и после</h2>
         <p class="lead">Час забираем у темы, которую освоили лучше всех, и отдаём самой трудной. Общее время не меняется.</p></div>
-        <button class="btn" id="replay" type="button">Показать перенос ещё раз</button></div>
+        <div class="plan-btns"><button class="btn" id="replay" type="button">Показать перенос ещё раз</button><button class="btn dark" id="ktp-home" type="button">Скачать КТП с переносом (Excel)</button></div></div>
       <div id="plan-body"><div class="sk" style="height:360px"></div></div>
     </section>
    </div>
@@ -2338,6 +2343,8 @@
       const max = Math.max(1, ...cls.flatMap((c) => Object.values(c.months)));
       return '<div class="yr-exp"><div><b>Скачать годовой график</b><small>В каких классах преподаёт учитель, сколько уроков по месяцам и какие темы</small></div>' +
         '<button class="btn" type="button" data-yexp="xlsx">Excel</button><button class="btn" type="button" data-yexp="docx">Word</button><button class="btn" type="button" data-yexp="pdf">PDF</button></div>' +
+        '<div class="yr-exp ktp"><div><b>КТП по классу (Excel)</b><small>Календарно-тематический план: каждый урок с датой, кодом цели и видом урока, по четвертям' + (cls.some((c) => c.review) ? '; уроки с переносом часа выделены' : '') + '</small></div>' +
+          cls.map((c) => '<button class="btn' + (c.review ? ' dark' : '') + '" type="button" data-ktp="' + esc(c.class) + '">КТП ' + esc(clsRu(c.class)) + '</button>').join('') + '</div>' +
         '<div class="card"><div class="kpis"><div><b>' + cls.length + '</b><span>' + plural(cls.length, 'класс', 'класса', 'классов') + ': ' + esc(cls.map((c) => clsRu(c.class)).join(', ')) + '</span></div>' +
         '<div><b>' + tot + '</b><span>' + plural(tot, 'урок', 'урока', 'уроков') + ' за год</span></div><div><b>' + days + '</b><span>учебных ' + plural(days, 'день', 'дня', 'дней') + ' с уроками</span></div>' +
         '<div><b>' + rev + ' ч</b><span>повторения по плану часов' + (rev ? '' : ' (план есть только у 5 класса)') + '</span></div></div></div>' +
@@ -2363,13 +2370,14 @@
         lines: d.months.map((m) => { const t = topicsOf(d, c.class, m.key, true); return t ? m.label + ': ' + t : ''; }).filter(Boolean) }))
     });
     $('v-schedule').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-ymode], [data-mstep], [data-month], [data-open-month], [data-yexp]'); if (!b) return;
+      const b = e.target.closest('[data-ymode], [data-mstep], [data-month], [data-open-month], [data-yexp], [data-ktp]'); if (!b) return;
       const d = YR.cache[YR.id], order = YMODES.map(([k]) => k), ms = d ? d.months.map((m) => m.key) : [];
       if (b.dataset.ymode && b.dataset.ymode !== YR.mode) { const dir = Math.sign(order.indexOf(b.dataset.ymode) - order.indexOf(YR.mode)); YR.mode = b.dataset.ymode; yrSeg(); yrRender(dir); }
       if (b.dataset.mstep) { const i = ms.indexOf(YR.month) + +b.dataset.mstep; if (ms[i]) { YR.month = ms[i]; yrRender(+b.dataset.mstep); } }
       if (b.dataset.month && b.dataset.month !== YR.month) { const dir = Math.sign(ms.indexOf(b.dataset.month) - ms.indexOf(YR.month)); YR.month = b.dataset.month; yrRender(dir); }
       if (b.dataset.openMonth) { YR.month = b.dataset.openMonth; YR.mode = 'month'; yrSeg(); yrRender(-1); window.scrollTo({ top: $('yr-seg').getBoundingClientRect().top + window.scrollY - 110, behavior: 'smooth' }); }
       if (b.dataset.yexp && d) exportPlan(yrP(d), b.dataset.yexp);
+      if (b.dataset.ktp && d) ktpDownload(d, b.dataset.ktp);
     });
     $('v-schedule').addEventListener('keydown', (e) => { const r = e.target.closest('[data-open-month]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); r.click(); } });
     window.addEventListener('resize', () => yrSeg(true));
@@ -3288,7 +3296,103 @@
       }
     };
     const doExport = (kind) => { if (SB.plan) exportPlan(SB.plan, kind); };
-    window.__mindupExport = { toXlsx, toDocx, planHTML, allocate, spread };
+
+    // ---------- КТП (календарно-тематический план) в Excel: каждый урок класса с датой, целью и видом урока ----------
+    // Уроки и даты — из годового расписания учителя (API), часы повторения — из плана после переноса.
+    const QN = ['I', 'II', 'III', 'IV'];
+    const ktpQuarter = (d, iso) => Math.min(3, d.breaks.filter((b) => /каникулы/i.test(b.label) && b.end < iso).length);
+    const ddmm = (iso) => iso.slice(8, 10) + '.' + iso.slice(5, 7) + '.' + iso.slice(0, 4);
+    const ktpRows = (d, cls) => {
+      const p = state.plan, byCode = {}; ((p && p.rows) || []).forEach((r) => { byCode[r.goal_code] = r; });
+      const kindName = { study: 'Изучение', review: 'Повторение', final: 'Итоговое повторение' };
+      const list = d.list.filter((l) => l.class === cls).sort((a, b) => a.date.localeCompare(b.date) || a.slot - b.slot);
+      return list.map((l, i) => {
+        const r = l.kind === 'review' ? byCode[l.goal_code] : null;
+        const note = r ? (r.after > r.before ? 'Перенос: +' + (r.after - r.before) + ' ч повторения (было ' + r.before + ' ч, стало ' + r.after + ' ч) — освоили ' + pct(r.mastery_share) + ', самая трудная тема'
+          : r.after < r.before ? 'Перенос: −' + (r.before - r.after) + ' ч (было ' + r.before + ' ч, стало ' + r.after + ' ч) — освоили ' + pct(r.mastery_share)
+          : 'По плану часов: ' + r.after + ' ч, освоили ' + pct(r.mastery_share)) : '';
+        return { n: i + 1, q: ktpQuarter(d, l.date), date: ddmm(l.date), time: l.time || '', code: l.goal_code || '—', title: l.title, sub: l.goal_code ? subOf(l.goal_code) : '—', kind: kindName[l.kind] || l.kind, h: 1, note, hl: !!(r && r.after !== r.before) };
+      });
+    };
+    const ktpXlsx = (d, cls) => {
+      const rows = ktpRows(d, cls), C = rows.length, info = d.classes.find((c) => c.class === cls) || {};
+      const head = ['№', 'Дата', 'Время', 'Подраздел', 'Код цели', 'Тема урока (цель обучения)', 'Вид урока', 'Часы', 'Примечание'];
+      const widths = [6, 12, 8, 11, 11, 44, 20, 7, 52];
+      const last = colL(head.length - 1);
+      const S = (c, r, v, st) => '<c r="' + colL(c) + r + '" t="inlineStr" s="' + st + '"><is><t xml:space="preserve">' + xe(v) + '</t></is></c>';
+      const N = (c, r, v, st, f) => '<c r="' + colL(c) + r + '" s="' + st + '">' + (f ? '<f>' + f + '</f>' : '') + '<v>' + v + '</v></c>';
+      const out = [], merges = [];
+      const title = 'КТП · ' + (info.subject || 'Математика') + ' · ' + clsRu(cls) + ' · ' + d.year;
+      const meta = 'Учитель: ' + d.teacher.name + ' · всего ' + C + ' ч: изучение ' + (info.study ?? '—') + ', повторение ' + (info.review ?? 0) + ', итоговое повторение ' + (info.final ?? 0);
+      out.push('<row r="1" ht="24" customHeight="1">' + S(0, 1, title, 3) + '</row>', '<row r="2">' + S(0, 2, meta, 0) + '</row>');
+      merges.push('A1:' + last + '1', 'A2:' + last + '2');
+      out.push('<row r="4" ht="30" customHeight="1">' + head.map((h, k) => S(k, 4, h, 1)).join('') + '</row>');
+      let r = 5, qStart = 0, cur = -1;
+      const qTotal = () => { if (cur < 0) return; const from = qStart, to = r - 1; out.push('<row r="' + r + '">' + S(0, r, QN[cur] + ' четверть — итого', 4) + [1, 2, 3, 4, 5, 6].map((k) => S(k, r, '', 4)).join('') + N(7, r, to - from + 1, 4, 'SUM(H' + from + ':H' + to + ')') + S(8, r, '', 4) + '</row>'); merges.push('A' + r + ':G' + r); r++; };
+      rows.forEach((x) => {
+        if (x.q !== cur) { qTotal(); cur = x.q; out.push('<row r="' + r + '" ht="20" customHeight="1">' + S(0, r, QN[cur] + ' четверть', 8) + '</row>'); merges.push('A' + r + ':' + last + r); r++; qStart = r; }
+        const st = x.hl ? 9 : 2, sc = x.hl ? 10 : 6;
+        out.push('<row r="' + r + '">' + N(0, r, x.n, sc) + S(1, r, x.date, sc) + S(2, r, x.time, sc) + S(3, r, x.sub, sc) + S(4, r, x.code, sc) + S(5, r, x.title, st) + S(6, r, x.kind, st) + N(7, r, x.h, sc) + S(8, r, x.note, st) + '</row>');
+        r++;
+      });
+      qTotal();
+      out.push('<row r="' + r + '">' + S(0, r, 'Всего за год', 4) + [1, 2, 3, 4, 5, 6].map((k) => S(k, r, '', 4)).join('') + N(7, r, C, 4) + S(8, r, '', 4) + '</row>'); merges.push('A' + r + ':G' + r); r += 2;
+      const p = state.plan;
+      if (p && p.reason && info.grade === '5' && info.review) { const t = 'Перенос часа повторения: ' + tidyReason(p.reason, p.rows); out.push('<row r="' + r + '" ht="' + Math.min(400, (Math.ceil(t.length / 150) + 1) * 15) + '" customHeight="1">' + S(0, r, t, 5) + '</row>'); merges.push('A' + r + ':' + last + r); r++; }
+      out.push('<row r="' + r + '">' + S(0, r, (d.note ? d.note + ' ' : '') + SRC, 7) + '</row>'); merges.push('A' + r + ':' + last + r);
+      const sheet = XML + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+        '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>' +
+        '<cols>' + widths.map((w, k) => '<col min="' + (k + 1) + '" max="' + (k + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols>' +
+        '<sheetData>' + out.join('') + '</sheetData><mergeCells count="' + merges.length + '">' + merges.map((m) => '<mergeCell ref="' + m + '"/>').join('') + '</mergeCells>' +
+        '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';
+      const brd = '<border><left style="thin"><color rgb="FFCFCAD8"/></left><right style="thin"><color rgb="FFCFCAD8"/></right><top style="thin"><color rgb="FFCFCAD8"/></top><bottom style="thin"><color rgb="FFCFCAD8"/></bottom><diagonal/></border>';
+      const xf = (f, fi, b, al) => '<xf numFmtId="0" fontId="' + f + '" fillId="' + fi + '" borderId="' + b + '" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment ' + al + '/></xf>';
+      const styles = XML + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        '<fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="15"/><color rgb="FF201A38"/><name val="Calibri"/></font><font><i/><sz val="9"/><color rgb="FF6F6A7E"/><name val="Calibri"/></font></fonts>' +
+        '<fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEBE8FB"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF4F2EC"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFDE8E4"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+        '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>' + brd + '</borders>' +
+        '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="11">' +
+        '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+        xf(1, 2, 1, 'horizontal="center" vertical="center" wrapText="1"') +   // 1 шапка
+        xf(0, 0, 1, 'vertical="center" wrapText="1"') +                        // 2 текст
+        xf(2, 0, 0, 'vertical="center"') +                                     // 3 заголовок
+        xf(1, 3, 1, 'horizontal="left" vertical="center"') +                   // 4 итого
+        xf(0, 0, 0, 'vertical="top" wrapText="1"') +                           // 5 пояснение
+        xf(0, 0, 1, 'horizontal="center" vertical="center"') +                 // 6 число
+        xf(3, 0, 0, 'vertical="top" wrapText="1"') +                           // 7 сноска
+        xf(1, 2, 1, 'horizontal="left" vertical="center"') +                   // 8 четверть
+        xf(1, 4, 1, 'vertical="center" wrapText="1"') +                        // 9 перенос: текст
+        xf(1, 4, 1, 'horizontal="center" vertical="center"') +                 // 10 перенос: число
+        '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+      return zip([
+        ['[Content_Types].xml', XML + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+          '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+        ['_rels/.rels', XML + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+        ['xl/workbook.xml', XML + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="КТП ' + xe(clsRu(cls)) + '" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+        ['xl/_rels/workbook.xml.rels', XML + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+        ['xl/worksheets/sheet1.xml', sheet],
+        ['xl/styles.xml', styles]
+      ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    };
+    const ktpDownload = (d, cls) => download(ktpXlsx(d, cls), 'КТП ' + clsRu(cls) + ' — ' + d.teacher.name + ' ' + d.year.replace('/', '-') + '.xlsx', document.body);
+    // с главной: КТП первого 5 класса, где действует перенос часа
+    const ktpHome = async (btn) => {
+      btn.disabled = true; const t0 = btn.textContent; btn.textContent = 'Собираем КТП…';
+      try {
+        // ищем 5 класс, в расписании которого есть уроки повторения по плану часов (перенос виден в КТП)
+        const list = (await yrTeachers()).filter((x) => (x.classes || []).some((c) => String(c).startsWith('5')));
+        let pick = null, first = null;
+        for (const t of list) {
+          const d = await yrLoad(t.id), c5 = d.classes.filter((c) => c.grade === '5');
+          if (!first && c5.length) first = [d, c5[0].class];
+          const c = c5.find((x) => x.review > 0); if (c) { pick = [d, c.class]; break; }
+        }
+        if (!pick && !first) throw new Error('нет учителя 5 класса');
+        ktpDownload(...(pick || first));
+      } catch (e) { toast('Не удалось собрать КТП: расписание не загрузилось'); }
+      btn.disabled = false; btn.textContent = t0;
+    };
+    window.__mindupExport = { toXlsx, toDocx, planHTML, allocate, spread, ktpXlsx };
 
     const preloadCompares = async () => {
       await fetchAllCompares();
@@ -3424,6 +3528,7 @@
       setTimeout(() => { if (TOUR.on) return; [ring, card].forEach((x) => { x.remove(); x.getAnimations().forEach((a) => a.cancel()); }); }, 320);
     };
     $('tour-btn').addEventListener('click', tourStart);
+    $('ktp-home').addEventListener('click', (e) => ktpHome(e.currentTarget));
     document.addEventListener('keydown', (e) => {
       if (!TOUR.on) return;
       if (e.key === 'Escape') tourStop();
