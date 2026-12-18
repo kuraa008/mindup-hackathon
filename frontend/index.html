@@ -31,6 +31,8 @@
     .btn { min-height: 46px; padding: 0 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); font-weight: 700; font-size: 15px; cursor: pointer; transition: scale .5s var(--ease), border-color .3s ease, background .3s ease; }
     .btn:hover { scale: 1.05; border-color: var(--violet); }
     .btn:active { scale: .97; }
+    a.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: var(--ink); text-decoration: none; }
+    a.btn.dark, a.btn.main { color: #fff; }
     .btn.main { background: var(--violet); border-color: var(--violet); color: #fff; box-shadow: 0 10px 24px rgba(91,75,214,.25); }
     button:focus-visible, a:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
 
@@ -622,6 +624,16 @@
     .sb-exp .btn i { width: 10px; height: 10px; border-radius: 3px; }
     .toast { position: absolute; left: 50%; bottom: 84px; z-index: 5; padding: 10px 16px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 700; translate: -50% 0; pointer-events: none; }
     body > .toast { position: fixed; bottom: 28px; z-index: 80; }
+    .toast.act { display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 16px; pointer-events: auto; }
+    .toast.act button { min-height: 34px; padding: 0 14px; border: 0; border-radius: 9px; background: var(--sun); color: var(--ink); font-weight: 800; cursor: pointer; transition: scale .4s var(--ease); }
+    .toast.act button:hover { scale: 1.06; }
+    .tview { position: relative; display: inline-flex; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+    .tview button { position: relative; z-index: 1; min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--muted); font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: color .35s ease; }
+    .tview button[aria-pressed="true"] { color: #fff; }
+    .tview button b { margin-left: 4px; font-weight: 800; opacity: .7; }
+    .tview .tv-pill { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; width: 0; border-radius: 10px; background: var(--ink); transition: left .5s var(--ease), width .5s var(--ease); }
+    .allv .tcard:not(.mine) { border-style: dashed; }
+    .allv .tcard.mine .top h3::after { content: "✓ в моих"; display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 7px; background: var(--ok-soft); color: var(--ok); font-size: 12px; font-weight: 800; letter-spacing: 0; vertical-align: 3px; }
 
 
     /* ---------- создать график ---------- */
@@ -712,6 +724,16 @@
     .cg-tt th, .cg-tt td { padding: 8px 6px; border-top: 1px solid var(--line); text-align: left; vertical-align: middle; }
     .cg-tt th { color: var(--muted); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
     .cg-tt .n { text-align: right; white-space: nowrap; }
+    .cg-edh { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 18px 0 4px; padding: 12px 14px; border-radius: 14px; background: var(--violet-soft); font-size: 14px; }
+    .cg-edh p { margin: 0; }
+    .cg-ed { display: inline-flex; align-items: center; gap: 6px; }
+    .cg-ed b { min-width: 42px; text-align: center; }
+    .cg-ed button { width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); font-weight: 800; cursor: pointer; transition: scale .4s var(--ease), border-color .3s ease, opacity .3s ease; }
+    .cg-ed button:hover:not(:disabled) { scale: 1.12; border-color: var(--violet); }
+    .cg-ed button:disabled { opacity: .35; cursor: default; }
+    .cg-tt tr.flash td { animation: rowflash 1s ease; }
+    @keyframes rowflash { 0% { background: var(--violet-soft); } 100% { background: transparent; } }
+    .cg-card .busy { opacity: .55; transition: opacity .3s ease; }
     .cg-save { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; padding-top: 18px; border-top: 2px solid var(--ink); }
     .cg-err { padding: 18px; border-radius: 16px; background: var(--coral-soft); }
     @media (max-width: 640px) {
@@ -888,6 +910,8 @@
       .sb-row { grid-template-columns: 26px minmax(0, 1fr) auto; }
       .sb-row .mini { display: none; }
       .tbar .btn { width: 100%; }
+      .tview { width: 100%; }
+      .tview button { flex: 1; padding: 0 8px; }
       .sb-t .tt { min-width: 180px; }
       .sb-f { gap: 8px; padding-block: 10px; }
       .sb-f .btn { min-height: 40px; padding: 0 12px; font-size: 14px; }
@@ -959,7 +983,7 @@
         <dt>Оба издания</dt>
         <dd>В «Сравнении» у темы можно выбрать издание A, B или оба сразу. «Оба» — среднее по всем сопоставимым классам темы с учётом числа учеников.</dd>
         <dt>Мои темы</dt>
-        <dd>В разделе «Мои темы» видны только темы, которые вы включили. Остальные из 140 можно найти в поиске и нажать «Включить». Выбор сохраняется в этом браузере.</dd>
+        <dd>В разделе «Мои темы» видны только темы, которые вы включили. Переключатель «Все темы» показывает все 140: там можно включить новую тему или вернуть убранную. После «Убрать из моих» внизу появляется кнопка «Вернуть». Выбор сохраняется в этом браузере.</dd>
         <dt>Сортировка</dt>
         <dd>«По номеру» — по коду цели, «По сложности» — сначала темы с самой низкой долей освоивших, «По классам» — группами с 5 по 11 класс.</dd>
         <dt>График</dt>
@@ -1022,8 +1046,8 @@
 
    <div class="view" id="v-topics" hidden>
     <div class="page-h"><h1>Мои темы</h1>
-      <p class="lead">Ваши темы. Остальные из 140 тем (5–11 классы) найдите в поиске и нажмите «Включить». Часы повторения заданы для четырёх основных тем 5 класса.</p></div>
-    <div class="tbar"><label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="t-q" type="search" placeholder="Поиск темы: название или код" autocomplete="off" aria-label="Поиск темы"></label><div class="sortbar" id="t-sort"></div><span class="muted" id="t-count" aria-live="polite"></span></div>
+      <p class="lead">Ваши темы. Во «Всех темах» можно включить новую или вернуть убранную.</p></div>
+    <div class="tbar"><div class="tview" id="t-view" role="group" aria-label="Какие темы показать"><i class="tv-pill" aria-hidden="true"></i><button type="button" data-tview="my" aria-pressed="true">Мои темы <b id="tv-my"></b></button><button type="button" data-tview="all" aria-pressed="false">Все темы <b id="tv-all"></b></button></div><label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="t-q" type="search" placeholder="Поиск темы: название или код" autocomplete="off" aria-label="Поиск темы"></label><div class="sortbar" id="t-sort"></div><span class="muted" id="t-count" aria-live="polite"></span></div>
     <div class="grades" id="grades" role="group" aria-label="Класс"></div>
     <div class="tlist" id="topics-list"><div class="sk" style="height:240px"></div><div class="sk" style="height:240px"></div></div>
     <section class="block" id="compare">
@@ -1598,16 +1622,16 @@
       let mine = 0;
       list.querySelectorAll('.tcard').forEach((c) => {
         const m = isMine(c.dataset.code); c.classList.toggle('mine', m);
-        const on = k ? norm(c.dataset.q).includes(k) : (m && (topicGrade === 'all' || !c.dataset.grade || c.dataset.grade === topicGrade));
+        const on = k ? norm(c.dataset.q).includes(k) : ((m || TVIEW === 'all') && (topicGrade === 'all' || !c.dataset.grade || c.dataset.grade === topicGrade));
         c.hidden = !on; if (on) shown++; if (m) mine++;
       });
       let emp = list.querySelector('.tempty');
-      if (!k && !shown) {
+      if (!k && !shown && TVIEW === 'my') {
         if (!emp) { emp = document.createElement('div'); emp.className = 'card tempty'; list.appendChild(emp); }
         const gr = topicGrade === 'all' ? '5' : topicGrade;
         emp.innerHTML = '<b>' + (mine ? 'В ' + esc(topicGrade) + ' классе у вас пока нет тем' : 'Вы пока не выбрали ни одной темы') + '</b>' +
-          '<p>Найдите тему в поиске выше по названию или коду и нажмите «Включить». Можно сразу включить все темы класса и потом убрать лишние.</p>' +
-          '<div class="row"><button type="button" class="btn dark" data-mine-grade="' + esc(gr) + '">+ Включить все темы ' + esc(gr) + ' класса</button></div>';
+          '<p>Откройте «Все темы» и нажмите «Включить» у нужных. Можно сразу включить все темы класса и потом убрать лишние.</p>' +
+          '<div class="row"><button type="button" class="btn dark" data-tview="all">Открыть все темы</button><button type="button" class="btn" data-mine-grade="' + esc(gr) + '">+ Включить все темы ' + esc(gr) + ' класса</button></div>';
       } else if (emp) emp.remove();
       const exact = allTopics().some((t) => norm(t.title) === k);
       let add = list.querySelector('.tadd');
@@ -1617,7 +1641,10 @@
           '<button type="button" class="btn dark" data-add>+ Добавить тему «' + esc(q.length > 40 ? q.slice(0, 40) + '…' : q) + '»</button>';
       } else if (add) add.remove();
       list.querySelectorAll('.tgrp').forEach((h) => { h.hidden = ![...list.querySelectorAll('.tcard')].some((c) => !c.hidden && (c.dataset.grade || 'own') === h.dataset.grade); });
-      $('t-count').textContent = k ? 'Найдено во всех классах: ' + shown : 'Мои темы: ' + mine;
+      $('t-count').textContent = k ? 'Найдено во всех классах: ' + shown : TVIEW === 'all' ? 'Показано: ' + shown + ', из них моих: ' + [...list.querySelectorAll('.tcard.mine')].filter((c) => !c.hidden).length : '';
+      $('tv-my').textContent = mine; $('tv-all').textContent = list.querySelectorAll('.tcard').length;
+      list.classList.toggle('allv', TVIEW === 'all' && !k);
+      tvPill();
       $('grades').style.opacity = k ? '.45' : '';
     };
     $('t-q').addEventListener('input', tFilter);
@@ -1643,8 +1670,35 @@
         // убрали в списке «моих» — карточка плавно уходит
         c.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.94)' }], { duration: 320, easing: 'cubic-bezier(.16,1,.3,1)' }).onfinish = () => tFilter();
       } else tFilter();
-      toast(on ? 'Тема включена в «Мои темы»' : 'Тема убрана из «Моих тем»');
+      if (on) toast('Тема включена в «Мои темы»');
+      else toast('Тема убрана из «Моих тем»', 'Вернуть', () => {
+        const set2 = new Set(mySet()); set2.add(code); saveMy(set2);
+        const card = $('topics-list').querySelector('.tcard[data-code="' + CSS.escape(code) + '"]');
+        if (card) { const bb = card.querySelector('[data-mine]'); if (bb) bb.outerHTML = myBtn(code); }
+        tFilter();
+        if (card && !card.hidden) card.animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)' });
+        toast('Тема возвращена');
+      });
     };
+    // переключатель «Мои темы / Все темы»: во «Всех» видно 140 тем, у каждой «Включить» или «Убрать из моих»
+    let TVIEW = 'my';
+    const tvPill = () => {
+      const box = $('t-view'), act = box.querySelector('[aria-pressed="true"]'), pill = box.querySelector('.tv-pill');
+      if (!act || !act.offsetWidth) return;
+      pill.style.left = act.offsetLeft + 'px'; pill.style.width = act.offsetWidth + 'px';
+    };
+    const setTView = (v) => {
+      if (v === TVIEW) return;
+      TVIEW = v; $('t-q').value = '';
+      $('t-view').querySelectorAll('[data-tview]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tview === v));
+      const list = $('topics-list'), was = new Set([...list.querySelectorAll('.tcard')].filter((c) => !c.hidden));
+      tFilter();
+      // новые карточки мягко проявляются волной
+      [...list.querySelectorAll('.tcard')].filter((c) => !c.hidden && !was.has(c)).slice(0, 24).forEach((c, i) =>
+        c.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: i * 30, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
+    };
+    document.addEventListener('click', (e) => { const b = e.target.closest('[data-tview]'); if (b) setTView(b.dataset.tview); });
+    new ResizeObserver(() => tvPill()).observe($('t-view'));
 
     // ---------- страница одной темы ----------
     const LANG_S = { ru: 'рус.', kz: 'каз.' };
@@ -2554,7 +2608,7 @@
       const dir = Math.sign(k - CG.step);
       if (k === 4 && !CG.total) cgReset();
       CG.step = k; CG.max = Math.max(CG.max, k);
-      if (k === 5) { CG.prev = null; CG.saved = null; CG.msg = null; }
+      if (k === 5) { CG.prev = null; CG.saved = null; CG.msg = null; CG.draft0 = { draft: { ...CG.draft }, total: CG.total }; }
       renderBuild(); $('cg-body').animate([{ opacity: 0, transform: 'translateX(' + (dir * 36) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.16,1,.3,1)' });
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (k === 5) cgPreview();
@@ -2635,8 +2689,8 @@
           '<input class="cg-total-in" id="cg-total" type="number" inputmode="numeric" min="' + cgMinTotal() + '" max="' + info.total_lessons + '" value="' + CG.total + '" aria-label="Часов за год"><button type="button" data-d="1" aria-label="Добавить час в год">+</button></div></div>' +
         '<div class="pv-tabs" role="group" aria-label="Вид">' + PV.map((t, k) => '<button type="button" data-cgv="' + k + '" aria-pressed="' + (CG.variant === k) + '">' + t + '</button>').join('') + '</div>' +
         '<div class="pv" data-v="' + CG.variant + '">' + (CG.variant === 1
-          ? '<div class="stack"><div class="srow"><span>Было<small>' + beforeSum + ' ч</small></span><div class="sbar was">' + bar() + '</div></div><div class="srow"><span>Станет<small class="sum-now"></small></span><div class="sbar now">' + bar() + '<i class="free"><em></em></i></div></div><p class="free-note"></p></div>' +
-            '<div class="slegend">' + rows.map((t, k) => '<div class="sl"><i class="dot" style="background:' + CG_COL[k % CG_COL.length] + '"></i>' + cgName(t) + stepper(t.goal_code, t.title) + '</div>').join('') + '</div>'
+          ? '<div class="slegend">' + rows.map((t, k) => '<div class="sl"><i class="dot" style="background:' + CG_COL[k % CG_COL.length] + '"></i>' + cgName(t) + stepper(t.goal_code, t.title) + '</div>').join('') + '</div>' +
+            '<div class="stack"><div class="srow"><span>Было<small>' + beforeSum + ' ч</small></span><div class="sbar was">' + bar() + '</div></div><div class="srow"><span>Станет<small class="sum-now"></small></span><div class="sbar now">' + bar() + '<i class="free"><em></em></i></div></div><p class="free-note"></p></div>'
           : rows.map((t) => '<div class="hp" data-code="' + esc(t.goal_code) + '">' + cgName(t) + stepper(t.goal_code, t.title) + '<div class="track"><i class="seg base"></i></div></div>').join('')) + '</div>' +
         '<div class="hp-foot"><span class="pool"></span><div class="hp-btns"><button class="btn dark" type="button" data-cgset="auto">Автораспределение</button><button class="btn" type="button" data-cgset="before">Как было</button></div></div>' +
         '<p class="muted" style="margin:10px 0 0;font-size:14px">Автораспределение: у каждой темы 1 ч, остальные часы — пропорционально трудности (1 − доля освоивших). Сложные темы получают больше часов.</p></div>';
@@ -2691,12 +2745,42 @@
       const d = CG.prev, c = d.classes[0], by = Object.fromEntries(cgSel().map((t) => [t.goal_code, t]));
       return head + '<div class="cg-kpis"><span>' + esc(lessonsW(c.total)) + ' за год</span><span>Изучение тем: ' + c.study + ' ч</span><span>Тем: ' + c.topics.length + '</span>' + (c.final ? '<span>Итоговое повторение: ' + c.final + ' ч</span>' : '') + '</div>' +
         '<div class="yr-exp"><div><b>Скачать график</b><small>Темы по месяцам с часами и сложностью</small></div><button class="btn" type="button" data-cgexp="xlsx">Excel</button><button class="btn" type="button" data-cgexp="docx">Word</button><button class="btn" type="button" data-cgexp="pdf">PDF</button></div>' +
+        '<div class="cg-edh"><p><b>Можно поправить часы.</b> «+» берёт урок из итогового повторения, «−» отдаёт его туда. График пересчитывается сразу.</p>' +
+          (cgEdited() ? '<button class="btn" type="button" data-cgreset5="1">Вернуть как было</button>' : '') + '</div>' +
         '<table class="cg-tt"><thead><tr><th>Сложность</th><th>Тема</th><th class="n">Часов</th><th class="n hide-s">Когда</th></tr></thead><tbody>' +
-        c.topics.map((x) => '<tr><td>' + (by[x.goal_code] ? cgRate(by[x.goal_code]) : '') + '</td><td><b>' + esc(x.title) + '</b> <code class="muted">' + esc(x.goal_code) + '</code></td><td class="n"><b>' + x.study + ' ч</b></td><td class="n hide-s">' + fmtD(x.first) + '–' + fmtD(x.last) + '</td></tr>').join('') +
+        c.topics.map((x) => '<tr data-row="' + esc(x.goal_code) + '"><td>' + (by[x.goal_code] ? cgRate(by[x.goal_code]) : '') + '</td><td><b>' + esc(x.title) + '</b> <code class="muted">' + esc(x.goal_code) + '</code></td>' +
+          '<td class="n"><span class="cg-ed"><button type="button" data-cged="-1" data-code="' + esc(x.goal_code) + '" aria-label="Убрать час: ' + esc(x.title) + '"' + ((CG.draft[x.goal_code] || x.study) <= 1 ? ' disabled' : '') + '>−</button><b>' + (CG.draft[x.goal_code] ?? x.study) + ' ч</b>' +
+          '<button type="button" data-cged="1" data-code="' + esc(x.goal_code) + '" aria-label="Добавить час: ' + esc(x.title) + '"' + (CG.info.total_lessons - CG.total <= 0 ? ' disabled title="Свободных уроков нет: сначала уменьшите часы другой темы"' : '') + '>+</button></span></td>' +
+          '<td class="n hide-s">' + fmtD(x.first) + '–' + fmtD(x.last) + '</td></tr>').join('') +
         '</tbody></table><h3 style="margin:22px 0 4px">По месяцам</h3><div class="cg-prev">' + yrMonthsHTML(d) + '</div>' +
         '<div class="cg-save"><button class="btn dark" type="button" data-cgsave="1"' + (CG.saved ? ' disabled' : '') + '>' + (CG.saved ? 'Сохранено в профиль' : 'Сохранить в профиль учителя') + '</button>' +
           (CG.saved ? '<button class="btn" type="button" data-cgundo="1">Отменить</button>' : '') + '<a class="btn" href="#/schedule/' + CG.teacher.id + '">Открыть профиль учителя</a></div>' +
         (CG.saved ? '<div class="cg-msg" role="status">' + esc(CG.saved) + '</div>' : '') + '<p class="yr-note">' + esc(d.note) + '</p>';
+    };
+    // правка готового графика: меняем часы темы за счёт итогового повторения, общее число уроков то же
+    const cgEdited = () => CG.draft0 && (CG.total !== CG.draft0.total || Object.keys(CG.draft).some((k) => CG.draft[k] !== CG.draft0.draft[k]));
+    let cgEdT = 0, cgEdRun = 0;
+    const cgEdit = (code, d) => {
+      const h = CG.draft[code] || 0;
+      if (d < 0 && h <= 1) return;
+      if (d > 0 && CG.info.total_lessons - CG.total <= 0) { toast('Свободных уроков нет: сначала уменьшите часы другой темы'); return; }
+      CG.draft[code] = h + d; CG.total += d; CG.saved = null;
+      const row = document.querySelector('.cg-tt tr[data-row="' + CSS.escape(code) + '"]');
+      if (row) { row.querySelector('.cg-ed b').textContent = CG.draft[code] + ' ч'; row.classList.remove('flash'); row.offsetWidth; row.classList.add('flash'); }
+      document.querySelectorAll('.cg-card .cg-kpis, .cg-card .cg-prev, .cg-card .yr-exp').forEach((x) => x.classList.add('busy'));
+      clearTimeout(cgEdT); cgEdT = setTimeout(cgRepreview, 380);
+    };
+    const cgRepreview = async () => {
+      const run = ++cgEdRun;
+      try {
+        const d = await cgPost('/api/build/preview', cgBody({ goal_codes: cgSel().map((x) => x.goal_code), hours: CG.draft }));
+        if (run !== cgEdRun || CG.step !== 5) return;
+        CG.prev = yrPrep(d);
+      } catch (e) { if (run === cgEdRun) toast('Не пересчиталось: ' + e.message); }
+      if (run !== cgEdRun || CG.step !== 5) return;
+      const card = document.querySelector('#cg-body > .cg-card'); if (!card) return;
+      const y = scrollY; card.innerHTML = cgPrevHTML(); scrollTo(0, y);
+      card.querySelectorAll('.cg-kpis span').forEach((x) => x.animate([{ background: 'var(--violet-soft)' }, { background: '' }], { duration: 900 }));
     };
     const cgPreview = async () => {
       CG.msg = null;
@@ -2755,6 +2839,8 @@
       if (ds.cgset === 'before') { cgReset(); CG.total = Math.max(CG.total, cgMinTotal()); return cgUpdate(); }
       if (ds.cgprev) { CG.prev = null; cgStep(0); return cgPreview(); }
       if (ds.cgexp && CG.prev) return exportPlan(cgP(), ds.cgexp);
+      if (ds.cged) return cgEdit(ds.code, +ds.cged);
+      if (ds.cgreset5 && CG.draft0) { CG.draft = { ...CG.draft0.draft }; CG.total = CG.draft0.total; CG.saved = null; clearTimeout(cgEdT); cgRepreview(); return; }
       if (ds.cgsave) return cgSave(b);
       if (ds.cgundo) return cgUndo(b);
       const st = b.closest('.step');
@@ -3376,10 +3462,14 @@
         (P.sections || []).map((sec) => '<h2>' + esc(sec.h) + '</h2>' + sec.lines.map((ln) => '<p class="n">' + esc(ln) + '</p>').join('')).join('') + '<p class="f">' + esc(SRC) + '</p></body></html>';
     };
     const fileName = (ext, P = SB.plan) => (String(P.title || 'График повторения').replace(/[\\/]+/g, '-').replace(/[:*?"<>|\n\r]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90) || 'График повторения') + '.' + ext;
-    const toast = (text) => {
-      const t = document.createElement('div'); t.className = 'toast'; t.textContent = text; (sched.open ? sched.querySelector('.sb-in') : document.body).appendChild(t);
+    const toast = (text, act, fn) => {
+      document.querySelectorAll('body > .toast').forEach((x) => x.remove());
+      const t = document.createElement('div'); t.className = 'toast' + (act ? ' act' : ''); t.textContent = text; (sched.open ? sched.querySelector('.sb-in') : document.body).appendChild(t);
+      let gone = false;
+      const hide = () => { if (gone) return; gone = true; t.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).onfinish = () => t.remove(); };
+      if (act) { const b = document.createElement('button'); b.type = 'button'; b.textContent = act; b.onclick = () => { hide(); fn(); }; t.appendChild(b); }
       t.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.16,1,.3,1)' });
-      setTimeout(() => t.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).onfinish = () => t.remove(), 2600);
+      setTimeout(hide, act ? 6000 : 2600);
     };
     const download = (blob, name, host = sched.open ? sched : document.body) => {
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.hidden = true;
