@@ -4432,7 +4432,7 @@
     const ACC_KEY = 'edulens.user';
     const accGet = () => { try { const u = JSON.parse(localStorage.getItem(ACC_KEY)); return u && u.name ? u : null; } catch (e) { return null; } };
     const accSet = (u) => { try { if (u) localStorage.setItem(ACC_KEY, JSON.stringify(u)); else localStorage.removeItem(ACC_KEY); } catch (e) {} accPaint(); };
-    let accAfter = null, accRole = 'Методист';
+    let accAfter = null, accRole = 'Методист', accGate = false;
     const accPaint = () => {
       const u = accGet(), b = $('acc-btn'); if (!b) return;
       b.classList.toggle('on', !!u);
@@ -4443,15 +4443,15 @@
     const accRender = () => {
       const u = accGet(), box = $('acc-in');
       if (!u) {
-        box.innerHTML = '<div class="tdlg-h"><h2 id="accdlg-h">Регистрация</h2><button class="qbtn" type="button" data-accx aria-label="Закрыть">✕</button></div>' +
-          '<p class="acc-note">Займёт полминуты. После регистрации можно загрузить свой КТП и подогнать его под данные.</p>' +
+        box.innerHTML = '<div class="tdlg-h"><h2 id="accdlg-h">' + (accGate ? 'Добро пожаловать в EduLens' : 'Регистрация') + '</h2>' + (accGate ? '' : '<button class="qbtn" type="button" data-accx aria-label="Закрыть">✕</button>') + '</div>' +
+          '<p class="acc-note">' + (accGate ? 'Зарегистрируйтесь, чтобы начать: это займёт полминуты. Потом можно загрузить свой КТП и подогнать его под данные.' : 'Займёт полминуты. После регистрации можно загрузить свой КТП и подогнать его под данные.') + '</p>' +
           '<form class="acc-f" id="acc-form" novalidate>' +
           '<label class="fld"><b>Имя и фамилия</b><input class="inp" id="acc-name" autocomplete="name" maxlength="60" placeholder="Например, Айгерим Серикбаева"></label>' +
           '<label class="fld"><b>Email</b><input class="inp" id="acc-mail" type="email" autocomplete="email" maxlength="80" placeholder="name@school.kz"></label>' +
           '<div class="fld"><b>Кто вы</b><div class="acc-roles">' + ['Методист', 'Учитель', 'Завуч'].map((x) => '<button type="button" data-accrole="' + x + '" aria-pressed="' + (x === accRole) + '">' + x + '</button>').join('') + '</div></div>' +
           '<label class="fld"><b>Школа <small>(необязательно)</small></b><input class="inp" id="acc-school" maxlength="80" placeholder="Школа-лицей № 1, Атырау"></label>' +
           '<div class="acc-err" id="acc-err" role="alert"></div>' +
-          '<div class="tdlg-f"><button class="btn" type="button" data-accx>Отмена</button><button class="btn dark" type="submit">Зарегистрироваться</button></div>' +
+          '<div class="tdlg-f">' + (accGate ? '' : '<button class="btn" type="button" data-accx>Отмена</button>') + '<button class="btn dark" type="submit">Зарегистрироваться</button></div>' +
           '<p class="acc-note">Без пароля: данные хранятся только в этом браузере и никуда не отправляются.</p></form>';
         setTimeout(() => { const i = $('acc-name'); if (i) i.focus(); }, 60);
         return;
@@ -4462,8 +4462,8 @@
         '<div class="acc-acts"><button class="btn dark" type="button" data-accktp>Загрузить КТП</button><button class="btn" type="button" data-accdemo>Скачать пример КТП</button></div>' +
         '<div class="tdlg-f"><button class="btn" type="button" data-accout>Выйти</button><button class="btn dark" type="button" data-accx>Готово</button></div>';
     };
-    const accOpen = (after) => {
-      accAfter = after || null; accRender(); const dlg = $('accdlg'); if (!dlg.open) dlg.showModal();
+    const accOpen = (after, gate) => {
+      accGate = !!gate; accAfter = after || null; accRender(); const dlg = $('accdlg'); if (!dlg.open) dlg.showModal();
       dlg.querySelector('.tdlg-in').animate([{ opacity: 0, transform: 'translateY(18px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
     };
     const accClose = () => { const dlg = $('accdlg'); if (dlg.open) dlg.close(); };
@@ -4491,7 +4491,7 @@
     const ktpPick = () => { if (accGet()) fileIn.click(); else accOpen(() => fileIn.click()); };
     $('acc-btn').addEventListener('click', () => accOpen());
     $('accdlg').addEventListener('click', async (e) => {
-      if (e.target === $('accdlg') || e.target.closest('[data-accx]')) { accClose(); return; }
+      if ((e.target === $('accdlg') && !accGate) || e.target.closest('[data-accx]')) { accClose(); return; }
       const rb = e.target.closest('[data-accrole]');
       if (rb) { accRole = rb.dataset.accrole; $('acc-in').querySelectorAll('[data-accrole]').forEach((x) => x.setAttribute('aria-pressed', x === rb)); return; }
       if (e.target.closest('[data-accout]')) { accSet(null); accRender(); return; }
@@ -4505,9 +4505,12 @@
       if (err) { $('acc-err').textContent = err; return; }
       accSet({ name, email, school, role: accRole, at: new Date().toISOString() });
       const after = accAfter; accAfter = null; accClose();
-      if (after) after(); else { accOpen(); }
+      if (after) after(); else if (!accGate) accOpen();
+      accGate = false;
     });
+    $('accdlg').addEventListener('cancel', (e) => { if (accGate) e.preventDefault(); });
     accPaint();
+    if (!accGet()) accOpen(null, true);   // при первом входе сайт начинается с регистрации
     document.addEventListener('click', (e) => {
       if (e.target.closest('[data-ktpup]')) { ktpPick(); return; }
       if (e.target.closest('[data-ktpdemo]')) { upLoad(ktpDemoFile()); return; }
