@@ -966,15 +966,10 @@
       <div class="stage" id="stage"><div class="board"><div class="sk" style="height:260px"></div></div></div>
     </div>
 
-    <nav class="steps" id="steps" aria-label="Разделы">
-      <a href="#/topics"><em>…</em><div><b>Трудные темы</b><span>доля освоивших по каждой цели</span></div></a>
-      <a href="#/topics/compare"><em>…</em><div><b>Сравнение изданий</b><span>прирост в сопоставимых классах</span></div></a>
-      <a href="#plan"><em>…</em><div><b>План часов</b><span>до и после переноса</span></div></a>
-    </nav>
 
     <section class="block" id="plan">
       <div class="head"><div><h2>План часов повторения: до и после</h2>
-        <p class="lead">Час забираем у темы, которую освоили лучше всех, и отдаём самой трудной. Общее время не меняется.</p></div>
+</div>
         <button class="btn" id="replay" type="button">Показать перенос ещё раз</button></div>
       <div id="plan-body"><div class="sk" style="height:360px"></div></div>
     </section>
@@ -1143,26 +1138,16 @@
       const s = c && c.summary && c.summary.A && c.summary.B ? c.summary : null;
       const w = s ? (s.B.mean_gain >= s.A.mean_gain ? 'B' : 'A') : '', l = w === 'B' ? 'A' : 'B';
       $('finding').textContent = 'Самую трудную тему освоили только ' + pct(hard.mastery_share) + '. Переносим туда час повторения.';
-      $('hero-lead').textContent = '«' + to.title + '». ' + (s
-        ? 'В сопоставимых классах издание ' + w + ' даёт по ней прирост ' + sgn(s[w].mean_gain) + ' балла против ' + sgn(s[l].mean_gain) + ' у издания ' + l + (lessHours(s[w], s[l]) ? ', причём при меньшем числе часов (' + hrs(s[w].hours) + ' против ' + hrs(s[l].hours) + ')' : '') + '. Час берём у «' + from.title + '»: её освоили ' + pct(from.mastery_share) + '.'
-        : 'Час берём у «' + from.title + '»: её освоили ' + pct(from.mastery_share) + '. Всего часов повторения по-прежнему ' + p.total_hours + '.') + '';
+      $('hero-lead').textContent = '«' + to.title + '»' + (s
+        ? ': в сопоставимых классах издание ' + w + ' даёт прирост ' + sgn(s[w].mean_gain) + ' балла против ' + sgn(s[l].mean_gain) + ' у издания ' + l + (lessHours(s[w], s[l]) ? ', причём при меньшем числе часов (' + hrs(s[w].hours) + ' против ' + hrs(s[l].hours) + ')' : '') + '.'
+        : '.');
       const hmax = Math.max(from.before, from.after, to.before, to.after);
       const row = (r, isFrom) => '<div class="brow"><b>' + esc(r.title) + '</b><small>освоили ' + esc(pct(r.mastery_share)) + ', n = ' + esc(r.n) + '; было ' + esc(r.before) + ' ч, станет ' + esc(r.after) + ' ч</small>' +
         '<div class="track">' + hourLine(r, isFrom, !isFrom, hmax) + '</div></div>';
       $('stage').innerHTML =
         '<div class="board" title="Наведите, чтобы увидеть перенос ещё раз"><h3>Перенос часа повторения</h3><p>Всего часов: ' + esc(p.total_hours) + ' до и ' + esc(p.total_hours) + ' после</p>' +
           row(from, true) + row(to, false) +
-          '<div class="verdict"><b>+' + esc(p.moved.hours) + ' ч</b><span>на самую трудную тему; гипотеза для проверки: около ' + esc(sgn((p.evidence || {}).expected_extra_gain || 0)) + ' балла</span></div></div>' +
-        '<div class="note n1"><span class="ic">!</span><span>Освоили ' + esc(pct(hard.mastery_share)) + '<small>цель ' + esc(hard.goal_code) + ', n = ' + esc(hard.n) + '</small></span></div>' +
-        (s ? '<div class="note n2"><span class="ic">' + w + '</span><span>Издание ' + w + ': ' + esc(sgn(s[w].mean_gain)) + '<small>против ' + esc(sgn(s[l].mean_gain)) + ' у издания ' + l + '</small></span></div>' : '');
-      // полоса разделов с ключевыми цифрами
-      const sp = $('steps').querySelectorAll('span'), em = $('steps').querySelectorAll('em');
-      em[0].textContent = pct(hard.mastery_share);
-      sp[0].innerHTML = 'освоили самую трудную тему: <strong>' + esc(hard.title) + '</strong>';
-      if (s) { em[1].textContent = sgn(s[w].mean_gain - s[l].mean_gain); sp[1].innerHTML = 'балла прироста у издания <strong>' + w + '</strong> по трудной теме'; }
-      else { em[1].textContent = 'A/B'; }
-      em[2].textContent = '+' + p.moved.hours + ' ч';
-      sp[2].innerHTML = 'на самую трудную тему, всего <strong>' + esc(p.total_hours) + ' ч</strong> повторения';
+          '<div class="verdict"><b>+' + esc(p.moved.hours) + ' ч</b><span>на самую трудную тему</span></div></div>';
       loopHero();
     };
     // линия трудной темы плавно удлиняется, линия темы-донора укорачивается: после загрузки и по наведению
@@ -1299,12 +1284,7 @@
         }).join('') +
         '<div class="totals"><span>Итого часов повторения</span><span>' + esc(sumB) + ' ч до и ' + esc(sumA) + ' ч после</span><span class="delta same">' + (sumA === sumB ? 'не меняется' : sgn(sumA - sumB) + ' ч') + '</span></div></div>';
       h += '<div class="why"><div class="whyt"><h3>Почему</h3><p id="why-text" title="' + esc(p.reason) + '">' + esc(tidyReason(p.reason, p.rows)) + '</p>' +
-        '<div class="ai-row"><button class="btn main" id="ai-btn" type="button">Объяснить подробнее</button><span class="ai-tag" id="ai-tag">Кратко</span><span class="ai-note" id="ai-note"></span></div></div><div class="ev">' +
-        (ev.from_mastery_share != null ? '<div class="from"><b>' + esc(pct(ev.from_mastery_share)) + '</b><span>освоили «' + esc(from ? from.title : '') + '», n = ' + esc(ev.from_n) + '</span></div>' : '') +
-        (ev.to_mastery_share != null ? '<div class="to"><b>' + esc(pct(ev.to_mastery_share)) + '</b><span>освоили «' + esc(to ? to.title : '') + '», n = ' + esc(ev.to_n) + '</span></div>' : '') +
-        (ev.to_gain_per_hour != null ? '<div><b>' + esc(sgn(ev.to_gain_per_hour)) + '</b><span>балла в среднем за 1 час по этой теме</span></div>' : '') +
-        (ev.expected_extra_gain != null ? '<div><b>≈ ' + esc(sgn(ev.expected_extra_gain)) + '</b><span>гипотеза для проверки на следующей диагностике: столько даст доп. час, если каждый час даёт средний прирост темы за 1 ч</span></div>' : '') +
-      '</div></div>';
+        '<div class="ai-row"><button class="btn main" id="ai-btn" type="button">Объяснить подробнее</button><span class="ai-tag" id="ai-tag">Кратко</span><span class="ai-note" id="ai-note"></span></div></div>';
       body.innerHTML = h;
       $('ai-btn').onclick = explain;
       planIO.observe(body);
