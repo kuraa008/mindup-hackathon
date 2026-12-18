@@ -158,9 +158,11 @@ def undo(conn, teacher_id, class_name):
     if not row:
         raise BuildError("Отменять нечего: этот график ещё не меняли")
     cid, before = row
+    # график класса возвращается целиком: так возвращаются и убранные, и перенесённые уроки (редактор графика)
     with conn.cursor() as cur:
-        cur.executemany("UPDATE year_lessons SET goal_code = %s, kind = %s WHERE teacher_id = %s AND class_name = %s AND lesson_date = %s AND slot = %s",
-                        [(code, kind, teacher_id, class_name, d, s) for d, s, code, kind in before])
+        cur.execute("DELETE FROM year_lessons WHERE teacher_id = %s AND class_name = %s", (teacher_id, class_name))
+        cur.executemany("INSERT INTO year_lessons(teacher_id, class_name, lesson_date, slot, goal_code, kind, month) VALUES (%s,%s,%s,%s,%s,%s,%s)",
+                        [(teacher_id, class_name, d, s, code, kind, str(d)[:7]) for d, s, code, kind in before])
         cur.execute("DELETE FROM year_changes WHERE id = %s", (cid,))
     conn.commit()
     return {"ok": True, "restored": len(before)}

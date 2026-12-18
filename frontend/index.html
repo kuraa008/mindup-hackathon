@@ -1010,6 +1010,49 @@
     #v-build .page-h { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px; }
     #v-build .page-h h1 { width: 100%; }
     #v-build .page-h .lead { flex: 1 1 380px; margin: 0; }
+    #v-editor .page-h .lead { max-width: 640px; }
+    .ed-grid { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .ed-side { position: sticky; top: 84px; display: grid; gap: 10px; padding: 14px; max-height: calc(100vh - 110px); overflow: auto; }
+    .ed-q { width: 100%; min-height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; }
+    .ed-tb { display: grid; gap: 2px; width: 100%; padding: 10px 12px; border: 1px solid transparent; border-radius: 12px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+    .ed-tb:hover { background: var(--bg); }
+    .ed-tb[aria-pressed="true"] { background: var(--ink); color: #fff; }
+    .ed-tb b { font-size: 15px; } .ed-tb span { font-size: 13px; opacity: .65; }
+    .ed-main { display: grid; gap: 14px; min-width: 0; }
+    .ed-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+    .ed-head h2 { margin: 0; font-size: 24px; }
+    .ed-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ed-chip { min-height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: 11px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .ed-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .ed-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+    .ed-bar .sum { color: var(--muted); font-size: 14px; flex: 1 1 260px; }
+    .ed-sel { min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; max-width: 100%; }
+    .ed-msg { padding: 12px 16px; border-radius: 12px; background: var(--ok-soft); color: var(--ok); font-size: 14px; font-weight: 600; }
+    .ed-msg.bad { background: var(--coral-soft); color: var(--coral); }
+    .ed-tbl { display: grid; padding: 6px 0; }
+    .ed-r { border-bottom: 1px solid var(--line); }
+    .ed-r:last-child { border-bottom: 0; }
+    .ed-row { display: grid; grid-template-columns: 112px 118px minmax(0, 1fr) 108px auto; gap: 8px 14px; align-items: center; padding: 11px 18px; }
+    .ed-r.open { background: var(--bg); }
+    .ed-d { font-weight: 700; font-size: 14px; } .ed-s { color: var(--muted); font-size: 13px; }
+    .ed-t b { font-size: 15px; } .ed-t code { margin-left: 6px; color: var(--muted); font-size: 12px; }
+    .ed-k { justify-self: start; padding: 3px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; background: var(--violet-soft); color: var(--violet); }
+    .ed-k.k-review { background: var(--sun-soft); } .ed-k.k-final { background: var(--coral-soft); color: var(--coral); }
+    .ed-a { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .ed-a button, .ed-form button { min-height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .ed-a button:hover, .ed-form button:hover { border-color: var(--violet); }
+    .ed-a button.danger { color: var(--coral); }
+    .ed-form button.go { background: var(--solid); border-color: var(--solid-b); color: #fff; }
+    .ed-form button.dng { background: var(--coral); border-color: var(--coral); color: #fff; }
+    .ed-form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 4px 18px 14px; }
+    .ed-form .lbl { color: var(--muted); font-size: 13px; font-weight: 700; }
+    .ed-form .ed-sel { flex: 1 1 240px; }
+    .ed-empty { padding: 28px; display: grid; gap: 8px; justify-items: start; } .ed-empty p { margin: 0; color: var(--muted); }
+    .ed-log { display: grid; gap: 0; padding: 8px 18px; } .ed-log li { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; list-style: none; } .ed-log li:last-child { border-bottom: 0; }
+    .ed-log small { display: block; color: var(--muted); font-size: 12px; }
+    .ed-hrs { padding: 14px 18px; } .ed-hrs summary { cursor: pointer; font-weight: 700; }
+    .ed-hrs table { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 14px; } .ed-hrs td, .ed-hrs th { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: left; } .ed-hrs td.n, .ed-hrs th.n { text-align: right; }
+    @media (max-width: 900px) { .ed-grid { grid-template-columns: 1fr; } .ed-side { position: static; max-height: 260px; } .ed-row { grid-template-columns: 1fr auto; } .ed-d, .ed-s { grid-column: 1; } .ed-t { grid-column: 1 / -1; } .ed-k { grid-column: 1; } .ed-a { grid-column: 1 / -1; justify-content: flex-start; } }
     .up-bs { display: flex; flex-wrap: wrap; gap: 10px; }
     .up-demo { border-style: dashed; border-color: var(--violet); color: var(--violet); }
     .btn[data-ktpup] { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
@@ -1262,7 +1305,7 @@
     <div class="wrap">
       <div class="brand"><span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 17.5 9.1 12l3.5 3.3L20 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.8 7H20v4.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <span>EduLens<small>Видно, где программа буксует · математика 5–11</small></span></div>
-      <nav class="nav" id="nav" aria-label="Разделы сайта"><i class="pill" aria-hidden="true"></i><a href="#/" data-nav="home">Главная</a><a href="#/topics" data-nav="topics">Мои темы</a><a href="#/analysis" data-nav="analysis">Сравнение</a><a href="#/schedule" data-nav="schedule" aria-label="Расписание учителей"><span class="nl-long">Расписание учителей</span><span class="nl-short" aria-hidden="true">Расписание</span></a><a href="#/build" data-nav="build" aria-label="Составить график"><span class="nl-long">Составить график</span><span class="nl-short" aria-hidden="true">Составить</span></a><a href="./schedule.html" data-nav="calendar" id="nav-cal" hidden>Календарь</a></nav>
+      <nav class="nav" id="nav" aria-label="Разделы сайта"><i class="pill" aria-hidden="true"></i><a href="#/" data-nav="home">Главная</a><a href="#/topics" data-nav="topics">Мои темы</a><a href="#/analysis" data-nav="analysis">Сравнение</a><a href="#/schedule" data-nav="schedule" aria-label="Расписание учителей"><span class="nl-long">Расписание учителей</span><span class="nl-short" aria-hidden="true">Расписание</span></a><a href="#/build" data-nav="build" aria-label="Составить график"><span class="nl-long">Составить график</span><span class="nl-short" aria-hidden="true">Составить</span></a><a href="#/editor" data-nav="editor" aria-label="Редактор графика"><span class="nl-long">Редактор графика</span><span class="nl-short" aria-hidden="true">Редактор</span></a><a href="./schedule.html" data-nav="calendar" id="nav-cal" hidden>Календарь</a></nav>
       <div class="bar-r">
         <span class="src" id="src"><i></i><span id="src-t">Загружаем данные…</span></span>
         <button class="qbtn" id="set-btn" type="button" aria-haspopup="dialog" aria-label="Настройки: тема и положение панели" title="Настройки"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" stroke="currentColor" stroke-width="2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4.9a7.7 7.7 0 0 0-2.6-1.5L14 2.4h-4l-.4 2.5A7.7 7.7 0 0 0 7 6.4l-2.4-.9-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-.9a7.7 7.7 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.7 7.7 0 0 0 2.6-1.5l2.4.9 2-3.4-2-1.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button><button class="qbtn" id="help-btn" type="button" aria-haspopup="dialog" aria-label="Что означают обозначения на сайте" title="Что означают обозначения">?</button>
@@ -1417,6 +1460,7 @@
    <div class="view" id="v-schedule" hidden></div>
 
    <div class="view" id="v-build" hidden></div>
+   <div class="view" id="v-editor" hidden></div>
 
    <div class="view" id="v-analysis" hidden>
     <div class="page-h"><h1>Сравнение</h1>
@@ -3270,7 +3314,7 @@
     });
 
     // ---------- переходы между страницами: старая улетает влево, новая въезжает справа ----------
-    const RANK = { home: 0, topics: 1, topic: 2, analysis: 3, schedule: 4, build: 5 };
+    const RANK = { home: 0, topics: 1, topic: 2, analysis: 3, schedule: 4, build: 5, editor: 6 };
     let route = { name: null };
     const parse = () => {
       const h = location.hash;
@@ -3280,11 +3324,12 @@
       if (h === '#/analysis') return { name: 'analysis' };
       if (h === '#/schedule') return { name: 'schedule' };
       if (h === '#/build') return { name: 'build' };
+      if (h === '#/editor') return { name: 'editor' };
       if (h.startsWith('#/schedule/')) return { name: 'schedule', teacher: +h.slice(11) || null };
       return { name: 'home', anchor: h && !h.startsWith('#/') ? h.slice(1) : null };
     };
     const setNav = (name, instant) => {
-      const key = ['home', 'analysis', 'schedule', 'build'].includes(name) ? name : 'topics', nav = $('nav'), pill = nav.querySelector('.pill');
+      const key = ['home', 'analysis', 'schedule', 'build', 'editor'].includes(name) ? name : 'topics', nav = $('nav'), pill = nav.querySelector('.pill');
       let act = null;
       nav.querySelectorAll('a').forEach((a) => { const on = a.dataset.nav === key; if (on) act = a; on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
       if (!act) return;
@@ -3346,9 +3391,10 @@
       const toEl = $('v-' + r.name);
       if (!old.name) {
         route = r;
-        ['home', 'topics', 'topic', 'analysis', 'schedule', 'build'].forEach((n) => { $('v-' + n).hidden = n !== r.name; });
+        ['home', 'topics', 'topic', 'analysis', 'schedule', 'build', 'editor'].forEach((n) => { $('v-' + n).hidden = n !== r.name; });
         if (r.name === 'schedule') renderYear(r);
         if (r.name === 'build') renderBuild();
+        if (r.name === 'editor') renderEditor();
         if (r.name === 'topic') renderTopic(r.code);
         if (r.name === 'analysis') loadAnalysis();
         if (r.anchor && $(r.anchor)) $(r.anchor).scrollIntoView();
@@ -3366,6 +3412,7 @@
       if (state.goals && needCompares(r.name)) preloadCompares();
       if (r.name === 'schedule') renderYear(r);
       if (r.name === 'build') renderBuild();
+      if (r.name === 'editor') renderEditor();
       run();
       if (r.anchor && $(r.anchor)) setTimeout(() => $(r.anchor).scrollIntoView({ behavior: 'smooth' }), 700);
     };
@@ -4599,6 +4646,141 @@
       if (e.key === 'ArrowLeft' && TOUR.i > 0 && !nx.disabled) tourGo(TOUR.i - 1);
     });
     addEventListener('resize', () => { if (TOUR.on) { tourPlace(true); tourSide(); } });
+
+    // ---------- Редактор графика: все учителя, правка отдельных уроков ----------
+    const ED = { ready: false, tid: null, cls: null, month: null, sched: null, hist: [], recent: null, q: '', open: null, msg: null, busy: false, load: 0, err: null };
+    const ED_MS = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+    const ED_MN = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+    const ED_DOW = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+    const ED_KIND = { study: 'Изучение', review: 'Повторение', final: 'Итоговое' };
+    const edDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return ED_DOW[new Date(y, m - 1, d).getDay()] + ', ' + d + ' ' + ED_MS[m - 1]; };
+    const edMonthName = (k) => ED_MN[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4);
+    const edTeacher = () => (YR.teachers || []).find((t) => t.id === ED.tid);
+    const edInfo = () => (ED.sched ? ED.sched.classes.find((c) => c.class === ED.cls) : null);
+    const edMonths = () => { const c = edInfo(); return c ? Object.keys(c.months).sort() : []; };
+    const edTopics = () => { const gr = String(ED.cls).replace(/\D/g, ''); return (state.goals || []).filter((x) => gradeOf(x.goal_code) === gr).sort(byCode); };
+    const edAt = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+
+    const edFetch = async () => {
+      const my = ++ED.load; ED.err = null;
+      try {
+        const [sc, hist] = await Promise.all([
+          getJSON(API + '/api/year/schedule?teacher_id=' + ED.tid, 25000),
+          getJSON(API + '/api/edit/history?teacher_id=' + ED.tid + '&class_name=' + encodeURIComponent(ED.cls), 15000).catch(() => [])]);
+        if (my !== ED.load) return;
+        ED.sched = sc; ED.hist = hist;
+        const ms = edMonths(), now = new Date().toISOString().slice(0, 7);
+        if (!ms.includes(ED.month)) ED.month = ms.includes(now) ? now : ms[0];
+      } catch (e) { if (my === ED.load) ED.err = 'Не удалось загрузить график: ' + e.message; }
+      if (my === ED.load) renderEditor();
+    };
+    const edPick = (tid) => {
+      const t = (YR.teachers || []).find((x) => x.id === tid); if (!t) return;
+      ED.tid = tid; ED.cls = t.classes[0]; ED.sched = null; ED.hist = []; ED.open = null; ED.msg = null;
+      renderEditor(); edFetch();
+    };
+    const edRows = () => (ED.sched ? ED.sched.lessons.filter((l) => l[2] === ED.cls && l[0].startsWith(ED.month)) : []);
+
+    const edForm = (l, mode) => {
+      const [d, s, , code, kind] = l;
+      if (mode === 'del') return '<div class="ed-form"><span class="lbl">Убрать этот урок из графика? Правку можно отменить.</span><button type="button" class="dng" data-edsave="delete">Да, убрать</button><button type="button" data-edcancel>Не надо</button></div>';
+      if (mode === 'topic') {
+        return '<div class="ed-form"><span class="lbl">Тема урока</span><select class="ed-sel" data-f="goal"><option value="">Итоговое повторение (без темы)</option>' +
+          edTopics().map((x) => '<option value="' + esc(x.goal_code) + '"' + (x.goal_code === code ? ' selected' : '') + '>' + esc(x.goal_code) + ' · ' + esc(x.title) + '</option>').join('') + '</select>' +
+          '<select class="ed-sel" data-f="kind" style="flex:0 0 auto"><option value="study"' + (kind !== 'review' ? ' selected' : '') + '>Изучение</option><option value="review"' + (kind === 'review' ? ' selected' : '') + '>Повторение</option></select>' +
+          '<button type="button" class="go" data-edsave="set">Сохранить</button><button type="button" data-edcancel>Отмена</button></div>';
+      }
+      const st = ED.sched.slot_times || {};
+      return '<div class="ed-form"><span class="lbl">Перенести на</span><input class="ed-sel" style="flex:0 0 auto" type="date" data-f="date" value="' + esc(d) + '" min="' + esc(ED.sched.start) + '" max="' + esc(ED.sched.end) + '">' +
+        '<select class="ed-sel" style="flex:0 0 auto" data-f="slot">' + Object.keys(st).map((k) => '<option value="' + k + '"' + (+k === s ? ' selected' : '') + '>' + k + ' урок · ' + esc(st[k]) + '</option>').join('') + '</select>' +
+        '<button type="button" class="go" data-edsave="move">Перенести</button><button type="button" data-edcancel>Отмена</button></div>';
+    };
+    const edRow = (l) => {
+      const [d, s, , code, kind] = l, key = d + '|' + s, mode = ED.open && ED.open.key === key ? ED.open.mode : null;
+      const st = (ED.sched.slot_times || {})[s] || '', a = ' data-d="' + esc(d) + '" data-s="' + s + '"';
+      return '<div class="ed-r' + (mode ? ' open' : '') + '"><div class="ed-row"><span class="ed-d">' + esc(edDate(d)) + '</span><span class="ed-s">' + s + ' урок · ' + esc(st) + '</span>' +
+        '<span class="ed-t">' + (code ? '<b>' + esc(ED.sched.titles[code] || code) + '</b><code>' + esc(code) + '</code>' : '<b>Итоговое повторение</b>') + '</span>' +
+        '<span class="ed-k k-' + esc(kind) + '">' + esc(ED_KIND[kind] || kind) + '</span>' +
+        '<span class="ed-a"><button type="button" data-edm="topic"' + a + '>Тема</button><button type="button" data-edm="move"' + a + '>Перенести</button><button type="button" class="danger" data-edm="del"' + a + '>Убрать</button></span></div>' +
+        (mode ? edForm(l, mode) : '') + '</div>';
+    };
+    const edMain = () => {
+      const t = edTeacher();
+      if (!t) {
+        return '<div class="card ed-empty"><h2 style="margin:0">Выберите учителя</h2><p>Слева все учителя. После выбора откроется график его класса: можно убрать урок, сменить тему или перенести урок на другой день.</p></div>' +
+          (ED.recent && ED.recent.length ? '<div class="card"><ul class="ed-log" style="margin:0">' + ED.recent.map((h) => '<li>' + esc(h.text) + '<small>' + esc(h.teacher || '') + ', ' + esc(clsRu(h.class_name)) + ' · ' + esc(edAt(h.at)) + '</small></li>').join('') + '</ul></div>' : '');
+      }
+      let h = '<div class="ed-head"><h2>' + esc(t.name) + '</h2><div class="ed-chips" role="group" aria-label="Класс">' +
+        t.classes.map((c) => '<button type="button" class="ed-chip" data-edcls="' + esc(c) + '" aria-pressed="' + (c === ED.cls) + '">' + esc(clsRu(c)) + '</button>').join('') + '</div></div>';
+      if (ED.err) return h + '<div class="card ed-empty"><p>' + esc(ED.err) + '</p><button class="btn dark" type="button" data-edretry>Повторить</button></div>';
+      if (!ED.sched) return h + '<div class="sk" style="height:320px"></div>';
+      const c = edInfo(), ms = edMonths(), rows = edRows(), last = ED.hist[0];
+      h += (ED.msg ? '<div class="ed-msg' + (ED.msg.bad ? ' bad' : '') + '" role="status">' + esc(ED.msg.text) + '</div>' : '');
+      h += '<div class="ed-bar"><select class="ed-sel" id="ed-month" aria-label="Месяц">' + ms.map((k) => '<option value="' + k + '"' + (k === ED.month ? ' selected' : '') + '>' + esc(edMonthName(k)) + ' · ' + c.months[k] + '</option>').join('') + '</select>' +
+        '<span class="sum">' + c.total + ' ' + plural(c.total, 'урок', 'урока', 'уроков') + ' за год: изучение ' + c.study + ', повторение ' + c.review + ', итоговое ' + c.final + '</span>' +
+        '<button class="btn" type="button" data-edundo' + (last ? '' : ' disabled') + ' title="' + esc(last ? 'Отменить: ' + last.text : 'Пока нечего отменять') + '">Отменить правку</button>' +
+        '<button class="btn dark" type="button" data-edhours>Перераспределить часы →</button></div>';
+      h += '<div class="card ed-tbl">' + (rows.length ? rows.map(edRow).join('') : '<div class="ed-empty"><p>В этом месяце у класса нет уроков.</p></div>') + '</div>';
+      h += '<details class="card ed-hrs"><summary>Часы по темам за год</summary><table><thead><tr><th>Тема</th><th class="n">Изучение</th><th class="n">Повторение</th></tr></thead><tbody>' +
+        (c.topics || []).map((x) => '<tr><td>' + esc(x.title || x.goal_code) + ' <code class="muted">' + esc(x.goal_code) + '</code></td><td class="n">' + x.study + '</td><td class="n">' + x.review + '</td></tr>').join('') + '</tbody></table></details>';
+      if (ED.hist.length) h += '<div class="card"><ul class="ed-log" style="margin:0">' + ED.hist.slice(0, 6).map((x) => '<li>' + esc(x.text) + '<small>' + esc(edAt(x.at)) + '</small></li>').join('') + '</ul></div>';
+      return h;
+    };
+    const renderEditor = async () => {
+      const v = $('v-editor'); if (!v) return;
+      if (!ED.ready) {
+        v.innerHTML = '<div class="page-h"><h1>Редактор графика</h1><p class="lead">Все учителя и их графики. Выберите учителя и класс, затем уберите урок, смените тему или перенесите урок на другой день.</p></div><div class="sk" style="height:300px"></div>';
+        try { await yrTeachers(); ED.ready = true; } catch (e) { v.insertAdjacentHTML('beforeend', '<p class="muted">Не удалось загрузить учителей: API недоступен.</p>'); return; }
+        getJSON(API + '/api/edit/history', 15000).then((r) => { ED.recent = r; if (!ED.tid) renderEditor(); }).catch(() => {});
+      }
+      const q = norm(ED.q), list = (YR.teachers || []).filter((t) => !q || norm(t.name + ' ' + t.classes.map(clsRu).join(' ')).includes(q));
+      const keep = v.querySelector('.ed-q'), focus = keep && document.activeElement === keep, pos = keep ? keep.selectionStart : 0;
+      v.innerHTML = '<div class="page-h"><h1>Редактор графика</h1><p class="lead">Все учителя и их графики. Выберите учителя и класс, затем уберите урок, смените тему или перенесите урок на другой день.</p></div>' +
+        '<div class="ed-grid"><aside class="card ed-side" aria-label="Учителя"><input class="ed-q" type="search" placeholder="Учитель или класс, например 7А" value="' + esc(ED.q) + '" aria-label="Поиск учителя">' +
+        (list.length ? list.map((t) => '<button type="button" class="ed-tb" data-edt="' + t.id + '" aria-pressed="' + (t.id === ED.tid) + '"><b>' + esc(t.name) + '</b><span>' + esc(t.classes.map(clsRu).join(', ')) + '</span></button>').join('') : '<p class="muted" style="margin:6px">Учитель не найден.</p>') +
+        '</aside><section class="ed-main" id="ed-main" aria-live="polite">' + edMain() + '</section></div>';
+      if (focus) { const n = v.querySelector('.ed-q'); n.focus(); n.setSelectionRange(pos, pos); }
+    };
+    const edSay = (text, bad) => { ED.msg = { text, bad: !!bad }; };
+    const edDo = async (body, ok) => {
+      if (ED.busy) return; ED.busy = true;
+      try {
+        const r = await cgPost('/api/edit/lesson', Object.assign({ teacher_id: ED.tid, class_name: ED.cls }, body));
+        ED.open = null; edSay(r.text + '.', false);
+        await edFetch();
+        toast(r.text, 'Отменить', edUndo);
+      } catch (e) { edSay(e.message, true); renderEditor(); }
+      finally { ED.busy = false; }
+    };
+    const edUndo = async () => {
+      if (ED.busy || !ED.tid) return; ED.busy = true;
+      try { await cgPost('/api/build/undo', { teacher_id: ED.tid, class_name: ED.cls }); ED.open = null; edSay('Последняя правка отменена.', false); await edFetch(); }
+      catch (e) { edSay(e.message, true); renderEditor(); }
+      finally { ED.busy = false; }
+    };
+    $('v-editor').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.edt) return edPick(+b.dataset.edt);
+      if (b.dataset.edcls) { ED.cls = b.dataset.edcls; ED.open = null; ED.msg = null; ED.hist = []; renderEditor(); edFetch(); return; }
+      if (b.hasAttribute('data-edretry')) { renderEditor(); return edFetch(); }
+      if (b.dataset.edm) { const key = b.dataset.d + '|' + b.dataset.s; ED.open = ED.open && ED.open.key === key && ED.open.mode === b.dataset.edm ? null : { key, mode: b.dataset.edm }; ED.msg = null; renderEditor(); return; }
+      if (b.hasAttribute('data-edcancel')) { ED.open = null; renderEditor(); return; }
+      if (b.hasAttribute('data-edundo')) return edUndo();
+      if (b.hasAttribute('data-edhours')) {
+        const t = edTeacher(); if (!t) return;
+        CG.teacher = t; CG.cls = null; CG.info = null; CG.max = 1; cgSetSel([]); CG.mode = null;
+        location.hash = '#/build'; setTimeout(() => cgPickClass(ED.cls), 150); return;
+      }
+      if (b.dataset.edsave && ED.open) {
+        const [d, s] = ED.open.key.split('|'), row = b.closest('.ed-r'), f = (n) => { const el = row.querySelector('[data-f="' + n + '"]'); return el ? el.value : ''; };
+        const body = { date: d, slot: +s, action: b.dataset.edsave };
+        if (body.action === 'set') { body.goal_code = f('goal') || null; body.kind = body.goal_code ? f('kind') : 'final'; }
+        if (body.action === 'move') { body.new_date = f('date'); body.new_slot = +f('slot'); }
+        edDo(body);
+      }
+    });
+    $('v-editor').addEventListener('input', (e) => { if (e.target.classList.contains('ed-q')) { ED.q = e.target.value; renderEditor(); } });
+    $('v-editor').addEventListener('change', (e) => { if (e.target.id === 'ed-month') { ED.month = e.target.value; ED.open = null; renderEditor(); } });
 
     // ---------- старт ----------
     const loadAll = async () => {

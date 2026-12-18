@@ -23,6 +23,7 @@ import analytics
 import recommend
 import schedule
 import builder
+import editor
 import staff
 import yearplan
 
@@ -57,7 +58,7 @@ def _rate_group(request: Request) -> Optional[str]:
     p = request.url.path
     if p in ("/api/explain", "/api/match_topics"):
         return "explain"
-    if p.startswith("/api/schedule/") or p.startswith("/api/build/") or p.startswith("/api/year/teachers"):
+    if p.startswith("/api/schedule/") or p.startswith("/api/build/") or p.startswith("/api/year/teachers") or p.startswith("/api/edit/"):
         return "write"
     return None
 
@@ -119,7 +120,7 @@ def root():
                           "/api/compare_all", "/api/teachers", "/api/schedule", "/api/schedule/history",
                           "POST /api/schedule/apply", "POST /api/schedule/set", "POST /api/schedule/reset",
                           "/api/schedule/export.xlsx", "/api/year/teachers", "/api/year/schedule?teacher_id=1", "/api/build/topics?teacher_id=7&class_name=8A",
-                          "POST /api/explain"]}
+                          "POST /api/edit/lesson", "/api/edit/history", "POST /api/explain"]}
 
 
 @app.get("/api/goals")
@@ -391,6 +392,44 @@ def build_save(body: BuildBody):
 def build_undo(body: BuildBody):
     """Возвращает график класса, который был до последнего сохранения."""
     return _build_db(lambda c: builder.undo(c, body.teacher_id, body.class_name))
+
+
+# ---------------------------------------------------------------- раздел «Редактор графика» (editor.py)
+class LessonEdit(BaseModel):
+    teacher_id: int
+    class_name: str
+    date: str
+    slot: int
+    action: str                      # delete | set | move
+    goal_code: Optional[str] = None
+    kind: Optional[str] = None       # study | review | final
+    new_date: Optional[str] = None
+    new_slot: Optional[int] = None
+
+
+def _edit_db(fn):
+    if not os.getenv("DATABASE_URL"):
+        raise HTTPException(503, "Редактор графика работает только с базой данных (DATABASE_URL)")
+    try:
+        with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+            return fn(conn)
+    except (editor.EditError, builder.BuildError) as e:
+        raise HTTPException(400, str(e))
+    except psycopg.errors.IntegrityError:
+        raise HTTPException(409, CONFLICT_MSG)
+
+
+@app.post("/api/edit/lesson")
+def edit_lesson(body: LessonEdit):
+    """Правка одного урока: убрать, сменить тему и вид, перенести на другой день. Каждую правку можно отменить."""
+    return _edit_db(lambda c: editor.edit(c, body.teacher_id, body.class_name, body.date, body.slot, body.action,
+                                          body.goal_code, body.kind, body.new_date, body.new_slot))
+
+
+@app.get("/api/edit/history")
+def edit_history(teacher_id: Optional[int] = None, class_name: Optional[str] = None):
+    """Последние правки: у одного класса или по всем учителям."""
+    return _edit_db(lambda c: editor.history(c, teacher_id, class_name))
 
 
 # ---------- ИИ-объяснение для методиста ----------
