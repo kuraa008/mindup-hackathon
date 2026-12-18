@@ -306,6 +306,9 @@
     .help dd + dt { padding-top: 18px; border-top: 1px solid var(--line); }
 
     .views { display: grid; }
+    .backrow { padding-top: 18px; padding-bottom: 0; }
+    .backbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .backbtn:hover { border-color: var(--violet); color: var(--violet); }
     .view { grid-area: 1 / 1; }
     .view.leaving { position: fixed; z-index: 5; pointer-events: none; margin: 0; }
     .view.leaving, .view.leaving * { animation: none !important; transition: none !important; }
@@ -1412,6 +1415,7 @@
     </div>
   </dialog>
 
+  <div class="wrap backrow" id="backrow" hidden><button type="button" class="backbtn" id="back-btn" aria-label="Назад"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Назад</span></button></div>
   <main class="wrap views" id="views">
    <div class="view" id="v-home">
     <header class="hm-hero">
@@ -3379,8 +3383,17 @@
         setTimeout(() => { if (leaving === me) endLeave(); }, 900);
       };
     };
+    // кнопка «Назад»: возвращает на предыдущую страницу сайта, а если сайт открыли сразу на разделе — на главную / в «Мои темы»
+    let navCount = 0, backing = false;
+    const syncBack = (name) => { $('backrow').hidden = !name || name === 'home'; };
+    $('back-btn').addEventListener('click', () => {
+      if (navCount > 0) { navCount--; backing = true; history.back(); return; }
+      location.hash = route.name === 'topic' ? '#/topics' : '#/';
+    });
+    window.addEventListener('hashchange', () => { if (backing) backing = false; else navCount++; });
     const onRoute = () => {
       const r = parse(), old = route;
+      syncBack(r.name);
       if (old.name === 'schedule' && r.name === 'schedule' && old.teacher === r.teacher) return;
       if (old.name === r.name && r.name !== 'topic' && r.name !== 'schedule') {
         route = r;
