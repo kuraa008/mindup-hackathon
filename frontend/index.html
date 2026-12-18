@@ -982,7 +982,7 @@
 
    <div class="view" id="v-topics" hidden>
     <div class="page-h"><h1>Мои темы</h1>
-      <p class="lead">Здесь только ваши темы. Всего в данных 140 тем математики с 5 по 11 класс: найдите нужную в поиске и нажмите «Включить» — она появится в списке. По каждой теме видно, сколько учеников её освоили, какой прирост дают издания A и B и сколько часов повторения отведено. Часы повторения пока распределены между четырьмя основными темами 5 класса, остальные темы добавлены для сравнения (данные синтетические, коды целей условные).</p></div>
+      <p class="lead">Ваши темы. Остальные из 140 тем (5–11 классы) найдите в поиске и нажмите «Включить». Часы повторения заданы для четырёх основных тем 5 класса.</p></div>
     <div class="tbar"><label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="t-q" type="search" placeholder="Поиск темы: название или код" autocomplete="off" aria-label="Поиск темы"></label><div class="sortbar" id="t-sort"></div><span class="muted" id="t-count" aria-live="polite"></span></div>
     <div class="grades" id="grades" role="group" aria-label="Класс"></div>
     <div class="tlist" id="topics-list"><div class="sk" style="height:240px"></div><div class="sk" style="height:240px"></div></div>
@@ -1002,7 +1002,7 @@
 
    <div class="view" id="v-analysis" hidden>
     <div class="page-h"><h1>Сравнение</h1>
-      <p class="lead">Выберите темы и издания учебника. Кнопка «+» добавляет ещё одну тему в сравнение, «Все темы» — сразу все. Ниже — общий результат, объяснение ИИ, совет и план часов повторения.</p></div>
+      <p class="lead">Выберите темы и издания. «+» добавляет тему, «Все темы» — сразу все.</p></div>
     <div class="an-tools">
       <label class="search" id="an-sw"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="an-q" type="search" placeholder="Найти тему и добавить в сравнение" autocomplete="off" aria-label="Найти тему и добавить в сравнение" aria-haspopup="listbox"></label>
       <div class="an-btns"><button class="btn" id="an-all" type="button">Все темы</button><button class="btn ai-b" id="an-ai-btn" type="button"><i class="spark">✦</i>ИИ: объяснить</button></div>
@@ -1145,7 +1145,7 @@
       $('finding').textContent = 'Самую трудную тему освоили только ' + pct(hard.mastery_share) + '. Переносим туда час повторения.';
       $('hero-lead').textContent = '«' + to.title + '». ' + (s
         ? 'В сопоставимых классах издание ' + w + ' даёт по ней прирост ' + sgn(s[w].mean_gain) + ' балла против ' + sgn(s[l].mean_gain) + ' у издания ' + l + (lessHours(s[w], s[l]) ? ', причём при меньшем числе часов (' + hrs(s[w].hours) + ' против ' + hrs(s[l].hours) + ')' : '') + '. Час берём у «' + from.title + '»: её освоили ' + pct(from.mastery_share) + '.'
-        : 'Час берём у «' + from.title + '»: её освоили ' + pct(from.mastery_share) + '. Всего часов повторения по-прежнему ' + p.total_hours + '.') + ' Данные синтетические: вывод предварительный и не доказывает причинный эффект учебника.';
+        : 'Час берём у «' + from.title + '»: её освоили ' + pct(from.mastery_share) + '. Всего часов повторения по-прежнему ' + p.total_hours + '.') + '';
       const hmax = Math.max(from.before, from.after, to.before, to.after);
       const row = (r, isFrom) => '<div class="brow"><b>' + esc(r.title) + '</b><small>освоили ' + esc(pct(r.mastery_share)) + ', n = ' + esc(r.n) + '; было ' + esc(r.before) + ' ч, станет ' + esc(r.after) + ' ч</small>' +
         '<div class="track">' + hourLine(r, isFrom, !isFrom, hmax) + '</div></div>';
@@ -1250,7 +1250,6 @@
       h += sayHTML(state.goal, c.conclusion ? tidyReason(c.conclusion, state.goals) : '');
       h += hoursEdge(c.summary);
       h += robustHTML(c);
-      h += CAVEAT;
       if (c.excluded_pairs && c.excluded_pairs.length) h += '<p class="muted">Не сравниваем: ' + c.excluded_pairs.map((p) => esc(LANG[p.language] || p.language) + ' — ' + esc(p.note)).join('; ') + '.</p>';
       body.innerHTML = h;
       const bars = [...body.querySelectorAll('.bar2 i')];
@@ -1336,7 +1335,6 @@
         out.push('Гипотеза для проверки на следующей диагностике: если каждый час даёт средний прирост темы за 1 ч, дополнительный час по трудной теме добавит около +' + n1(ev.expected_extra_gain) + ' балла. На «' + frm.title +
           '» остаётся ' + frm.after + ' ч, а всего часов повторения по-прежнему ' + p.total_hours + '.');
       }
-      out.push('Данные синтетические, поэтому это оценка для обсуждения, а не окончательный вывод.');
       return out.join(' ');
     };
     // смена текста: блок плавно меняет высоту, а не прыгает
@@ -1386,7 +1384,7 @@
       if (!c) { try { c = state.compare[goal] = await fetchBoth('/api/compare?goal=' + encodeURIComponent(goal), 'compare_' + goal + '.json'); } catch (e) { c = null; } }
       tag.className = 'ai-tag ai'; tag.textContent = 'Подробно'; note.textContent = ''; btn.textContent = 'Пишу…';
       typeSwap(out, buildExplain(p, c), () => {
-        note.textContent = 'Текст собран из чисел плана и сравнения изданий, ничего не придумано.' + (c ? '' : ' Сравнение изданий сейчас не загрузилось.');
+        note.textContent = c ? '' : 'Сравнение изданий сейчас не загрузилось.';
         fadeIn(note);
         btn.disabled = false; btn.textContent = 'Коротко';
         btn.onclick = () => {
@@ -1603,12 +1601,12 @@
         : x.mastery_share > avg + .1 ? 'Тема освоена лучше подраздела ' + sub + ': ' + pct(x.mastery_share) + ' против ' + pct(avg) + ' в среднем по остальным целям.'
         : 'Тема освоена примерно как весь подраздел ' + sub + ' (в среднем ' + pct(avg) + ').';
       const pre = weakBefore.length ? ' Раньше в программе идут слабо освоенные цели: ' + weakBefore.map((g) => '«' + g.title + '» (' + pct(g.mastery_share) + ')').join(', ') + ' — возможно, повторение нужно начать с них.' : '';
-      return '<section class="block" id="t-sub"><div class="head"><div><h2>Подраздел ' + esc(sub) + ': соседние цели</h2><p class="lead">Цели того же подраздела типовой программы по порядку. Так видно, трудная ли тема сама по себе или проседает весь подраздел.</p></div></div>' +
+      return '<section class="block" id="t-sub"><div class="head"><div><h2>Подраздел ' + esc(sub) + ': соседние цели</h2></div></div>' +
         '<div class="card"><div class="sub-l">' + list.map((g) => {
           const me = g.goal_code === x.goal_code;
           return '<a class="sub-r' + (me ? ' me' : '') + (g.mastery_share < .5 ? ' low' : '') + '" href="#/topic/' + esc(g.goal_code) + '"' + (me ? ' aria-current="true"' : '') + '><span><code>' + esc(g.goal_code) + '</code>' + esc(g.title) + '</span>' +
             '<div class="bar2"><i style="width:' + Math.max(1, g.mastery_share * 100) + '%"></i></div><strong>' + esc(pct(g.mastery_share)) + '</strong></a>';
-        }).join('') + '</div><p class="sub-v"><b>' + esc(verdict) + '</b>' + esc(pre) + '</p><p class="muted sub-n">Подраздел — первые три числа кода цели. Порядок — по номеру цели в программе. Данные синтетические.</p></div></section>';
+        }).join('') + '</div><p class="sub-v"><b>' + esc(verdict) + '</b>' + esc(pre) + '</p><p class="muted sub-n">Подраздел — первые три числа кода цели.</p></div></section>';
     };
     const renderTopic = (code) => {
       const v = $('v-topic'), g = state.goals;
@@ -1620,18 +1618,18 @@
       const cls = [...(x.by_class || [])].sort((a, b) => (order[a.language] ?? 9) - (order[b.language] ?? 9) || String(a.edition).localeCompare(b.edition));
       v.innerHTML = backLink +
         '<div class="page-h"><div class="gname"><code>' + esc(x.goal_code) + '</code>' + flags(x) + '</div><h1>' + esc(x.title) + '</h1>' +
-          '<p class="lead">Итоговая диагностика по этой цели: сколько учеников освоили тему, как вырос балл, как отличаются классы и издания учебника.</p></div>' +
+          '</div>' +
         '<div class="card" id="t-kpis"><div class="kpis">' +
           '<div' + (x.is_hardest ? ' class="bad"' : '') + '><b>' + esc(pct(x.mastery_share)) + '</b><span>освоили, ' + esc(x.mastered ?? Math.round(x.mastery_share * x.n)) + ' из ' + esc(x.n) + ' учеников</span></div>' +
           '<div><b>' + esc(n1(x.mean_pre)) + ' → ' + esc(n1(x.mean_post)) + '</b><span>средний балл: входной и итоговый</span></div>' +
           '<div><b>' + esc(sgn(x.mean_gain)) + '</b><span>средний прирост, баллов</span></div>' +
           (r ? '<div><b>' + esc(r.before) + (r.after !== r.before ? ' → ' + esc(r.after) : '') + ' ч</b><span>часы повторения' + (r.after !== r.before ? ', до и после переноса' : '') + '</span></div>' : '') +
         '</div></div>' +
-        '<section class="block" id="t-classes"><div class="head"><div><h2>Результаты по классам</h2><p class="lead">Доля освоивших в каждом классе. Порог — 60 баллов на итоговой диагностике.</p></div></div>' +
+        '<section class="block" id="t-classes"><div class="head"><div><h2>Результаты по классам</h2><p class="lead">Порог освоения — 60 баллов.</p></div></div>' +
           '<div class="card">' + cls.map((c) => '<div class="crow"><div><b>Класс ' + esc(clsRu(c.class)) + '</b><small>издание ' + esc(c.edition) + ', ' + esc(LANG_S[c.language] || c.language) + ', n = ' + esc(c.n) + (c.small_sample ? ', мало данных' : '') + '</small></div>' +
             '<div class="bar2" role="img" aria-label="Класс ' + esc(clsRu(c.class)) + ': освоили ' + esc(pct(c.mastery_share)) + '"><i style="width:' + Math.max(1, c.mastery_share * 100) + '%"></i></div><strong>' + esc(pct(c.mastery_share)) + '</strong></div>').join('') + '</div></section>' +
         neighborsHTML(x) +
-        '<section class="block" id="t-ed"><div class="head"><div><h2>Какое издание даёт больший прирост</h2><p class="lead">Только классы с одним языком обучения и близкими входными баллами.</p></div></div>' +
+        '<section class="block" id="t-ed"><div class="head"><div><h2>Какое издание даёт больший прирост</h2></div></div>' +
           '<div id="t-compare"><div class="pairs"><div class="sk" style="height:300px"></div><div class="sk" style="height:300px"></div></div></div></section>' +
         (r && p ? '<section class="block"><div class="head"><div><h2>Часы повторения</h2></div></div><div class="card tplan" id="t-plan">' + planLines(r, p, planScale(p)) + '<p>' + esc(planNote(code)) + '</p></div></section>' : '') +
         '<nav class="pager" aria-label="Соседние темы">' +
@@ -1646,7 +1644,7 @@
       if (!c.pairs || !c.pairs.length) { box.innerHTML = '<p class="empty">По этой цели нет сопоставимых пар классов.</p>'; return; }
       const max = Math.max(...c.pairs.flatMap((p) => [p.A.mean_gain, p.B.mean_gain]), 1) * 1.1;
       box.innerHTML = '<div class="pairs">' + c.pairs.map((p) => pairCard(p, max)).join('') + '</div>' +
-        sayHTML(code, c.conclusion || '') + hoursEdge(c.summary) + robustHTML(c) + CAVEAT +
+        sayHTML(code, c.conclusion || '') + hoursEdge(c.summary) + robustHTML(c) +
         (c.excluded_pairs && c.excluded_pairs.length ? '<p class="muted">Не сравниваем: ' + c.excluded_pairs.map((p) => esc(LANG[p.language] || p.language) + ' — ' + esc(p.note)).join('; ') + '.</p>' : '');
     };
     const loadTopicCompare = async (code) => {
@@ -2003,8 +2001,7 @@
       if (high.length > 2) out.push('Хорошо освоены (85% и выше) ' + high.length + ' ' + plural(high.length, 'тема', 'темы', 'тем') + ': ' + high.slice(0, 4).map(nm).join(', ') + '. С них можно забрать часы для трудных тем.');
       else high.forEach((g) => out.push('Тему «' + g.title + '» освоили ' + pct(g.mastery_share) + ' учеников. С неё можно забрать час повторения для трудной темы.'));
       all.filter((x) => x && x.custom).forEach((x) => out.push('По теме «' + x.title + '» нет данных диагностики. Чтобы её сравнить, нужны результаты входной и итоговой работы.'));
-      out.push('Данные синтетические: это повод обсудить, а не доказательство влияния учебника.');
-      $('an-advice').innerHTML = '<h3>Итог и совет</h3><ul>' + out.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul><small>Советы собраны по правилам из чисел на этой странице, ничего не придумано.</small>';
+      $('an-advice').innerHTML = '<h3>Итог и совет</h3><ul>' + out.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>';
     };
 
     // ---------- ИИ: объяснение по данным API (ключ только на сервере) ----------
