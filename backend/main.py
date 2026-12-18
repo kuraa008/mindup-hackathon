@@ -55,7 +55,7 @@ def _rate_group(request: Request) -> Optional[str]:
     if request.method not in ("POST", "DELETE"):
         return None
     p = request.url.path
-    if p == "/api/explain":
+    if p in ("/api/explain", "/api/match_topics"):
         return "explain"
     if p.startswith("/api/schedule/") or p.startswith("/api/build/") or p.startswith("/api/year/teachers"):
         return "write"
@@ -469,6 +469,52 @@ def _shrink_schedule(sched: dict, limit: int = 4000):
         if size(res) <= limit:
             return res
     return {"truncated": True, "text": json.dumps(sched, ensure_ascii=False)[:limit]}
+
+
+class MatchIn(BaseModel):
+    titles: list[str] = Field(default_factory=list, max_length=80)
+    grade: Optional[str] = Field(default=None, max_length=3)
+
+
+MATCH_SYSTEM = (
+    "Ты помогаешь методисту сопоставить темы уроков из КТП учителя с целями обучения типовой программы. "
+    "Тебе дают список тем КТП и список целей (код и название). Для каждой темы КТП выбери ОДИН код цели из списка, "
+    "если тема явно про ту же цель, иначе null. Не придумывай коды, бери только из списка. "
+    "Ответ — только JSON-объект вида {\"тема КТП\": \"код\" или null} без пояснений."
+)
+
+
+@app.post("/api/match_topics")
+def match_topics(body: MatchIn):
+    """ИИ сопоставляет названия тем из загруженного КТП с кодами целей. Коды проверяются по списку целей."""
+    if not os.getenv("ANTHROPIC_API_KEY"):
+        raise HTTPException(503, "ИИ не настроен: нет ANTHROPIC_API_KEY на сервере")
+    titles = [t.strip()[:160] for t in body.titles if t and t.strip()]
+    if not titles:
+        raise HTTPException(400, "Нет тем для сопоставления")
+    import anthropic
+
+    df, g = load_data()
+    goals = [{"code": r.goal_code, "title": r.title} for r in g.itertuples()
+             if not body.grade or str(r.goal_code).split(".")[0] == body.grade]
+    codes = {x["code"] for x in goals}
+    client = anthropic.Anthropic(timeout=45.0, max_retries=1)
+    try:
+        r = client.beta.messages.create(
+            model=AI_MODEL, max_tokens=4000, betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+            output_config={"effort": "low"}, system=MATCH_SYSTEM,
+            messages=[{"role": "user", "content": json.dumps({"ktp_topics": titles, "goals": goals}, ensure_ascii=False)}],
+        )
+    except anthropic.APIError as e:
+        raise HTTPException(502, f"ИИ недоступен: {type(e).__name__}")
+    if r.stop_reason == "refusal":
+        raise HTTPException(502, "ИИ отказался отвечать")
+    text = "".join(b.text for b in r.content if b.type == "text").strip()
+    try:
+        raw = json.loads(text[text.index("{"): text.rindex("}") + 1])
+    except ValueError:
+        raise HTTPException(502, "ИИ вернул ответ не в том формате")
+    return {"matches": {t: (raw.get(t) if raw.get(t) in codes else None) for t in titles}, "source": "ai", "model": r.model}
 
 
 @app.post("/api/explain")

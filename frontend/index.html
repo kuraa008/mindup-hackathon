@@ -959,6 +959,55 @@
       .why { grid-template-columns: 1fr; }
       .say { align-items: flex-start; }
     }
+    /* загрузка готового КТП */
+    #v-build .page-h { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px; }
+    #v-build .page-h h1 { width: 100%; }
+    #v-build .page-h .lead { flex: 1 1 380px; margin: 0; }
+    .btn[data-ktpup] { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn[data-ktpup] svg { flex: none; }
+    .up-kpis { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .up-kpis > span, .up-gr { padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font-size: 14px; color: var(--muted); }
+    .up-kpis b { color: var(--ink); }
+    .up-gr { display: inline-flex; align-items: center; gap: 8px; }
+    .up-gr .sel { width: auto; min-height: 32px; padding: 0 30px 0 12px; background-position: right 10px center; font-size: 14px; }
+    .up-ai { margin: 0 0 14px; padding: 12px 16px; border-radius: 14px; background: var(--sun-soft); font-size: 14px; line-height: 1.45; }
+    .up-c { margin-bottom: 16px; }
+    .up-c h2 { margin: 0 0 4px; font-size: 19px; }
+    .up-c .sub { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+    .up-tw { overflow: auto; max-height: 460px; border-radius: 12px; }
+    .up-tw.tall { max-height: 620px; }
+    .up-t thead th { position: sticky; top: 0; background: var(--card); z-index: 1; }
+    .up-t tfoot td { position: sticky; bottom: 0; background: var(--card); border-top: 2px solid var(--line); }
+    .up-t .sel { min-width: 220px; max-width: 360px; min-height: 36px; padding: 0 30px 0 10px; border-radius: 10px; background-position: right 10px center; font-size: 13px; font-weight: 600; }
+    .up-t tr.miss td:first-child { color: var(--muted); }
+    .up-t tr.hl td { background: var(--violet-soft); }
+    .up-t tr.hl td:first-child { box-shadow: inset 3px 0 0 var(--violet); }
+    .up-t b.low { color: var(--coral); }
+    .up-h { width: 58px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 8px; font: inherit; text-align: right; background: var(--card); }
+    .up-h:focus { outline: 2px solid var(--violet); outline-offset: 1px; }
+    .up-how { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 750; white-space: nowrap; }
+    .up-how.ok { background: var(--ok-soft); color: var(--ok); }
+    .up-how.ai { background: var(--violet-soft); color: var(--violet); }
+    .up-how.no { background: var(--coral-soft); color: var(--coral); }
+    .up-mv-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+    .up-mv-h b { display: block; font-size: 16px; line-height: 1.35; }
+    .up-mv-h small { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+    .up-ba { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px 28px; margin-top: 16px; }
+    .up-ba > div > span { display: block; margin-bottom: 8px; font-weight: 750; font-size: 14px; }
+    .up-ba small { color: var(--muted); font-weight: 600; }
+    .up-l { display: grid; grid-template-columns: 56px 1fr 44px; align-items: center; gap: 10px; margin: 5px 0; font-size: 13px; color: var(--muted); }
+    .up-l em { font-style: normal; }
+    .up-l b { text-align: right; color: var(--ink); }
+    .up-bar { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
+    .up-bar i { display: block; height: 100%; border-radius: inherit; background: var(--sun); transform-origin: left; }
+    .up-l.now .up-bar i { background: var(--violet); }
+    .up-none { margin: 6px 0 0; color: var(--muted); }
+    .up-t td.muted:last-child { min-width: 240px; font-size: 13px; }
+    .up-h3 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+    .up-dl { display: flex; flex-wrap: wrap; gap: 8px; }
+    .up-err p { color: var(--muted); }
+    .up-err .row { display: flex; flex-wrap: wrap; gap: 10px; }
+    @media (max-width: 640px) { .up-t { font-size: 13px; } .up-dl .btn { flex: 1 1 auto; } }
   </style>
 </head>
 <body>
@@ -2509,7 +2558,7 @@
     const renderYrList = () => {
       const v = $('v-schedule');
       v.innerHTML = '<div class="page-h yr-ph"><div><h1>Расписание учителей</h1><p class="lead">Выберите учителя — откроется график на месяц, по месяцам или на весь учебный год.</p></div>' +
-        '<div class="yr-ph-b"><button class="btn" type="button" data-tadd>+ Добавить учителя</button><a class="btn dark" href="#/build">Составить новый график</a></div></div>' +
+        '<div class="yr-ph-b"><button class="btn" type="button" data-tadd>+ Добавить учителя</button><button class="btn" type="button" data-ktpup>' + UPICO + 'Загрузить готовый КТП</button><a class="btn dark" href="#/build">Составить новый график</a></div></div>' +
         '<div class="card yr-panel" id="yr-panel"><div class="yr-list-h"><label class="search">' + SEARCH_SVG + '<input id="yr-q" type="search" placeholder="Найти учителя или класс" autocomplete="off" aria-label="Найти учителя или класс"></label>' +
         '<span class="muted" id="yr-count" aria-live="polite"></span></div><div class="yr-grid" id="yr-grid">' + (YR.teachers ? '' : '<div class="sk" style="height:104px"></div>'.repeat(8)) + '</div>' +
         '<p class="yr-note">Учителя, классы и расписание условные (синтетические). Темы — коды целей из данных диагностики.</p></div>';
@@ -2680,10 +2729,12 @@
       CG.total - cgUsed() > 0 ? 'Свободно ' + (CG.total - cgUsed()) + ' ч: распределите их, чтобы продолжить' : '',
       ''][CG.step - 1] || '';
 
+    const UPICO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const renderBuild = () => {
       const v = $('v-build');
+      if (UP.on) { upRender(true); return; }
       if (!CG.step) { CG.step = 1; CG.max = Math.max(CG.max, 1); }
-      v.innerHTML = '<div class="page-h"><h1>Составить график</h1><p class="lead">' + (CG.teacher && CG.cls ? esc(CG.teacher.name) + ' · класс ' + esc(clsRu(CG.cls)) + (CG.info ? ' · ' + esc(lessonsW(CG.info.total_lessons)) + ' в расписании за год' : '') : 'Составить годовой график по шагам: учитель и класс, темы, сложность, часы.') + '</p></div>' +
+      v.innerHTML = '<div class="page-h"><h1>Составить график</h1><p class="lead">' + (CG.teacher && CG.cls ? esc(CG.teacher.name) + ' · класс ' + esc(clsRu(CG.cls)) + (CG.info ? ' · ' + esc(lessonsW(CG.info.total_lessons)) + ' в расписании за год' : '') : 'Составить годовой график по шагам: учитель и класс, темы, сложность, часы.') + '</p><button class="btn up-open" type="button" data-ktpup>' + UPICO + 'Загрузить готовый КТП</button></div>' +
         '<ol class="cg-steps" aria-label="Шаги">' + CG_STEPS.map((t, k) => '<li><button type="button" data-cgstep="' + (k + 1) + '"' + (k + 1 === CG.step ? ' aria-current="step"' : '') +
           (k + 1 < CG.step ? ' class="done"' : '') + (k + 1 <= Math.max(CG.max, CG.step + 1) && cgCanGo(k + 1) ? '' : ' disabled') + '>' + t + '</button></li>').join('') + '</ol>' +
         '<div id="cg-body"></div>';
@@ -3519,7 +3570,7 @@
         ['[Content_Types].xml', XML + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
           '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
         ['_rels/.rels', XML + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
-        ['xl/workbook.xml', XML + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="' + xe(P.sheet || 'График') + '" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+        ['xl/workbook.xml', XML + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="' + xe(P.sheet || 'График') + '" sheetId="1" r:id="rId1"/></sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>'],
         ['xl/_rels/workbook.xml.rels', XML + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
         ['xl/worksheets/sheet1.xml', sheet],
         ['xl/styles.xml', styles]
@@ -3610,31 +3661,48 @@
       });
     };
     const ktpXlsx = (d, cls) => {
-      const rows = ktpRows(d, cls), C = rows.length, info = d.classes.find((c) => c.class === cls) || {};
+      const rows = ktpRows(d, cls), info = d.classes.find((c) => c.class === cls) || {}, p = state.plan;
+      return ktpBook({
+        rows, sheet: 'КТП ' + clsRu(cls),
+        title: 'КТП · ' + (info.subject || 'Математика') + ' · ' + clsRu(cls) + ' · ' + d.year,
+        meta: 'Учитель: ' + d.teacher.name + ' · всего ' + rows.length + ' ч: изучение ' + (info.study ?? '—') + ', повторение ' + (info.review ?? 0) + ', итоговое повторение ' + (info.final ?? 0),
+        explain: p && p.reason && info.grade === '5' && info.review ? 'Перенос часа повторения: ' + tidyReason(p.reason, p.rows) : '',
+        note: (d.note ? d.note + ' ' : '') + SRC
+      });
+    };
+    // лист КТП: строки уроков по четвертям, итоги и сводка по видам уроков — формулами, чтобы правки в Excel пересчитывались
+    const ktpBook = (o) => {
+      const rows = o.rows, C = rows.reduce((a, x) => a + (+x.h || 0), 0);
       const head = ['№', 'Дата', 'Время', 'Подраздел', 'Код цели', 'Тема урока (цель обучения)', 'Вид урока', 'Часы', 'Примечание'];
       const widths = [6, 12, 8, 11, 11, 44, 20, 7, 52];
       const last = colL(head.length - 1);
       const S = (c, r, v, st) => '<c r="' + colL(c) + r + '" t="inlineStr" s="' + st + '"><is><t xml:space="preserve">' + xe(v) + '</t></is></c>';
       const N = (c, r, v, st, f) => '<c r="' + colL(c) + r + '" s="' + st + '">' + (f ? '<f>' + f + '</f>' : '') + '<v>' + v + '</v></c>';
-      const out = [], merges = [];
-      const title = 'КТП · ' + (info.subject || 'Математика') + ' · ' + clsRu(cls) + ' · ' + d.year;
-      const meta = 'Учитель: ' + d.teacher.name + ' · всего ' + C + ' ч: изучение ' + (info.study ?? '—') + ', повторение ' + (info.review ?? 0) + ', итоговое повторение ' + (info.final ?? 0);
-      out.push('<row r="1" ht="24" customHeight="1">' + S(0, 1, title, 3) + '</row>', '<row r="2">' + S(0, 2, meta, 0) + '</row>');
+      const out = [], merges = [], qCells = [];
+      out.push('<row r="1" ht="24" customHeight="1">' + S(0, 1, o.title, 3) + '</row>', '<row r="2">' + S(0, 2, o.meta, 0) + '</row>');
       merges.push('A1:' + last + '1', 'A2:' + last + '2');
       out.push('<row r="4" ht="30" customHeight="1">' + head.map((h, k) => S(k, 4, h, 1)).join('') + '</row>');
       let r = 5, qStart = 0, cur = -1;
-      const qTotal = () => { if (cur < 0) return; const from = qStart, to = r - 1; out.push('<row r="' + r + '">' + S(0, r, QN[cur] + ' четверть — итого', 4) + [1, 2, 3, 4, 5, 6].map((k) => S(k, r, '', 4)).join('') + N(7, r, to - from + 1, 4, 'SUM(H' + from + ':H' + to + ')') + S(8, r, '', 4) + '</row>'); merges.push('A' + r + ':G' + r); r++; };
+      const qName = (q) => QN[q] ? QN[q] + ' четверть' : 'Весь год';
+      const qTotal = () => { if (cur === -1) return; const from = qStart, to = r - 1; const v = rows.filter((x) => (x.q ?? 'all') === cur).reduce((a, x) => a + (+x.h || 0), 0); out.push('<row r="' + r + '">' + S(0, r, qName(cur) + ' — итого', 4) + [1, 2, 3, 4, 5, 6].map((k) => S(k, r, '', 4)).join('') + N(7, r, v, 4, 'SUM(H' + from + ':H' + to + ')') + S(8, r, '', 4) + '</row>'); merges.push('A' + r + ':G' + r); qCells.push('H' + r); r++; };
       rows.forEach((x) => {
-        if (x.q !== cur) { qTotal(); cur = x.q; out.push('<row r="' + r + '" ht="20" customHeight="1">' + S(0, r, QN[cur] + ' четверть', 8) + '</row>'); merges.push('A' + r + ':' + last + r); r++; qStart = r; }
+        const xq = x.q ?? 'all';
+        if (xq !== cur) { qTotal(); cur = xq; out.push('<row r="' + r + '" ht="20" customHeight="1">' + S(0, r, qName(cur), 8) + '</row>'); merges.push('A' + r + ':' + last + r); r++; qStart = r; }
         const st = x.hl ? 9 : 2, sc = x.hl ? 10 : 6;
         out.push('<row r="' + r + '">' + N(0, r, x.n, sc) + S(1, r, x.date, sc) + S(2, r, x.time, sc) + S(3, r, x.sub, sc) + S(4, r, x.code, sc) + S(5, r, x.title, st) + S(6, r, x.kind, st) + N(7, r, x.h, sc) + S(8, r, x.note, st) + '</row>');
         r++;
       });
+      const dataEnd = r - 1;
       qTotal();
-      out.push('<row r="' + r + '">' + S(0, r, 'Всего за год', 4) + [1, 2, 3, 4, 5, 6].map((k) => S(k, r, '', 4)).join('') + N(7, r, C, 4) + S(8, r, '', 4) + '</row>'); merges.push('A' + r + ':G' + r); r += 2;
-      const p = state.plan;
-      if (p && p.reason && info.grade === '5' && info.review) { const t = 'Перенос часа повторения: ' + tidyReason(p.reason, p.rows); out.push('<row r="' + r + '" ht="' + Math.min(400, (Math.ceil(t.length / 150) + 1) * 15) + '" customHeight="1">' + S(0, r, t, 5) + '</row>'); merges.push('A' + r + ':' + last + r); r++; }
-      out.push('<row r="' + r + '">' + S(0, r, (d.note ? d.note + ' ' : '') + SRC, 7) + '</row>'); merges.push('A' + r + ':' + last + r);
+      out.push('<row r="' + r + '">' + S(0, r, 'Всего за год', 4) + [1, 2, 3, 4, 5, 6].map((k) => S(k, r, '', 4)).join('') + N(7, r, C, 4, qCells.length ? 'SUM(' + qCells.join(',') + ')' : '') + S(8, r, '', 4) + '</row>'); merges.push('A' + r + ':G' + r); r++;
+      // сводка по видам уроков: меняете «Вид урока» или часы — суммы пересчитываются
+      ['Изучение', 'Повторение', 'Итоговое повторение'].concat([...new Set(rows.map((x) => x.kind))].filter((k) => k && !['Изучение', 'Повторение', 'Итоговое повторение'].includes(k)).slice(0, 4)).forEach((k) => {
+        const v = rows.filter((x) => x.kind === k).reduce((a, x) => a + (+x.h || 0), 0);
+        out.push('<row r="' + r + '">' + S(0, r, '— ' + k.toLowerCase(), 2) + [1, 2, 3, 4, 5].map((c) => S(c, r, '', 2)).join('') + S(6, r, k, 2) + N(7, r, v, 6, 'SUMIF(G5:G' + dataEnd + ',"' + k + '",H5:H' + dataEnd + ')') + S(8, r, '', 2) + '</row>'); merges.push('A' + r + ':F' + r); r++;
+      });
+      out.push('<row r="' + r + '">' + S(0, r, 'Часы и вид урока можно менять прямо в таблице: итоги по четвертям, за год и по видам уроков пересчитаются сами.', 7) + '</row>'); merges.push('A' + r + ':' + last + r); r += 2;
+      if (o.explain) { const t = o.explain; out.push('<row r="' + r + '" ht="' + Math.min(400, (Math.ceil(t.length / 150) + 1) * 15) + '" customHeight="1">' + S(0, r, t, 5) + '</row>'); merges.push('A' + r + ':' + last + r); r++; }
+      if (o.note) { out.push('<row r="' + r + '">' + S(0, r, o.note, 7) + '</row>'); merges.push('A' + r + ':' + last + r); }
       const sheet = XML + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
         '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>' +
         '<cols>' + widths.map((w, k) => '<col min="' + (k + 1) + '" max="' + (k + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols>' +
@@ -3663,7 +3731,7 @@
         ['[Content_Types].xml', XML + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
           '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
         ['_rels/.rels', XML + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
-        ['xl/workbook.xml', XML + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="КТП ' + xe(clsRu(cls)) + '" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+        ['xl/workbook.xml', XML + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="' + xe(String(o.sheet || 'КТП').slice(0, 31)) + '" sheetId="1" r:id="rId1"/></sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>'],
         ['xl/_rels/workbook.xml.rels', XML + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
         ['xl/worksheets/sheet1.xml', sheet],
         ['xl/styles.xml', styles]
@@ -3687,6 +3755,262 @@
       } catch (e) { toast('Не удалось собрать КТП: расписание не загрузилось'); }
       btn.disabled = false; btn.textContent = t0;
     };
+    // ---------- загрузить готовый КТП: разбираем файл в браузере, сопоставляем темы с целями, переносим часы по данным ----------
+    // Файл никуда не отправляется: на сервер (ИИ) уходят только названия тем, которые не нашлись по коду и названию.
+    const UP = { on: false, name: '', rows: null, cols: null, grade: '5', map: {}, how: {}, keys: [], move: 1, edit: {}, ai: '', busy: false, err: '' };
+    const KIND_RX = [[/итогов\S*\s+повтор/i, 'Итоговое повторение'], [/повтор/i, 'Повторение'], [/контрол|\bсор\b|\bсоч\b|суммативн/i, 'Контроль']];
+    // zip без библиотек: центральный каталог + DecompressionStream
+    const unzip = (buf) => {
+      const dv = new DataView(buf), u8 = new Uint8Array(buf);
+      let e = -1;
+      for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+      if (e < 0) throw new Error('Это не файл .xlsx. Сохраните КТП в Excel как .xlsx или как .csv');
+      const files = new Map(); let p = dv.getUint32(e + 16, true);
+      for (let k = 0, n = dv.getUint16(e + 10, true); k < n; k++) {
+        const method = dv.getUint16(p + 10, true), size = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+        const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl)), start = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true);
+        files.set(name, { method, data: u8.subarray(start, start + size) });
+        p += 46 + nl + xl + cl;
+      }
+      return files;
+    };
+    const unzText = async (f) => {
+      if (!f) return '';
+      if (f.method === 0) return new TextDecoder().decode(f.data);
+      if (typeof DecompressionStream === 'undefined') throw new Error('Браузер не умеет распаковывать .xlsx: сохраните КТП как .csv');
+      return new Response(new Blob([f.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    };
+    const xlCol = (ref) => { let n = 0; for (const ch of ref.replace(/\d+/g, '')) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+    const xmlDoc = (t) => new DOMParser().parseFromString(t, 'application/xml');
+    const readXlsx = async (buf) => {
+      const z = unzip(buf), txt = async (n) => unzText(z.get(n));
+      const wb = xmlDoc(await txt('xl/workbook.xml')), rels = xmlDoc(await txt('xl/_rels/workbook.xml.rels'));
+      const sh = wb.getElementsByTagName('sheet')[0]; if (!sh) throw new Error('В файле нет листов');
+      const rid = sh.getAttribute('r:id') || sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+      const rel = [...rels.getElementsByTagName('Relationship')].find((r) => r.getAttribute('Id') === rid);
+      let path = rel ? rel.getAttribute('Target') : 'worksheets/sheet1.xml'; path = path.startsWith('/') ? path.slice(1) : 'xl/' + path.replace(/^\.\//, '');
+      const sst = [...xmlDoc(await txt('xl/sharedStrings.xml')).getElementsByTagName('si')].map((si) => [...si.getElementsByTagName('t')].map((t) => t.textContent).join(''));
+      const grid = [];
+      for (const row of xmlDoc(await txt(path)).getElementsByTagName('row')) {
+        const r = []; let k = 0;
+        for (const c of row.getElementsByTagName('c')) {
+          const ref = c.getAttribute('r'), i = ref ? xlCol(ref) : k, t = c.getAttribute('t'), v = c.getElementsByTagName('v')[0];
+          r[i] = t === 's' ? sst[+(v && v.textContent)] : t === 'inlineStr' ? [...c.getElementsByTagName('t')].map((x) => x.textContent).join('') : v ? (t === 'str' || t === 'b' ? v.textContent : +v.textContent) : '';
+          k = i + 1;
+        }
+        grid[(+row.getAttribute('r') || grid.length + 1) - 1] = r;
+      }
+      return [...grid].map((r) => r || []);
+    };
+    const readCsv = (buf) => {
+      let t = new TextDecoder('utf-8').decode(buf);
+      if (t.includes('\ufffd')) t = new TextDecoder('windows-1251').decode(buf);
+      t = t.replace(/^\ufeff/, '');
+      const first = t.split(/\r?\n/)[0], d = [';', '\t', ','].sort((a, b) => first.split(b).length - first.split(a).length)[0];
+      const out = []; let row = [], cell = '', q = false;
+      for (let i = 0; i < t.length; i++) {
+        const ch = t[i];
+        if (q) { if (ch === '"' && t[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') q = false; else cell += ch; }
+        else if (ch === '"') q = true;
+        else if (ch === d) { row.push(cell); cell = ''; }
+        else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; row.push(cell); out.push(row); row = []; cell = ''; }
+        else cell += ch;
+      }
+      if (cell || row.length) { row.push(cell); out.push(row); }
+      return out;
+    };
+    const QRX = /^\s*(iv|i{1,3}|[1-4])\s*(-?я)?\s*четверт/i;
+    const qOf = (s) => { const m = String(s).match(QRX); if (!m) return null; const v = m[1].toLowerCase(); return { i: 0, ii: 1, iii: 2, iv: 3 }[v] ?? (+v - 1); };
+    const serialDate = (v) => { const d = new Date(Date.UTC(1899, 11, 30) + v * 864e5); return String(d.getUTCDate()).padStart(2, '0') + '.' + String(d.getUTCMonth() + 1).padStart(2, '0') + '.' + d.getUTCFullYear(); };
+    // какие колонки где: по заголовку таблицы, а если его нет — по содержимому
+    const ktpParse = (grid) => {
+      let hi = -1; const col = {};
+      for (let i = 0; i < Math.min(30, grid.length); i++) {
+        const r = (grid[i] || []).map((x) => norm(x));
+        const t = r.findIndex((x) => /тем|содержан|наименован/.test(x));
+        if (t < 0 || r.filter(Boolean).length < 2) continue;
+        hi = i; col.title = t;
+        r.forEach((x, k) => {
+          if (k === t || !x) return;
+          if (col.hours == null && /час|кол-?во|колич/.test(x)) col.hours = k;
+          else if (col.date == null && /дат|срок/.test(x)) col.date = k;
+          else if (col.kind == null && /вид|тип урок/.test(x)) col.kind = k;
+          else if (col.code == null && /код|цел/.test(x)) col.code = k;
+          else if (col.note == null && /примеч|коммент/.test(x)) col.note = k;
+          else if (col.time == null && /врем/.test(x)) col.time = k;
+        });
+        break;
+      }
+      if (hi < 0) {
+        const w = Math.max(0, ...grid.map((r) => r.length)), len = Array(w).fill(0);
+        grid.forEach((r) => r.forEach((x, k) => { if (typeof x === 'string' && !/^\d+([.,]\d+)?$/.test(x.trim())) len[k] += x.length; }));
+        col.title = len.indexOf(Math.max(...len));
+        if (!len[col.title]) throw new Error('Не нашли в файле колонку с темами уроков');
+      }
+      const rows = []; let q = null;
+      for (let i = hi + 1; i < grid.length; i++) {
+        const r = grid[i] || [], cells = r.map((x) => String(x ?? '').trim()), all = cells.filter(Boolean).join(' ');
+        if (!all) continue;
+        const qq = qOf(cells.find(Boolean) || ''); if (qq != null && !/итог|всего/i.test(all)) { q = qq; continue; }
+        if (/^(итого|всего)|четверть\s*[—-]\s*итого|^\s*—\s/i.test(cells.find(Boolean) || '') || /часы и вид урока можно менять/i.test(all)) continue;
+        let title = cells[col.title] || '';
+        if (!title || title.length < 3 || /^раздел\b|^глава\b/i.test(title)) continue;
+        let h = col.hours != null ? parseFloat(String(r[col.hours] ?? '').replace(',', '.')) : 1;
+        if (!Number.isFinite(h)) h = 1;
+        h = Math.max(0, Math.min(40, Math.round(h)));
+        const codeM = (String(col.code != null ? r[col.code] ?? '' : '') + ' ' + title).match(/\b\d{1,2}\.\d\.\d{1,2}\.\d{1,2}\b/);
+        const kindRaw = col.kind != null ? cells[col.kind] : '';
+        const kind = (KIND_RX.find(([rx]) => rx.test(kindRaw || title)) || [0, kindRaw && !/изуч/i.test(kindRaw) ? kindRaw : 'Изучение'])[1];
+        const dv = col.date != null ? r[col.date] : '';
+        rows.push({ src: i + 1, q, title, h, code: codeM ? codeM[0] : '', kind, date: typeof dv === 'number' && dv > 20000 ? serialDate(dv) : String(dv ?? ''), time: col.time != null ? cells[col.time] : '', note: col.note != null ? cells[col.note] : '' });
+      }
+      if (!rows.length) throw new Error('В файле не нашлось строк с темами уроков');
+      return { rows, col, header: hi + 1 };
+    };
+    // ключ темы: без «Повторение:», номеров и знаков — одна тема КТП может стоять на многих уроках
+    const tKey = (t) => norm(t).replace(/^(урок\s*\d+[.:)]?\s*)/, '').replace(/^(итоговое\s+)?повторение[.:]?\s*(по\s+теме\s*)?/, '').replace(/\b\d{1,2}\.\d\.\d{1,2}\.\d{1,2}\b/g, '').replace(/[«»"'.,:;!?()№—–-]+/g, ' ').replace(/\s+/g, ' ').trim();
+    // частые сокращения в КТП
+    const ABBR = { 'нод': 'наибольший общий делитель', 'нок': 'наименьшее общее кратное', 'ур-ния': 'уравнения', 'ур': 'уравнения', 'дес': 'десятичные', 'обыкн': 'обыкновенные', 'нат': 'натуральные' };
+    const unAbbr = (k) => k.split(' ').map((w) => ABBR[w] || w).join(' ');
+    const STOP = new Set(['и', 'в', 'на', 'с', 'по', 'для', 'из', 'к', 'о', 'об', 'от', 'до', 'при', 'урок', 'тема', 'темы', 'решение', 'задач', 'задачи']);
+    const toks = (s) => new Set(unAbbr(tKey(s)).split(' ').filter((w) => w.length > 2 && !STOP.has(w)).map((w) => w.slice(0, 5)));
+    const sim = (a, b) => { const A = toks(a), B = toks(b); if (!A.size || !B.size) return 0; let n = 0; A.forEach((x) => { if (B.has(x)) n++; }); return 2 * n / (A.size + B.size); };
+    const upGoals = () => (state.goals || []).filter((g) => gradeOf(g.goal_code) === UP.grade).sort(byCode);
+    const upMatch = async () => {
+      const goals = upGoals(), codes = new Set((state.goals || []).map((g) => g.goal_code));
+      const keys = [...new Set(UP.rows.map((r) => tKey(r.title)))].filter(Boolean);
+      UP.keys = keys; UP.map = {}; UP.how = {}; UP.ai = '';
+      const byKey = {}; UP.rows.forEach((r) => { (byKey[tKey(r.title)] = byKey[tKey(r.title)] || []).push(r); });
+      const left = [];
+      keys.forEach((k) => {
+        const withCode = byKey[k].find((r) => codes.has(r.code));
+        if (withCode) { UP.map[k] = withCode.code; UP.how[k] = 'code'; return; }
+        const inc = goals.find((g) => { const gk = tKey(g.title); return gk.length > 4 && (k === gk || k.includes(gk)); });
+        let best = inc, sc = inc ? 1 : 0;
+        if (!inc) goals.forEach((g) => { const v = sim(k, g.title); if (v > sc) { sc = v; best = g; } });
+        if (best && sc >= .5) { UP.map[k] = best.goal_code; UP.how[k] = 'name'; } else left.push(k);
+      });
+      if (left.length) {
+        try {
+          const titles = left.map((k) => byKey[k][0].title.slice(0, 160)).slice(0, 80);
+          const j = await cgPost('/api/match_topics', { titles, grade: UP.grade });
+          left.forEach((k, i) => { const c = j.matches && j.matches[titles[i]]; if (c && codes.has(c)) { UP.map[k] = c; UP.how[k] = 'ai'; } });
+          UP.ai = 'ИИ сопоставил темы, которые не нашлись по коду и названию.';
+        } catch (e) { UP.ai = /не настроен|ANTHROPIC/.test(e.message) ? 'ИИ на сервере пока не подключён (нет ключа), поэтому темы сопоставлены по коду и названию. Остальные выберите в списке.' : 'ИИ сейчас не ответил: ' + e.message + '. Остальные темы выберите в списке.'; }
+      }
+    };
+    // перенос по данным: час уходит от темы, которую освоили лучше всех, к самой трудной (как в плане часов)
+    const upPlan = () => {
+      const hours = {}; UP.rows.forEach((r) => { const c = UP.map[tKey(r.title)]; if (c) hours[c] = (hours[c] || 0) + r.h; });
+      const list = Object.keys(hours).map((c) => ({ code: c, g: goalBy(c), h: hours[c] })).filter((x) => x.g);
+      if (list.length < 2) return { list, why: list.length ? 'Нашли данные только по одной теме файла: переносить часы не из чего.' : 'Ни одна тема файла пока не сопоставлена с целью: выберите цели в списке выше.' };
+      const to = list.reduce((a, b) => (b.g.mastery_share < a.g.mastery_share ? b : a));
+      const cand = list.filter((x) => x !== to && x.h >= 2 && x.g.mastery_share > to.g.mastery_share);
+      if (!cand.length) return { list, to, why: 'У остальных тем файла меньше 2 ч — забрать час не у кого.' };
+      const from = cand.reduce((a, b) => (b.g.mastery_share > a.g.mastery_share ? b : a));
+      return { list, to, from, max: Math.min(3, from.h - 1) };
+    };
+    const upApply = () => {
+      const out = UP.rows.map((r) => ({ ...r, hl: false, sub: '', n: 0 })), P = upPlan(), k = P.from ? Math.min(UP.move, P.max) : 0;
+      if (k > 0) {
+        const fromT = P.from.g.title, toT = P.to.g.title, isF = (r) => UP.map[tKey(r.title)] === P.from.code, isT = (r) => UP.map[tKey(r.title)] === P.to.code;
+        const why = ' — по диагностике «' + toT + '» освоили ' + pct(P.to.g.mastery_share) + ', а «' + fromT + '» — ' + pct(P.from.g.mastery_share);
+        if (out.every((r) => r.h <= 1)) {
+          // КТП по урокам: последние уроки темы-донора (сначала её повторение) отдаём на повторение трудной темы
+          const idx = out.map((r, i) => i).filter((i) => isF(out[i])).sort((a, b) => (out[b].kind === 'Повторение') - (out[a].kind === 'Повторение') || b - a).slice(0, k);
+          idx.forEach((i) => Object.assign(out[i], { title: 'Повторение: ' + toT, code: P.to.code, kind: 'Повторение', hl: true, note: 'Перенос: урок «' + fromT + '» отдан на повторение трудной темы' + why }));
+        } else {
+          const big = (f) => out.reduce((b, r, i) => (f(r) && (b < 0 || r.h > out[b].h) ? i : b), -1);
+          const fi = big((r) => isF(r) && r.h > k), ti = big((r) => isT(r) && r.kind === 'Повторение') >= 0 ? big((r) => isT(r) && r.kind === 'Повторение') : big(isT);
+          if (fi >= 0 && ti >= 0) {
+            out[fi].note = 'Перенос: −' + k + ' ч (было ' + out[fi].h + ' ч)' + why; out[fi].h -= k; out[fi].hl = true;
+            out[ti].note = 'Перенос: +' + k + ' ч (было ' + out[ti].h + ' ч)' + why; out[ti].h += k; out[ti].hl = true;
+          }
+        }
+      }
+      Object.keys(UP.edit).forEach((i) => { if (out[i]) { out[i].h = UP.edit[i]; out[i].hl = true; if (!/правка методиста/.test(out[i].note)) out[i].note = (out[i].note ? out[i].note + '; ' : '') + 'правка методиста'; } });
+      out.forEach((r, i) => { r.n = i + 1; const c = r.code && goalBy(r.code) ? r.code : UP.map[tKey(r.title)] || ''; r.code = c || '—'; r.sub = c ? subOf(c) : '—'; });
+      return { out, P, k };
+    };
+    const HOW = { code: ['по коду', 'ok'], name: ['по названию', 'ok'], ai: ['ИИ', 'ai'], manual: ['вручную', 'ok'] };
+    const upHTML = () => {
+      if (UP.busy) return '<div class="page-h"><h1>Готовый КТП</h1><p class="lead">Читаем «' + esc(UP.name) + '»…</p></div><div class="sk" style="height:420px"></div>';
+      if (UP.err) return '<div class="page-h"><h1>Готовый КТП</h1><p class="lead">' + esc(UP.name) + '</p></div><div class="card up-err"><b>Файл не разобрали.</b><p>' + esc(UP.err) + '</p><div class="row"><button class="btn dark" type="button" data-ktpup>Выбрать другой файл</button><button class="btn" type="button" data-upx>Закрыть</button></div></div>';
+      const { out, P, k } = upApply(), total = out.reduce((a, r) => a + r.h, 0), was = UP.rows.reduce((a, r) => a + r.h, 0);
+      const found = UP.keys.filter((x) => UP.map[x]).length, grades = [...new Set((state.goals || []).map((g) => gradeOf(g.goal_code)))].sort((a, b) => a - b);
+      const hBy = {}; UP.rows.forEach((r) => { const x = tKey(r.title); hBy[x] = (hBy[x] || 0) + r.h; });
+      const sel = (x) => '<select class="sel" data-upmap="' + esc(x) + '" aria-label="Цель для темы"><option value="">— нет в данных —</option>' + upGoals().map((g) => '<option value="' + esc(g.goal_code) + '"' + (UP.map[x] === g.goal_code ? ' selected' : '') + '>' + esc(g.goal_code + '  ' + g.title) + '</option>').join('') + '</select>';
+      const bar = (h, m) => '<span class="up-bar"><i style="width:' + Math.min(100, h / m * 100) + '%"></i></span>';
+      let moveH = '';
+      if (P.from && P.to) {
+        const m = Math.max(P.from.h, P.to.h + P.max, 1);
+        moveH = '<div class="up-move"><div class="up-mv-h"><div><b>Переносим ' + k + ' ч: «' + esc(P.from.g.title) + '» → «' + esc(P.to.g.title) + '»</b><small>Час уходит от темы, которую освоили лучше всех (' + esc(pct(P.from.g.mastery_share)) + ', n = ' + P.from.g.n + '), к самой трудной (' + esc(pct(P.to.g.mastery_share)) + ', n = ' + P.to.g.n + '). Всего часов столько же: ' + total + '.</small></div>' +
+          '<div class="step up-step"><button type="button" data-upmove="-1" aria-label="Меньше часов"' + (UP.move <= 0 ? ' disabled' : '') + '>−</button><output>' + k + ' ч</output><button type="button" data-upmove="1" aria-label="Больше часов"' + (UP.move >= P.max ? ' disabled' : '') + '>+</button></div></div>' +
+          '<div class="up-ba">' + [[P.from, -k], [P.to, k]].map(([x, d]) => '<div><span>' + esc(x.g.title) + ' <small>освоили ' + esc(pct(x.g.mastery_share)) + '</small></span>' +
+            '<div class="up-l"><em>было</em>' + bar(x.h, m) + '<b>' + x.h + ' ч</b></div><div class="up-l now"><em>станет</em>' + bar(x.h + d, m) + '<b>' + (x.h + d) + ' ч</b></div></div>').join('') + '</div></div>';
+      } else moveH = '<p class="up-none">' + esc(P.why || '') + '</p>';
+      return '<div class="page-h"><h1>Готовый КТП</h1><p class="lead">«' + esc(UP.name) + '»: подгоняем под данные диагностики. Файл читается в браузере и никуда не отправляется.</p></div>' +
+        '<div class="up-kpis"><span>Строк: <b>' + UP.rows.length + '</b></span><span>Часов: <b>' + was + '</b></span><span>Тем нашли в данных: <b>' + found + ' из ' + UP.keys.length + '</b></span>' +
+          '<label class="up-gr">Класс <select class="sel" id="up-grade">' + grades.map((g) => '<option' + (g === UP.grade ? ' selected' : '') + '>' + g + '</option>').join('') + '</select></label></div>' +
+        (UP.ai ? '<p class="up-ai">' + esc(UP.ai) + '</p>' : '') +
+        '<section class="card up-c"><h2>1. Темы файла и цели обучения</h2><p class="sub">Проверьте, что тема КТП правильно найдена в данных. Если нет — выберите цель в списке.</p><div class="up-tw"><table class="cg-tt up-t"><thead><tr><th>Тема в КТП</th><th class="n">Часов</th><th>Цель обучения</th><th class="n">Освоили</th><th>Как нашли</th></tr></thead><tbody>' +
+          UP.keys.map((x) => { const r0 = UP.rows.find((r) => tKey(r.title) === x), g = goalBy(UP.map[x]), hw = HOW[UP.how[x]]; return '<tr' + (UP.map[x] ? '' : ' class="miss"') + '><td>' + esc(r0.title.replace(/^повторение[.:]\s*/i, '')) + '</td><td class="n">' + hBy[x] + ' ч</td><td>' + sel(x) + '</td><td class="n">' + (g ? '<b' + (g.mastery_share < .5 ? ' class="low"' : '') + '>' + esc(pct(g.mastery_share)) + '</b>' : '—') + '</td><td>' + (hw ? '<span class="up-how ' + hw[1] + '">' + hw[0] + '</span>' : '<span class="up-how no">не нашли</span>') + '</td></tr>'; }).join('') +
+        '</tbody></table></div></section>' +
+        '<section class="card up-c"><h2>2. Что меняем по данным</h2>' + moveH + '</section>' +
+        '<section class="card up-c"><div class="up-h3"><h2>3. КТП после правки</h2><div class="up-dl"><button class="btn dark" type="button" data-updl>Скачать КТП (Excel)</button><button class="btn" type="button" data-ktpup>Другой файл</button><button class="btn" type="button" data-upx>Закрыть</button></div></div>' +
+          '<p class="sub">Часы можно поменять прямо здесь — итоги пересчитаются. В скачанном Excel итоги тоже считаются формулами. Изменённые строки подсвечены.</p>' +
+          '<div class="up-tw tall"><table class="cg-tt up-t"><thead><tr><th class="n">№</th><th>Дата</th><th>Тема урока</th><th>Вид</th><th class="n">Часы</th><th>Примечание</th></tr></thead><tbody>' +
+          out.map((r, i) => '<tr' + (r.hl ? ' class="hl"' : '') + '><td class="n">' + r.n + '</td><td>' + esc(r.date) + '</td><td><b>' + esc(r.title) + '</b>' + (r.code !== '—' ? ' <code class="muted">' + esc(r.code) + '</code>' : '') + '</td><td>' + esc(r.kind) + '</td><td class="n"><input class="up-h" type="number" min="0" max="40" value="' + r.h + '" data-uph="' + i + '" aria-label="Часы, строка ' + r.n + '"></td><td class="muted">' + esc(r.note) + '</td></tr>').join('') +
+          '</tbody><tfoot><tr><td></td><td></td><td><b>Всего</b></td><td></td><td class="n"><b id="up-total">' + total + ' ч</b></td><td class="muted">' + (total === was ? 'как в исходном КТП' : (total > was ? '+' : '−') + Math.abs(total - was) + ' ч к исходному КТП') + '</td></tr></tfoot></table></div></section>';
+    };
+    const upRender = (anim) => {
+      const v = $('v-build'); if (!v || !UP.on) return;
+      const y = scrollY; v.innerHTML = upHTML();
+      if (anim) v.querySelectorAll('.page-h, .up-kpis, .up-c, .card').forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: i * 70, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
+      else scrollTo(0, y);
+      v.querySelectorAll('.up-bar i').forEach((i) => i.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.16,1,.3,1)' }));
+    };
+    const upLoad = async (file) => {
+      Object.assign(UP, { on: true, name: file.name, rows: null, busy: true, err: '', edit: {}, move: 1, ai: '' });
+      if (location.hash !== '#/build') location.hash = '#/build'; else upRender(true);
+      try {
+        if (file.size > 8e6) throw new Error('Файл больше 8 МБ — это не похоже на КТП');
+        if (/\.xls$/i.test(file.name)) throw new Error('Старый формат .xls не поддерживается: откройте файл в Excel и сохраните как .xlsx');
+        const buf = await file.arrayBuffer();
+        const grid = /\.csv$|\.txt$/i.test(file.name) ? readCsv(buf) : await readXlsx(buf);
+        const pr = ktpParse(grid);
+        UP.rows = pr.rows;
+        if (!state.goals) await loadGoalsOnce();
+        const gc = UP.rows.map((r) => r.code).find((c) => c && goalBy(c)), fm = file.name.match(/(?:^|\D)(\d{1,2})\s*[-_ ]?\s*(?:[а-яa-z]\b|класс)/i);
+        UP.grade = gc ? gradeOf(gc) : fm && +fm[1] >= 5 && +fm[1] <= 11 ? String(+fm[1]) : '5';
+        await upMatch();
+      } catch (e) { UP.err = e.message || String(e); }
+      UP.busy = false; upRender(true);
+    };
+    const loadGoalsOnce = async () => { if (!state.goals) { const g = await fetchBoth('/api/goals', 'goals.json'); state.goals = Array.isArray(g) ? g : g.goals; } };
+    const ktpUpName = () => 'КТП после правки — ' + UP.name.replace(/\.(xlsx|csv|txt)$/i, '') + '.xlsx';
+    const fileIn = document.createElement('input'); fileIn.type = 'file'; fileIn.accept = '.xlsx,.csv,.xls,.txt'; fileIn.hidden = true; document.body.appendChild(fileIn);
+    fileIn.addEventListener('change', () => { const f = fileIn.files[0]; fileIn.value = ''; if (f) upLoad(f); });
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('[data-ktpup]')) { fileIn.click(); return; }
+      if (!UP.on || !e.target.closest('#v-build')) return;
+      const b = e.target.closest('button'); if (!b || b.disabled) return;
+      if (b.hasAttribute('data-upx')) { UP.on = false; renderBuild(); $('v-build').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400 }); return; }
+      if (b.dataset.upmove) { UP.move = Math.max(0, UP.move + +b.dataset.upmove); upRender(false); return; }
+      if (b.hasAttribute('data-updl')) {
+        const { out, P, k } = upApply();
+        download(ktpBook({ rows: out, sheet: 'КТП после правки', title: 'КТП после правки · ' + UP.name.replace(/\.(xlsx|csv|txt)$/i, ''),
+          meta: 'Подогнано под данные диагностики EduLens · всего ' + out.reduce((a, r) => a + r.h, 0) + ' ч',
+          explain: P.from && k ? 'Перенос ' + k + ' ч: «' + P.from.g.title + '» (освоили ' + pct(P.from.g.mastery_share) + ', n = ' + P.from.g.n + ') → «' + P.to.g.title + '» (освоили ' + pct(P.to.g.mastery_share) + ', n = ' + P.to.g.n + '). Час уходит от темы, которую освоили лучше всех, к самой трудной; общее число часов не меняется.' : '',
+          note: 'Темы сопоставлены с кодами целей: по коду, по названию' + (Object.values(UP.how).includes('ai') ? ', ИИ' : '') + ' и вручную. ' + SRC }), ktpUpName(), document.body);
+      }
+    });
+    document.addEventListener('change', (e) => {
+      if (!UP.on) return;
+      if (e.target.id === 'up-grade') { UP.grade = e.target.value; UP.edit = {}; UP.busy = true; upRender(false); upMatch().then(() => { UP.busy = false; upRender(true); }); return; }
+      const m = e.target.dataset.upmap; if (m != null) { UP.map[m] = e.target.value || undefined; UP.how[m] = e.target.value ? 'manual' : undefined; UP.edit = {}; upRender(false); return; }
+      const hi = e.target.dataset.uph; if (hi != null) { const v = Math.max(0, Math.min(40, Math.round(+e.target.value || 0))); UP.edit[hi] = v; upRender(false); const t = $('up-total'); if (t) t.animate([{ background: 'var(--violet-soft)' }, { background: 'transparent' }], { duration: 900 }); }
+    });
     window.__mindupExport = { toXlsx, toDocx, planHTML, allocate, spread, ktpXlsx };
 
     let preloaded = null;
