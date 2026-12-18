@@ -1302,6 +1302,27 @@
     @media (max-width: 760px) { :where(html[data-theme="dark"])[data-nav="left"] .nav-edge, :where(html[data-theme="dark"])[data-nav="right"] .nav-edge { box-shadow: 0 8px 24px rgba(0,0,0,0.55); } }
     @media (max-width: 760px) { :where(html[data-theme="dark"]) .nav-shade { background: rgba(0,0,0,0.51); } }
     /* dark:end */
+    /* регистрация (хранится только в этом браузере) */
+    .accbtn { height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px 0 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font: 800 14px Onest, sans-serif; cursor: pointer; white-space: nowrap; transition: scale .5s var(--ease), border-color .3s ease, background .3s ease; }
+    .accbtn:hover { scale: 1.05; border-color: var(--violet); background: var(--violet-soft); }
+    .accbtn.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .accbtn .acc-av { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 8px; background: var(--violet-soft); color: var(--violet); font-size: 13px; }
+    .accbtn.on .acc-av { background: var(--violet); color: #fff; }
+    @media (max-width: 1279px) { .accbtn .acc-t { display: none; } .accbtn { padding: 0 8px; } }
+    .acc-f { display: grid; gap: 12px; }
+    .acc-f .fld > b { font-size: 14px; }
+    .acc-roles { display: flex; gap: 8px; flex-wrap: wrap; }
+    .acc-roles button { flex: 1; min-height: 44px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font: 700 14px Onest, sans-serif; cursor: pointer; }
+    .acc-roles button[aria-pressed="true"] { border-color: var(--violet); background: var(--violet-soft); color: var(--violet); }
+    .acc-err { min-height: 18px; color: var(--coral); font-size: 13px; font-weight: 700; }
+    .acc-note { color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .acc-p { display: flex; gap: 14px; align-items: center; padding: 14px; border-radius: 18px; background: var(--violet-soft); }
+    .acc-p .acc-av { width: 52px; height: 52px; flex: none; display: grid; place-items: center; border-radius: 16px; background: var(--violet); color: #fff; font-size: 22px; font-weight: 800; }
+    .acc-p b { display: block; font-size: 18px; } .acc-p small { color: var(--muted); font-size: 13px; font-weight: 600; }
+    .acc-ktp { padding: 12px 14px; border: 1px dashed var(--line); border-radius: 14px; font-size: 14px; }
+    .acc-ktp small { display: block; color: var(--muted); font-weight: 600; }
+    .acc-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .acc-acts .btn { justify-content: center; }
   </style>
 </head>
 <body>
@@ -1312,6 +1333,7 @@
       <nav class="nav" id="nav" aria-label="Разделы сайта"><i class="pill" aria-hidden="true"></i><a href="#/" data-nav="home">Главная</a><a href="#/topics" data-nav="topics">Мои темы</a><a href="#/analysis" data-nav="analysis">Сравнение</a><a href="#/schedule" data-nav="schedule" aria-label="Расписание учителей"><span class="nl-long">Расписание учителей</span><span class="nl-short" aria-hidden="true">Расписание</span></a><a href="#/build" data-nav="build" aria-label="Составить график"><span class="nl-long">Составить график</span><span class="nl-short" aria-hidden="true">Составить</span></a><a href="#/editor" data-nav="editor" aria-label="Редактор графика"><span class="nl-long">Редактор графика</span><span class="nl-short" aria-hidden="true">Редактор</span></a><a href="./schedule.html" data-nav="calendar" id="nav-cal" hidden>Календарь</a></nav>
       <div class="bar-r">
         <span class="src" id="src"><i></i><span id="src-t">Загружаем данные…</span></span>
+        <button class="accbtn" id="acc-btn" type="button" aria-haspopup="dialog"><span class="acc-av" aria-hidden="true">👤</span><span class="acc-t">Войти</span></button>
         <button class="qbtn" id="set-btn" type="button" aria-haspopup="dialog" aria-label="Настройки: тема и положение панели" title="Настройки"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" stroke="currentColor" stroke-width="2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4.9a7.7 7.7 0 0 0-2.6-1.5L14 2.4h-4l-.4 2.5A7.7 7.7 0 0 0 7 6.4l-2.4-.9-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-.9a7.7 7.7 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.7 7.7 0 0 0 2.6-1.5l2.4.9 2-3.4-2-1.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button><button class="qbtn" id="help-btn" type="button" aria-haspopup="dialog" aria-label="Что означают обозначения на сайте" title="Что означают обозначения">?</button>
       </div>
     </div>
@@ -1328,6 +1350,8 @@
       <div class="tdlg-f"><button class="btn" type="button" id="set-reset">Как было</button><button class="btn dark" type="button" id="set-ok">Готово</button></div>
     </div>
   </dialog>
+
+  <dialog class="tdlg" id="accdlg" aria-labelledby="accdlg-h"><div class="tdlg-in" id="acc-in"></div></dialog>
 
   <dialog class="help" id="help" aria-labelledby="help-title">
     <span class="help-q" aria-hidden="true">?</span>
@@ -4380,6 +4404,7 @@
         const gc = UP.rows.map((r) => r.code).find((c) => c && goalBy(c)), fm = file.name.match(/(?:^|\D)(\d{1,2})\s*[-_ ]?\s*(?:[а-яa-z]\b|класс)/i);
         UP.grade = gc ? gradeOf(gc) : fm && +fm[1] >= 5 && +fm[1] <= 11 ? String(+fm[1]) : '5';
         await upMatch();
+        const au = accGet(); if (au) accSet({ ...au, ktp: file.name, ktpAt: new Date().toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) });
       } catch (e) { UP.err = e.message || String(e); }
       UP.busy = false; upRender(true);
     };
@@ -4404,8 +4429,88 @@
     };
     const fileIn = document.createElement('input'); fileIn.type = 'file'; fileIn.accept = '.xlsx,.csv,.xls,.txt'; fileIn.hidden = true; document.body.appendChild(fileIn);
     fileIn.addEventListener('change', () => { const f = fileIn.files[0]; fileIn.value = ''; if (f) upLoad(f); });
+    // ---------- регистрация: самая простая, хранится только в этом браузере (localStorage), без пароля и без сервера ----------
+    const ACC_KEY = 'edulens.user';
+    const accGet = () => { try { const u = JSON.parse(localStorage.getItem(ACC_KEY)); return u && u.name ? u : null; } catch (e) { return null; } };
+    const accSet = (u) => { try { if (u) localStorage.setItem(ACC_KEY, JSON.stringify(u)); else localStorage.removeItem(ACC_KEY); } catch (e) {} accPaint(); };
+    let accAfter = null, accRole = 'Методист';
+    const accPaint = () => {
+      const u = accGet(), b = $('acc-btn'); if (!b) return;
+      b.classList.toggle('on', !!u);
+      b.querySelector('.acc-t').textContent = u ? u.name.split(' ')[0] : 'Войти';
+      b.querySelector('.acc-av').textContent = u ? u.name.trim()[0].toUpperCase() : '👤';
+      b.setAttribute('aria-label', u ? 'Профиль: ' + u.name : 'Войти или зарегистрироваться');
+    };
+    const accRender = () => {
+      const u = accGet(), box = $('acc-in');
+      if (!u) {
+        box.innerHTML = '<div class="tdlg-h"><h2 id="accdlg-h">Регистрация</h2><button class="qbtn" type="button" data-accx aria-label="Закрыть">✕</button></div>' +
+          '<p class="acc-note">Займёт полминуты. После регистрации можно загрузить свой КТП и подогнать его под данные.</p>' +
+          '<form class="acc-f" id="acc-form" novalidate>' +
+          '<label class="fld"><b>Имя и фамилия</b><input class="inp" id="acc-name" autocomplete="name" maxlength="60" placeholder="Например, Айгерим Серикбаева"></label>' +
+          '<label class="fld"><b>Email</b><input class="inp" id="acc-mail" type="email" autocomplete="email" maxlength="80" placeholder="name@school.kz"></label>' +
+          '<div class="fld"><b>Кто вы</b><div class="acc-roles">' + ['Методист', 'Учитель', 'Завуч'].map((x) => '<button type="button" data-accrole="' + x + '" aria-pressed="' + (x === accRole) + '">' + x + '</button>').join('') + '</div></div>' +
+          '<label class="fld"><b>Школа <small>(необязательно)</small></b><input class="inp" id="acc-school" maxlength="80" placeholder="Школа-лицей № 1, Атырау"></label>' +
+          '<div class="acc-err" id="acc-err" role="alert"></div>' +
+          '<div class="tdlg-f"><button class="btn" type="button" data-accx>Отмена</button><button class="btn dark" type="submit">Зарегистрироваться</button></div>' +
+          '<p class="acc-note">Без пароля: данные хранятся только в этом браузере и никуда не отправляются.</p></form>';
+        setTimeout(() => { const i = $('acc-name'); if (i) i.focus(); }, 60);
+        return;
+      }
+      box.innerHTML = '<div class="tdlg-h"><h2 id="accdlg-h">Профиль</h2><button class="qbtn" type="button" data-accx aria-label="Закрыть">✕</button></div>' +
+        '<div class="acc-p"><span class="acc-av">' + esc(u.name.trim()[0].toUpperCase()) + '</span><div><b>' + esc(u.name) + '</b><small>' + esc(u.role) + (u.school ? ' · ' + esc(u.school) : '') + '</small><small>' + esc(u.email) + '</small></div></div>' +
+        '<div class="acc-ktp">' + (u.ktp ? '<b>Последний КТП: ' + esc(u.ktp) + '</b><small>загружен ' + esc(u.ktpAt || '') + '</small>' : '<b>КТП ещё не загружен</b><small>Загрузите свой файл .xlsx или .csv, или скачайте пример</small>') + '</div>' +
+        '<div class="acc-acts"><button class="btn dark" type="button" data-accktp>Загрузить КТП</button><button class="btn" type="button" data-accdemo>Скачать пример КТП</button></div>' +
+        '<div class="tdlg-f"><button class="btn" type="button" data-accout>Выйти</button><button class="btn dark" type="button" data-accx>Готово</button></div>';
+    };
+    const accOpen = (after) => {
+      accAfter = after || null; accRender(); const dlg = $('accdlg'); if (!dlg.open) dlg.showModal();
+      dlg.querySelector('.tdlg-in').animate([{ opacity: 0, transform: 'translateY(18px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
+    };
+    const accClose = () => { const dlg = $('accdlg'); if (dlg.open) dlg.close(); };
+    // случайный пример КТП: темы выбранного класса из базы целей, часы и порядок случайные, по четвертям, с датами
+    const ktpRandomFile = async () => {
+      await loadGoalsOnce();
+      const grades = [...new Set(state.goals.map((g) => gradeOf(g.goal_code)))].filter(Boolean);
+      const gr = grades[Math.floor(Math.random() * grades.length)] || '5';
+      const pool = state.goals.filter((g) => gradeOf(g.goal_code) === gr).sort(() => Math.random() - .5).slice(0, 20);
+      pool.sort((a, b) => a.goal_code.localeCompare(b.goal_code, 'ru', { numeric: true }));
+      const lines = ['№;Тема урока;Цели обучения;Кол-во часов;Дата'];
+      const d = new Date(Date.UTC(new Date().getUTCMonth() >= 6 ? new Date().getUTCFullYear() : new Date().getUTCFullYear() - 1, 8, 2));
+      let n = 0;
+      pool.forEach((g, i) => {
+        if (i % 5 === 0) lines.push(['I', 'II', 'III', 'IV'][i / 5] + ' четверть');
+        const h = 1 + Math.floor(Math.random() * 3), code = Math.random() < .3 ? g.goal_code : '';
+        for (let k = 0; k < h; k++) {
+          lines.push([++n, g.title, code, 1, String(d.getUTCDate()).padStart(2, '0') + '.' + String(d.getUTCMonth() + 1).padStart(2, '0') + '.' + d.getUTCFullYear()].join(';'));
+          do d.setUTCDate(d.getUTCDate() + 2); while (d.getUTCDay() === 0 || d.getUTCDay() === 6);
+        }
+      });
+      lines.push('Итоговое повторение;;;2');
+      return new File(['\ufeff' + lines.join('\n')], 'Пример КТП — математика, ' + gr + ' класс.csv', { type: 'text/csv' });
+    };
+    const ktpPick = () => { if (accGet()) fileIn.click(); else accOpen(() => fileIn.click()); };
+    $('acc-btn').addEventListener('click', () => accOpen());
+    $('accdlg').addEventListener('click', async (e) => {
+      if (e.target === $('accdlg') || e.target.closest('[data-accx]')) { accClose(); return; }
+      const rb = e.target.closest('[data-accrole]');
+      if (rb) { accRole = rb.dataset.accrole; $('acc-in').querySelectorAll('[data-accrole]').forEach((x) => x.setAttribute('aria-pressed', x === rb)); return; }
+      if (e.target.closest('[data-accout]')) { accSet(null); accRender(); return; }
+      if (e.target.closest('[data-accktp]')) { accClose(); fileIn.click(); return; }
+      if (e.target.closest('[data-accdemo]')) { const f = await ktpRandomFile(); download(f, f.name, document.body); }
+    });
+    $('accdlg').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = $('acc-name').value.trim().replace(/\s+/g, ' '), email = $('acc-mail').value.trim(), school = $('acc-school').value.trim();
+      const err = name.length < 2 ? 'Введите имя' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? 'Проверьте email' : '';
+      if (err) { $('acc-err').textContent = err; return; }
+      accSet({ name, email, school, role: accRole, at: new Date().toISOString() });
+      const after = accAfter; accAfter = null; accClose();
+      if (after) after(); else { accOpen(); }
+    });
+    accPaint();
     document.addEventListener('click', (e) => {
-      if (e.target.closest('[data-ktpup]')) { fileIn.click(); return; }
+      if (e.target.closest('[data-ktpup]')) { ktpPick(); return; }
       if (e.target.closest('[data-ktpdemo]')) { upLoad(ktpDemoFile()); return; }
       if (!UP.on || !e.target.closest('#v-build')) return;
       const b = e.target.closest('button'); if (!b || b.disabled) return;
