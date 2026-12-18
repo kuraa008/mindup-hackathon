@@ -58,11 +58,19 @@ def connect():
     return psycopg.connect(url, row_factory=dict_row)
 
 
+_ENSURED = False  # DDL и посев выполняются один раз на процесс (на Vercel это экономит запросы)
+
+
 def ensure(conn):
+    global _ENSURED
+    if _ENSURED:
+        return
     for q in DDL:
         conn.execute(q)
     if conn.execute("SELECT count(*) AS n FROM teachers").fetchone()["n"] == 0:
         seed(conn)
+    conn.commit()  # флаг ставим только после успешного коммита
+    _ENSURED = True
 
 
 def seed(conn):
@@ -314,7 +322,16 @@ def build_xlsx(conn, teacher_id=None) -> bytes:
     wh["A1"] = "Часы повторения по темам и неделям"; wh["A1"].font = FA(bold=True, size=14)
     header(wh, 3, ["Код цели", "Тема", 1, 2, 3, 4, "Стало (часов)", "Было (базовый план)", "Изменение"])
     base = {"5.1.1.1": 2, "5.1.2.16": 1, "5.1.2.20": 2, "5.2.1.3": 1}
-    codes = list(base)
+    present = {l["goal_code"] for l in data["lessons"] if l["kind"] == "review" and l["goal_code"]
+               and (teacher_id is None or l["teacher_id"] == teacher_id)}
+    def _key(c):
+        try:
+            return [int(x) for x in c.split(".")]
+        except ValueError:
+            return [10 ** 6]
+    codes = sorted(set(base) | present, key=lambda c: (_key(c), c))
+    first, last = 4, 4 + len(codes) - 1
+    tot = last + 1
     for r, code in enumerate(codes, start=4):
         wh.cell(row=r, column=1, value=code).font = FA()
         wh.cell(row=r, column=2, value=tt.get(code, code)).font = FA()
@@ -322,17 +339,17 @@ def build_xlsx(conn, teacher_id=None) -> bytes:
             col = "CDEF"[k]
             wh.cell(row=r, column=3 + k, value=f'=COUNTIFS(Занятия!$H$2:$H$500,$A{r},Занятия!$I$2:$I$500,"повторение",Занятия!$J$2:$J$500,{col}$3)')
         wh.cell(row=r, column=7, value=f"=SUM(C{r}:F{r})")
-        c = wh.cell(row=r, column=8, value=base[code] * len(scope)); c.font = FA(color="0000FF")
+        c = wh.cell(row=r, column=8, value=base.get(code, 0) * len(scope)); c.font = FA(color="0000FF")
         wh.cell(row=r, column=9, value=f"=G{r}-H{r}")
         for col in range(1, 10):
             cc = wh.cell(row=r, column=col); cc.border = border
             if col >= 3: cc.alignment = Alignment(horizontal="center"); cc.font = FA(bold=(col == 7), color="0000FF" if col == 8 else "000000")
         wh.cell(row=r, column=9).number_format = "+0;-0;0"
-    wh["A8"] = "Итого"; wh["A8"].font = FA(bold=True)
+    wh[f"A{tot}"] = "Итого"; wh[f"A{tot}"].font = FA(bold=True)
     for col in "CDEFGHI":
-        c = wh[f"{col}8"]; c.value = f"=SUM({col}4:{col}7)"; c.font = FA(bold=True); c.fill = soft; c.alignment = Alignment(horizontal="center"); c.border = border
-    wh["I8"].number_format = "+0;-0;0"
-    wh["A10"] = f"Было = базовый план (2/1/2/1 ч) × число учителей в выгрузке ({len(scope)}). Источник базового плана: data/goals.csv."; wh["A10"].font = FA(size=9, color="6F6A7E")
+        c = wh[f"{col}{tot}"]; c.value = f"=SUM({col}{first}:{col}{last})"; c.font = FA(bold=True); c.fill = soft; c.alignment = Alignment(horizontal="center"); c.border = border
+    wh[f"I{tot}"].number_format = "+0;-0;0"
+    wh[f"A{tot + 2}"] = f"Было = базовый план (2/1/2/1 ч) × число учителей в выгрузке ({len(scope)}); у тем вне базового плана «было» = 0. Источник базового плана: data/goals.csv."; wh[f"A{tot + 2}"].font = FA(size=9, color="6F6A7E")
     for col, w in zip("ABCDEFGHI", (12, 36, 9, 9, 9, 9, 16, 20, 12)): wh.column_dimensions[col].width = w
 
     # 4. История изменений

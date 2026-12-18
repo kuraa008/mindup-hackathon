@@ -17,6 +17,18 @@ DDL = """CREATE TABLE IF NOT EXISTS year_changes(id serial PRIMARY KEY, teacher_
           created_at timestamptz DEFAULT now(), before jsonb, after jsonb)"""
 
 
+_DDL_DONE = False  # DDL выполняется один раз на процесс
+
+
+def _ensure_ddl(conn):
+    global _DDL_DONE
+    if _DDL_DONE:
+        return
+    conn.execute(DDL)
+    conn.commit()  # флаг ставим только после коммита
+    _DDL_DONE = True
+
+
 class BuildError(Exception):
     """Ошибка входных данных: API отвечает 400 с этим текстом."""
 
@@ -49,7 +61,7 @@ def _slots(conn, teacher_id, class_name):
 def topics(conn, teacher_id, class_name, goals):
     """goals: [{goal_code, title, mastery_share, n}] из /api/goals. Темы параллели класса со сложностью и часами сейчас."""
     name, grade = _teacher_class(conn, teacher_id, class_name)
-    conn.execute(DDL)
+    _ensure_ddl(conn)
     now = dict(conn.execute("""SELECT goal_code, count(*) FROM year_lessons WHERE teacher_id = %s AND class_name = %s
                                AND goal_code IS NOT NULL GROUP BY goal_code""", (teacher_id, class_name)).fetchall())
     total = len(_slots(conn, teacher_id, class_name))
@@ -124,7 +136,7 @@ def preview(conn, teacher_id, class_name, hours, order):
 
 def save(conn, teacher_id, class_name, hours, order):
     order, slots = _check(conn, teacher_id, class_name, hours, order)
-    conn.execute(DDL)
+    _ensure_ddl(conn)
     before = [[str(d), s, code, kind] for d, s, code, kind in conn.execute(
         "SELECT lesson_date, slot, goal_code, kind FROM year_lessons WHERE teacher_id = %s AND class_name = %s ORDER BY lesson_date, slot",
         (teacher_id, class_name))]
@@ -140,7 +152,7 @@ def save(conn, teacher_id, class_name, hours, order):
 
 def undo(conn, teacher_id, class_name):
     _teacher_class(conn, teacher_id, class_name)
-    conn.execute(DDL)
+    _ensure_ddl(conn)
     row = conn.execute("SELECT id, before FROM year_changes WHERE teacher_id = %s AND class_name = %s ORDER BY id DESC LIMIT 1",
                        (teacher_id, class_name)).fetchone()
     if not row:
