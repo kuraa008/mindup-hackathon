@@ -191,14 +191,30 @@ def set_plan(conn, hours: dict, teacher_id=None, reason=""):
         raise ScheduleError("Неизвестный код цели: " + ", ".join(bad))
     if any(not isinstance(v, int) or v < 0 or v > 12 for v in hours.values()):
         raise ScheduleError("Часы по теме должны быть целым числом от 0 до 12")
+    not5 = [g for g in hours if g.split(".")[0] != "5"]
+    if not5:
+        raise ScheduleError("В календарь 5 класса можно ставить только темы 5 класса, лишние коды: " + ", ".join(not5))
     scope = [t for t in teachers(conn) if teacher_id in (None, t["id"])]
     if not scope:
         raise ScheduleError("Учитель не найден")
+    # проверка всего плана ДО любой записи: объём сохраняется, у темы остаётся минимум MIN_KEEP
+    currents = {}
+    for t in scope:
+        allcur = {r["goal_code"]: r["n"] for r in conn.execute(
+            "SELECT goal_code, count(*) AS n FROM lessons WHERE teacher_id=%s AND kind='review' GROUP BY goal_code", (t["id"],))}
+        after = {**allcur, **hours}
+        before_sum, after_sum = sum(allcur.values()), sum(after.values())
+        if before_sum != after_sum:
+            raise ScheduleError(f"Общий объём часов повторения должен остаться {before_sum} ч, а в плане {after_sum} ч"
+                                f" ({t['name']})")
+        for g in hours:
+            if allcur.get(g, 0) > 0 and after[g] < MIN_KEEP:
+                raise ScheduleError(f"У темы «{tt[g]}» должно остаться не меньше {MIN_KEEP} ч повторения")
+        currents[t["id"]] = allcur
     results = []
     for t in scope:
         res = {"teacher_id": t["id"], "teacher": t["name"], "applied": 0, "changes": [], "error": None}
-        cur = {g: conn.execute("SELECT count(*) AS n FROM lessons WHERE teacher_id=%s AND kind='review' AND goal_code=%s",
-                               (t["id"], g)).fetchone()["n"] for g in hours}
+        cur = {g: currents[t["id"]].get(g, 0) for g in hours}
         removed, added = [], []
         for g, want in hours.items():
             for _ in range(max(0, cur[g] - want)):
@@ -212,8 +228,7 @@ def set_plan(conn, hours: dict, teacher_id=None, reason=""):
             for _ in range(max(0, want - cur[g])):
                 target = next((d for d in _workdays() if d not in busy), None)
                 if target is None:
-                    res["error"] = "В месяце не осталось свободных уроков: часть часов не добавлена"
-                    break
+                    raise ScheduleError("В месяце не осталось свободных уроков: план не применён")
                 new = conn.execute("INSERT INTO lessons(teacher_id, lesson_date, slot, class_name, goal_code, kind) "
                                    "VALUES (%s,%s,%s,%s,%s,'review') RETURNING id",
                                    (t["id"], target, t["slot"], t["class_name"], g)).fetchone()

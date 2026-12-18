@@ -9,9 +9,10 @@
       — каждый урок учебного года 2026/2027; kind: study / review / final, goal_code пуст у итогового повторения
 Классы: A — рус./издание A, B — рус./издание B, V — каз./издание A, G — каз./издание B (как в данных).
 Месячный календарь (teachers / lessons / schedule_changes) не трогаем.
-Запуск: python school_year.py   (пересоздаёт только эти 4 таблицы; темы и план часов — из Neon)
+Запуск: python school_year.py --yes   (пересоздаёт только эти 4 таблицы; темы и план часов — из Neon)
 """
 import os
+import sys
 
 from dotenv import load_dotenv
 
@@ -40,6 +41,10 @@ DDL = [
 
 
 def main():
+    if "--yes" not in sys.argv[1:]:
+        print("Скрипт пересоздаёт таблицы годового графика и удаляет все сохранённые методистами графики и историю отмены. "
+              "Запустите с флагом --yes, если вы уверены.")
+        sys.exit(1)
     df, g = load_data()
     goals = g[["goal_code", "title"]].to_dict("records")
     lessons = yearplan.all_lessons(goals, analytics.hours_plan(df, g)["after"])

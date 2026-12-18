@@ -6,12 +6,15 @@
 + recommendation — сколько часов перенести на трудную тему (0, если переносить не нужно)
 """
 import analytics
+import stats_ci
 
 HARD_BELOW = 0.50     # тема трудная, если порог освоили меньше 50%
 EASY_FROM = 0.80      # тема лёгкая, если освоили 80% и больше
 MAX_MOVE = 2          # переносим не больше 2 часов за раз
 MIN_KEEP = 1          # у темы-донора остаётся минимум 1 час
 SAME_DIFF = 2.0       # разница прироста меньше 2 баллов = «примерно одинаково»
+# + разница должна быть значимой: 95% доверительный интервал B − A не содержит 0 (см. stats_ci.py)
+ONE_CLASS_NOTE = "издание совпадает с классом: разница может объясняться учителем или классом"
 
 
 def _level(share: float) -> str:
@@ -36,6 +39,7 @@ def _verdict(a: float, b: float) -> dict:
 def matrix(df, goals) -> list:
     rows = []
     by_goal = dict(tuple(df.groupby("goal_code")))   # быстрее, чем фильтровать весь df для каждой темы
+    gstats = stats_ci.group_stats(df)
     for code, title in goals.set_index("goal_code")["title"].items():
         c = analytics.compare_editions(by_goal.get(code, df.iloc[0:0]), code)
         s = c.get("summary") or {}
@@ -45,9 +49,18 @@ def matrix(df, goals) -> list:
             continue
         reliable = any(not p["small_sample"] for p in c["pairs"])
         v = _verdict(s["A"]["mean_gain"], s["B"]["mean_gain"])
+        # 95% ДИ разницы B − A по ученикам; если он накрывает 0 — «примерно одинаково»
+        ci = stats_ci.gain_diff_ci(gstats.loc[code], [p["language"] for p in c["pairs"]])
+        if ci is None or not ci["significant"]:
+            v = {**v, "better": None, "text": "издания примерно одинаковы (разница в пределах случайности)"}
+        notes = [] if reliable else ["малая выборка — вывод предварительный"]
+        if all(len(p["A"]["classes"]) == 1 and len(p["B"]["classes"]) == 1 for p in c["pairs"]):
+            notes.append(ONE_CLASS_NOTE)
         rows.append({"goal_code": code, "title": title, "A": s["A"], "B": s["B"], **v,
                      "reliable": reliable,
-                     "note": "" if reliable else "малая выборка — вывод предварительный"})
+                     "ci_low": ci and ci["ci_low"], "ci_high": ci and ci["ci_high"],
+                     "significant": bool(ci and ci["significant"]),
+                     "note": "; ".join(notes)})
     return rows
 
 

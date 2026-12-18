@@ -12,7 +12,10 @@ import json
 import pandas as pd
 import psycopg
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Response
+from collections import deque
+
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -30,6 +33,57 @@ _cache = {"t": 0.0, "df": None, "goals": None}
 
 app = FastAPI(title="Data-Driven Curriculum")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+CONFLICT_MSG = "График только что изменился, обновите страницу и попробуйте ещё раз"
+
+# ---- простой лимит запросов по IP (скользящее окно, в памяти, без зависимостей).
+# На serverless (Vercel) счётчик свой у каждого инстанса, поэтому защита «по возможности».
+_RATE_HITS: dict[tuple[str, str], deque] = {}
+# (группа) -> (максимум запросов, окно в секундах)
+RATE_LIMITS = {"explain": (20, 3600), "write": (60, 600)}
+
+
+def _client_ip(request: Request) -> str:
+    fwd = request.headers.get("x-forwarded-for")
+    if fwd:
+        return fwd.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+def _rate_group(request: Request) -> Optional[str]:
+    if request.method != "POST":
+        return None
+    p = request.url.path
+    if p == "/api/explain":
+        return "explain"
+    if p.startswith("/api/schedule/") or p.startswith("/api/build/"):
+        return "write"
+    return None
+
+
+def rate_limited(ip: str, group: str, now: Optional[float] = None) -> bool:
+    """True, если запрос сверх лимита (и тогда он не засчитывается)."""
+    limit, window = RATE_LIMITS[group]
+    now = time.monotonic() if now is None else now
+    q = _RATE_HITS.setdefault((ip, group), deque())
+    while q and now - q[0] > window:
+        q.popleft()
+    if len(q) >= limit:
+        return True
+    q.append(now)
+    if len(_RATE_HITS) > 5000:   # чистим пустые очереди, чтобы память не росла
+        for k in [k for k, v in _RATE_HITS.items() if not v]:
+            del _RATE_HITS[k]
+    return False
+
+
+@app.middleware("http")
+async def rate_limit_mw(request: Request, call_next):
+    group = _rate_group(request)
+    if group and rate_limited(_client_ip(request), group):
+        return JSONResponse({"detail": "Слишком много запросов, попробуйте через минуту"}, status_code=429,
+                            headers={"Access-Control-Allow-Origin": "*"})   # middleware снаружи CORS: заголовок вручную
+    return await call_next(request)
 
 
 def load_data():
@@ -139,6 +193,8 @@ def _with_db(fn):
             return fn(conn)
     except schedule.ScheduleError as e:
         raise HTTPException(400, str(e))
+    except psycopg.errors.IntegrityError:   # двойной клик: параллельные записи; контекст соединения откатывает транзакцию
+        raise HTTPException(409, CONFLICT_MSG)
 
 
 @app.get("/api/teachers")
@@ -258,6 +314,8 @@ def _build_db(fn):
             return fn(conn)
     except builder.BuildError as e:
         raise HTTPException(400, str(e))
+    except psycopg.errors.IntegrityError:
+        raise HTTPException(409, CONFLICT_MSG)
 
 
 @app.get("/api/build/topics")
@@ -348,8 +406,34 @@ def _facts(body: ExplainIn) -> dict:
              "hours_recommendation": _only_review(recommend.recommendation(df, g)),
              "custom_topics": [t[:80] for t in body.custom_topics]}
     if body.mode == "schedule" and body.schedule:
-        facts["schedule_by_methodist"] = json.loads(json.dumps(body.schedule, ensure_ascii=False)[:4000])
+        facts["schedule_by_methodist"] = _shrink_schedule(body.schedule)
     return facts
+
+
+def _shrink_schedule(sched: dict, limit: int = 4000):
+    """Сокращает график до limit символов, всегда оставляя корректные данные (не режет JSON посередине)."""
+    def size(o):
+        return len(json.dumps(o, ensure_ascii=False))
+    if size(sched) <= limit:
+        return sched
+    # самый длинный список в словаре («rows» и т.п.): оставляем первые элементы, что влезают
+    key = max((k for k, v in sched.items() if isinstance(v, list)),
+              key=lambda k: len(sched[k]), default=None)
+    if key is not None:
+        total = len(sched[key])
+        base = {k: v for k, v in sched.items() if k != key}
+        base.update({"truncated": True, "total_" + key: total})
+        lo, hi = 0, total          # бинарный поиск числа элементов, которые влезают
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            if size({**base, key: sched[key][:mid]}) <= limit:
+                lo = mid
+            else:
+                hi = mid - 1
+        res = {**base, key: sched[key][:lo]}
+        if size(res) <= limit:
+            return res
+    return {"truncated": True, "text": json.dumps(sched, ensure_ascii=False)[:limit]}
 
 
 @app.post("/api/explain")
