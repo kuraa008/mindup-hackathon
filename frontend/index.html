@@ -679,7 +679,7 @@
     /* статус API — точка с подсказкой (текст доступен экранному диктору), шапка всегда в одну строку */
     .src { width: 40px; padding: 0; justify-content: center; cursor: help; }
     .src #src-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    @media (max-width: 1120px) {
+    @media (max-width: 1280px) {
       .nav .nl-long { display: none; } .nav .nl-short { display: inline; }
       .nav a { padding: 8px 13px; }
     }
@@ -1305,7 +1305,7 @@
   <header class="bar">
     <div class="wrap">
       <div class="brand"><span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 17.5 9.1 12l3.5 3.3L20 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.8 7H20v4.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <span>EduLens<small>Видно, где программа буксует · математика 5–11</small></span></div>
+        <span>EduLens</span></div>
       <nav class="nav" id="nav" aria-label="Разделы сайта"><i class="pill" aria-hidden="true"></i><a href="#/" data-nav="home">Главная</a><a href="#/topics" data-nav="topics">Мои темы</a><a href="#/analysis" data-nav="analysis">Сравнение</a><a href="#/schedule" data-nav="schedule" aria-label="Расписание учителей"><span class="nl-long">Расписание учителей</span><span class="nl-short" aria-hidden="true">Расписание</span></a><a href="#/build" data-nav="build" aria-label="Составить график"><span class="nl-long">Составить график</span><span class="nl-short" aria-hidden="true">Составить</span></a><a href="#/editor" data-nav="editor" aria-label="Редактор графика"><span class="nl-long">Редактор графика</span><span class="nl-short" aria-hidden="true">Редактор</span></a><a href="./schedule.html" data-nav="calendar" id="nav-cal" hidden>Календарь</a></nav>
       <div class="bar-r">
         <span class="src" id="src"><i></i><span id="src-t">Загружаем данные…</span></span>
@@ -3419,6 +3419,9 @@
     };
     window.addEventListener('hashchange', onRoute);
     window.addEventListener('resize', () => setNav(route.name || 'home', true));
+    // плашка меню пересчитывается, когда меняется ширина вкладок (загрузился шрифт, переключилась тема, сменился язык)
+    new ResizeObserver(() => setNav(route.name || 'home', true)).observe($('nav'));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setNav(route.name || 'home', true));
 
     // ---------- настройки: тема и положение панели (хранятся в браузере) ----------
     const PREF_KEY = 'edulens.prefs';
