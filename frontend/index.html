@@ -75,7 +75,7 @@
     #cg-who { margin-top: 14px; }
     .gs-nav .xbtn { width: 48px; height: 48px; font-size: 22px; }
     @media (max-width: 640px) { .gs-bar { grid-template-columns: 1fr 1fr; } .gs-t { grid-column: 1 / -1; order: 3; } .gs-nav { justify-content: flex-end; } }
-    /* ---------- сценарий защиты ---------- */
+    /* ---------- краткий экскурс ---------- */
     .hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 22px; }
     .hero-cta span { color: var(--muted); font-size: 14px; }
     .hero-cta .play { display: inline-block; width: 0; height: 0; margin-right: 10px; border-style: solid; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent #fff; }
@@ -95,9 +95,11 @@
     .tour-btns { display: flex; gap: 8px; margin-top: 12px; }
     .tour-btns .btn { min-height: 40px; padding: 0 14px; font-size: 14px; }
     .tour-btns .btn:last-child { margin-left: auto; }
+    .tour-card.left { right: auto; left: 24px; }
+    .tour-btns .btn:disabled { opacity: .45; cursor: default; }
     .tour-body { transition: opacity .25s ease; }
     .tour-body.swap { opacity: 0; }
-    @media (max-width: 640px) { .tour-card { right: 12px; bottom: 12px; padding: 16px; } .tour-card h3 { font-size: 17px; } }
+    @media (max-width: 759px) { .tour-card, .tour-card.left { left: 12px; right: 12px; bottom: 12px; width: auto; padding: 14px 16px 12px; } .tour-card h3 { font-size: 16px; } .tour-card p { font-size: 13px; line-height: 1.45; max-height: 30vh; overflow: auto; } .tour-checks { margin: 10px 0 8px; } }
     .rob { margin-top: 16px; }
     .rob-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
     .rob-h b { display: block; font-size: 18px; }
@@ -1110,7 +1112,7 @@
       <div>
         <h1 class="finding" id="finding">Считаем, где нужнее час повторения…</h1>
         <p class="lead" id="hero-lead">Трудные темы, сравнение изданий и план часов — по входной и итоговой диагностике.</p>
-        <div class="hero-cta"><button class="btn main" id="tour-btn" type="button"><i class="play" aria-hidden="true"></i>Сценарий защиты · 1 минута</button><span>цель 5.1.2.16 по трём пунктам кейса</span></div>
+        <div class="hero-cta"><button class="btn main" id="tour-btn" type="button"><i class="play" aria-hidden="true"></i>Краткий экскурс</button><span>все разделы и три пункта кейса за 2 минуты</span></div>
       </div>
       <div class="stage" id="stage"><div class="board"><div class="sk" style="height:260px"></div></div></div>
     </div>
@@ -1129,7 +1131,7 @@
 
     <section class="block" id="plan">
       <div class="head"><div><h2>План часов повторения: до и после</h2></div>
-        <div class="plan-btns"><button class="btn" id="replay" type="button">Показать перенос ещё раз</button><button class="btn dark" id="ktp-home" type="button">Скачать КТП с переносом (Excel)</button></div></div>
+        <div class="plan-btns"><button class="btn" id="replay" type="button">Показать перенос ещё раз</button></div></div>
       <div id="plan-body"><div class="sk" style="height:360px"></div></div>
     </section>
    </div>
@@ -3738,23 +3740,6 @@
       ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     };
     const ktpDownload = (d, cls) => download(ktpXlsx(d, cls), 'КТП ' + clsRu(cls) + ' — ' + d.teacher.name + ' ' + d.year.replace('/', '-') + '.xlsx', document.body);
-    // с главной: КТП первого 5 класса, где действует перенос часа
-    const ktpHome = async (btn) => {
-      btn.disabled = true; const t0 = btn.textContent; btn.textContent = 'Собираем КТП…';
-      try {
-        // ищем 5 класс, в расписании которого есть уроки повторения по плану часов (перенос виден в КТП)
-        const list = (await yrTeachers()).filter((x) => (x.classes || []).some((c) => String(c).startsWith('5')));
-        let pick = null, first = null;
-        for (const t of list) {
-          const d = await yrLoad(t.id), c5 = d.classes.filter((c) => c.grade === '5');
-          if (!first && c5.length) first = [d, c5[0].class];
-          const c = c5.find((x) => x.review > 0); if (c) { pick = [d, c.class]; break; }
-        }
-        if (!pick && !first) throw new Error('нет учителя 5 класса');
-        ktpDownload(...(pick || first));
-      } catch (e) { toast('Не удалось собрать КТП: расписание не загрузилось'); }
-      btn.disabled = false; btn.textContent = t0;
-    };
     // ---------- загрузить готовый КТП: разбираем файл в браузере, сопоставляем темы с целями, переносим часы по данным ----------
     // Файл никуда не отправляется: на сервер (ИИ) уходят только названия тем, которые не нашлись по коду и названию.
     const UP = { on: false, name: '', rows: null, cols: null, grade: '5', map: {}, how: {}, keys: [], move: 1, edit: {}, ai: '', busy: false, err: '' };
@@ -4042,109 +4027,168 @@
       bar.addEventListener('focusin', () => bar.classList.remove('away'));
     })();
 
-    // ---------- сценарий защиты: сайт сам проходит по пунктам кейса на цели 5.1.2.16 ----------
+    // ---------- краткий экскурс: сайт сам проходит по всем разделам и по трём пунктам кейса на цели 5.1.2.16 ----------
     // Все числа берутся из данных API (state), в тексте ничего не захардкожено.
-    const TOUR = { on: false, i: 0, el: null, ring: null, card: null, cur: null, raf: 0, bar: null, paused: false, timer: 0 };
-    const TOUR_MS = 11000;
+    const TOUR = { on: false, i: 0, el: null, ring: null, card: null, cur: null, raf: 0, bar: null, paused: false, timer: 0, side: 'r' };
+    const tourMs = (st) => Math.max(9000, Math.min(19000, (st.h.length + st.t.length) * 52));
     const tourSteps = () => {
-      const g = goalBy(FOCUS) || {}, c = state.compare[FOCUS] || {}, s = c.summary || {}, p = state.plan || {};
+      const g = goalBy(FOCUS) || {}, c = state.compare[FOCUS] || {}, s = c.summary || {}, p = state.plan || {}, goals = state.goals || [];
       const pairs = c.pairs || [], small = pairs.flatMap((x) => ['A', 'B'].filter((e) => x[e].small_sample).map((e) => clsRu(x[e].classes.join(', ')) + ' (n = ' + x[e].n + ')'));
       const w = s.A && s.B ? (s.B.mean_gain >= s.A.mean_gain ? 'B' : 'A') : 'B', l = w === 'B' ? 'A' : 'B';
       const rows = p.rows || [], frm = rows.find((r) => p.moved && r.goal_code === p.moved.from) || {}, to = rows.find((r) => p.moved && r.goal_code === p.moved.to) || {};
-      const ev = p.evidence || {};
+      const ev = p.evidence || {}, ci = edCI(FOCUS), low = goals.filter((x) => x.mastery_share < .5).length;
+      const nT = (YR.teachers || []).length, grades = [...new Set(goals.map((x) => gradeOf(x.goal_code)))].sort((a, b) => a - b);
+      const mh = (p.moved && p.moved.hours) || 1;
       return [
-        { hash: '#/', sel: '.hero', chip: 'Задача кейса: выявить трудные темы', ok: 0,
-          h: 'Самая трудная тема — «' + (g.title || FOCUS) + '»', t: 'Цель ' + FOCUS + ' типовой программы. Порог ' + THRESHOLD + ' баллов на итоговой диагностике достигли только ' + pct(g.mastery_share || 0) + ' учеников. Вывод виден сразу на главной.' },
-        { hash: '#/topic/' + FOCUS, sel: '#t-classes', wait: '#t-classes .crow', chip: 'Пункт 1 кейса ✓', ok: 1,
-          h: 'Доля освоивших и размер выборки', t: 'Результаты диагностики привязаны к коду цели ' + FOCUS + '. Освоили ' + pct(g.mastery_share || 0) + ' — ' + (g.mastered ?? Math.round((g.mastery_share || 0) * (g.n || 0))) + ' из ' + (g.n || '—') + ' учеников; по каждому классу — своя доля и n' + (small.length ? ', малые выборки помечены' : '') + '.' },
-        { hash: '#/topic/' + FOCUS, sel: '#t-ed', wait: '#t-compare .pair', chip: 'Пункт 2 кейса ✓', ok: 2,
+        { hash: '#/', sel: '#stage .board', wait: '#stage .board .verdict', chip: 'Что это', ok: 0,
+          h: 'EduLens — инструмент методиста',
+          t: 'Сайт читает входную и итоговую диагностику и показывает, где программа буксует: какие цели освоили хуже, какое издание учебника даёт больший прирост и куда перенести час повторения. Справа — главный вывод: «' + (to.title || g.title || FOCUS) + '» освоили ' + pct(to.mastery_share ?? g.mastery_share ?? 0) + ', поэтому ей +' + mh + ' ч.' },
+        { hash: '#/topics', sel: '#topics-list .tcard', wait: '#topics-list .tcard', chip: 'Раздел «Мои темы»', ok: 0,
+          h: 'Каждая цель обучения — карточка',
+          t: 'В данных ' + goals.length + ' целей ' + (grades.length ? grades[0] + '–' + grades[grades.length - 1] + ' классов' : '') + ', из них ' + low + ' освоили меньше половины учеников. На карточке — код цели, доля освоивших и n. Методист оставляет только свои темы; остальные — во «Всех темах», убранную тему можно вернуть.' },
+        { hash: '#/topic/' + FOCUS, sel: '#t-kpis', wait: '#t-kpis', chip: 'Пункт 1 кейса ✓', ok: 1,
+          h: 'Тема ' + FOCUS + ': освоили ' + pct(g.mastery_share || 0),
+          t: 'Результаты диагностики привязаны к коду цели. Порог — ' + THRESHOLD + ' баллов на итоговой диагностике; его достигли ' + (g.mastered ?? Math.round((g.mastery_share || 0) * (g.n || 0))) + ' из ' + (g.n || '—') + ' учеников. Это самая трудная тема 5 класса.' },
+        { hash: '#/topic/' + FOCUS, sel: '#t-classes .card', wait: '#t-classes .crow', chip: 'Пункт 1 кейса ✓', ok: 1,
+          h: 'По каждому классу — своя доля и n',
+          t: 'Видно, в каком классе тему освоили хуже. ' + (small.length ? 'Где учеников мало, стоит пометка «малая выборка»: такой вывод ненадёжен.' : 'Малых выборок по этой теме нет.') + ' Ниже — соседние цели того же подраздела: если трудны и они, повторять нужно весь подраздел.' },
+        { hash: '#/topic/' + FOCUS, sel: '#t-compare .pair', wait: '#t-compare .pair', chip: 'Пункт 2 кейса ✓', ok: 2,
           h: s[w] ? 'Издание ' + w + ': ' + sgn(s[w].mean_gain) + ' против ' + sgn(s[l].mean_gain) : 'Сравнение двух изданий',
-          t: 'Сравниваем только классы с одним языком обучения' + (pairs.length ? ' (' + pairs.map((x) => ({ ru: 'русский', kz: 'казахский' })[x.language] || x.language).join(' / ') + ') и близкими входными баллами (разница ' + pairs.map((x) => n1(x.pre_diff)).join(' и ') + ')' : '') + '. ' +
-            (s[w] ? 'Фактические часы: ' + w + ' — ' + hrs(s[w].hours) + ', ' + l + ' — ' + hrs(s[l].hours) + (lessHours(s[w], s[l]) ? ': больший прирост при меньшем числе часов' : '') + '. ' : '') +
-            (small.length ? 'Малая выборка отмечена: ' + small.join(', ') + '.' : 'Малых выборок нет.') },
-        { hash: '#plan', sel: '#plan', wait: '#plan .prow', chip: 'Пункт 3 кейса ✓', ok: 3,
-          h: 'Переносим ' + ((p.moved && p.moved.hours) || 1) + ' ч: «' + (frm.title || '') + '» → «' + (to.title || '') + '»',
-          t: 'Всего часов повторения было ' + (p.total_hours ?? '—') + ' и осталось ' + (p.total_hours ?? '—') + '. Час берём у темы, которую освоили ' + pct(frm.mastery_share || 0) + ', и отдаём теме, которую освоили ' + pct(to.mastery_share || 0) + '.' +
-            (ev.expected_extra_gain != null ? ' Ожидаем около ' + sgn(ev.expected_extra_gain) + ' балла (линейное допущение).' : '') + ' План до и после и обоснование — на экране.' },
-        { hash: '#plan', sel: '#plan .why', wait: '#plan .why', chip: 'Минимум прототипа выполнен', ok: 4, last: true,
-          h: 'Все три пункта кейса закрыты', t: '1 — доля освоивших и n по каждой цели. 2 — прирост по двум изданиям в сопоставимых классах, с часами и малыми выборками. 3 — перенос часа в пределах того же времени с обоснованием. Данные синтетические: выводы предварительные.' }
+          t: 'Сравниваем только сопоставимые классы: один язык обучения' + (pairs.length ? ' (' + pairs.map((x) => ({ ru: 'русский', kz: 'казахский' })[x.language] || x.language).join(' / ') + ') и близкие входные баллы (разница ' + pairs.map((x) => n1(x.pre_diff)).join(' и ') + ')' : '') + '. ' +
+            (s[w] ? 'Фактические часы: ' + w + ' — ' + hrs(s[w].hours) + ', ' + l + ' — ' + hrs(s[l].hours) + (lessHours(s[w], s[l]) ? ': больший прирост при меньшем числе часов. ' : '. ') : '') +
+            (small.length ? 'Малая выборка помечена: ' + small.join(', ') + '.' : 'Малых выборок нет.') },
+        { hash: '#/topic/' + FOCUS, sel: '#t-compare .say, #t-compare .rob', wait: '#t-compare .pair', chip: 'Пункт 2 кейса ✓', ok: 2,
+          h: 'Вывод проверяем на случайность',
+          t: (ci ? ci.text + '. ' : '') + 'Интервал 95 % показывает, насколько разница устойчива. Ниже — проверка без малых выборок: если вывод держится и без них, ему можно доверять больше. Данные синтетические, поэтому вывод предварительный.' },
+        { hash: '#/analysis', sel: '#an-grid', wait: '#an-grid .an-card', chip: 'Раздел «Сравнение»', ok: 2,
+          h: 'Сравнение нескольких тем рядом',
+          t: 'Темы ставятся рядом: доля освоивших, прирост по изданиям, часы. Кнопкой «+» добавляется сколько угодно тем. Итог можно выгрузить в Excel, Word или PDF и показать на методобъединении.' },
+        { hash: '#plan', sel: '#plan-body .card', wait: '#plan .prow', chip: 'Пункт 3 кейса ✓', ok: 3,
+          h: 'Переносим ' + mh + ' ч: «' + (frm.title || '') + '» → «' + (to.title || '') + '»',
+          t: 'Всего часов повторения было ' + (p.total_hours ?? '—') + ' и осталось ' + (p.total_hours ?? '—') + ': время не растёт. Час берём у темы, которую освоили ' + pct(frm.mastery_share || 0) + ', и отдаём теме, которую освоили ' + pct(to.mastery_share || 0) + '. План «до» и «после» — на экране.' },
+        { hash: '#plan', sel: '#plan .why', wait: '#plan .why', chip: 'Пункт 3 кейса ✓', ok: 3,
+          h: 'Обоснование переноса',
+          t: 'Почему именно эти темы — объяснено числами из данных.' + (ev.expected_extra_gain != null ? ' Ожидаем около ' + sgn(ev.expected_extra_gain) + ' балла (линейное допущение, не обещание).' : '') + ' Кнопка ИИ пересказывает обоснование простыми словами, но не придумывает новых чисел.' },
+        { hash: '#/schedule', sel: '#yr-grid', wait: '#yr-grid .yr-t', chip: 'Раздел «Расписание учителей»', ok: 3,
+          h: 'Годовой график каждого учителя',
+          t: (nT ? nT + ' учителей' : 'Учителя') + ' и их классы на учебный год: какие темы и когда, где уроки повторения. Можно добавить нового учителя — он заберёт выбранный класс у другого. Для каждого класса КТП выгружается в Excel.' },
+        { hash: '#/build', sel: '#cg-who', wait: '#cg-who', chip: 'Раздел «Составить график»', ok: 3,
+          h: 'Новый график за 5 шагов',
+          t: 'Учитель и класс → темы → сложность → часы → готовый график. Трудным темам по данным достаётся больше часов. Перед скачиванием часы можно поправить, а в Excel итоги считаются формулами.' },
+        { hash: '#/build', sel: '#v-build [data-ktpup]', wait: '#v-build [data-ktpup]', chip: 'Готовый КТП', ok: 3, last: true,
+          h: 'Готовый КТП учителя — подгоняем под данные',
+          t: 'Загружаете КТП в Excel: сайт находит коды целей для тем, переносит час повторения на тему, которую освоили хуже, подсвечивает изменения и объясняет их. Общее число часов не меняется. Все три пункта кейса закрыты.' }
       ];
     };
     const tourEl = () => {
       if (TOUR.card) return;
       TOUR.ring = document.createElement('div'); TOUR.ring.className = 'tour-ring'; TOUR.ring.setAttribute('aria-hidden', 'true');
-      TOUR.card = document.createElement('div'); TOUR.card.className = 'tour-card'; TOUR.card.setAttribute('role', 'dialog'); TOUR.card.setAttribute('aria-label', 'Сценарий защиты');
-      TOUR.card.innerHTML = '<div class="tour-top"><span class="tour-n"></span><button type="button" class="xbtn" data-t="x" aria-label="Закрыть сценарий">×</button></div>' +
+      TOUR.card = document.createElement('div'); TOUR.card.className = 'tour-card'; TOUR.card.setAttribute('role', 'dialog'); TOUR.card.setAttribute('aria-label', 'Краткий экскурс');
+      TOUR.card.innerHTML = '<div class="tour-top"><span class="tour-n"></span><button type="button" class="xbtn" data-t="x" aria-label="Закрыть экскурс">×</button></div>' +
         '<div class="tour-body" aria-live="polite"><span class="tour-chip"></span><h3></h3><p></p></div>' +
         '<div class="tour-checks"><span data-k="1">1 · доля и n</span><span data-k="2">2 · издания</span><span data-k="3">3 · перенос часов</span></div>' +
         '<div class="tour-bar"><i></i></div><div class="tour-btns"><button type="button" class="btn" data-t="prev">Назад</button><button type="button" class="btn" data-t="pause">Пауза</button><button type="button" class="btn dark" data-t="next">Дальше</button></div>';
       TOUR.card.addEventListener('click', (e) => {
-        const b = e.target.closest('[data-t]'); if (!b) return;
+        const b = e.target.closest('[data-t]'); if (!b || b.disabled) return;
         const k = b.dataset.t;
         if (k === 'x') tourStop();
         else if (k === 'prev') tourGo(TOUR.i - 1);
         else if (k === 'next') TOUR.i >= tourSteps().length - 1 ? tourStop() : tourGo(TOUR.i + 1);
         else if (k === 'pause') { TOUR.paused = !TOUR.paused; b.textContent = TOUR.paused ? 'Продолжить' : 'Пауза'; if (TOUR.bar) TOUR.paused ? TOUR.bar.pause() : TOUR.bar.play(); }
-        else if (k === 'again') tourGo(0);
       });
     };
-    // рамка плавно «перетекает» к нужному блоку и держится на нём при прокрутке
+    // карточка встаёт в тот нижний угол, где меньше закрывает выделенный блок
+    const tourSide = () => {
+      const t = TOUR.el, card = TOUR.card; if (!t || innerWidth < 760) return;
+      const r = t.getBoundingClientRect(), cw = card.offsetWidth + 24, ch = card.offsetHeight + 24, top = innerHeight - ch;
+      const over = (x0) => Math.max(0, Math.min(r.right, x0 + cw) - Math.max(r.left, x0)) * Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, top));
+      const side = over(innerWidth - cw) <= over(0) ? 'r' : 'l';
+      if (side !== TOUR.side) { TOUR.side = side; card.classList.toggle('left', side === 'l'); card.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 300 }); }
+    };
+    // рамка плавно «перетекает» к нужному блоку и держится на нём при прокрутке; на телефоне не уходит под карточку
     const tourFrame = () => {
       if (!TOUR.on) return;
       const t = TOUR.el;
-      if (t && t.isConnected) {
-        const r = t.getBoundingClientRect(), pad = 10;
-        const want = { x: r.left - pad, y: Math.max(r.top - pad, -20), w: r.width + pad * 2, h: Math.min(r.height + pad * 2, innerHeight + 40) };
+      if (t && t.isConnected && t.offsetParent !== null) {
+        const r = t.getBoundingClientRect(), pad = 8, nav = document.querySelector('header.bar'), navB = nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0;
+        const floor = innerWidth < 760 ? TOUR.card.getBoundingClientRect().top - 10 : innerHeight - 8;
+        const y0 = Math.max(r.top - pad, navB + 4), y1 = Math.min(r.bottom + pad, floor);
+        const want = { x: r.left - pad, y: y0, w: r.width + pad * 2, h: Math.max(0, y1 - y0) };
         if (!TOUR.cur) TOUR.cur = Object.assign({}, want);
-        const c = TOUR.cur, k = .18;
+        const c = TOUR.cur, k = .2;
         c.x += (want.x - c.x) * k; c.y += (want.y - c.y) * k; c.w += (want.w - c.w) * k; c.h += (want.h - c.h) * k;
-        Object.assign(TOUR.ring.style, { transform: 'translate(' + c.x + 'px,' + c.y + 'px)', width: c.w + 'px', height: c.h + 'px', opacity: 1 });
+        Object.assign(TOUR.ring.style, { transform: 'translate(' + c.x + 'px,' + c.y + 'px)', width: c.w + 'px', height: c.h + 'px', opacity: want.h > 20 ? 1 : 0 });
       } else TOUR.ring.style.opacity = 0;
       TOUR.raf = requestAnimationFrame(tourFrame);
     };
-    const waitFor = (sel, ms = 5000) => new Promise((res) => {
+    const waitFor = (sel, ms = 6000) => new Promise((res) => {
       const t0 = performance.now();
-      const tick = () => { const el = document.querySelector(sel); if (el || performance.now() - t0 > ms) res(el); else setTimeout(tick, 80); };
+      const tick = () => { const el = [...document.querySelectorAll(sel)].find((x) => x.offsetParent !== null && !x.closest('.leaving')); if (el || performance.now() - t0 > ms) res(el || null); else setTimeout(tick, 80); };
       tick();
     });
-    const tourGo = async (i) => {
-      const steps = tourSteps();
-      i = Math.max(0, Math.min(steps.length - 1, i));
-      TOUR.i = i; clearTimeout(TOUR.timer); if (TOUR.bar) TOUR.bar.cancel();
-      const st = steps[i], card = TOUR.card, body = card.querySelector('.tour-body');
-      body.classList.add('swap');
-      if (location.hash !== st.hash) location.hash = st.hash;
-      const el = await waitFor(st.wait || st.sel);
-      if (!TOUR.on || TOUR.i !== i) return;
-      const target = document.querySelector(st.sel) || el;
-      TOUR.el = target;
-      if (target) {
-        const r = target.getBoundingClientRect(), tall = r.height > innerHeight * .62;
-        target.scrollIntoView({ behavior: 'smooth', block: tall ? 'start' : 'center' });
-      }
-      card.querySelector('.tour-n').textContent = 'Шаг ' + (i + 1) + ' из ' + steps.length;
-      const chip = card.querySelector('.tour-chip'); chip.textContent = st.chip; chip.classList.toggle('ok', st.ok > 0);
-      card.querySelector('h3').textContent = st.h; card.querySelector('p').textContent = st.t;
-      card.querySelectorAll('.tour-checks span').forEach((x) => x.classList.toggle('on', +x.dataset.k <= st.ok));
-      card.querySelector('[data-t="prev"]').disabled = i === 0;
-      const nx = card.querySelector('[data-t="next"]'); nx.textContent = st.last ? 'Готово' : 'Дальше';
-      const pz = card.querySelector('[data-t="pause"]'); pz.hidden = !!st.last;
-      body.classList.remove('swap');
-      if (!st.last) {
-        TOUR.bar = card.querySelector('.tour-bar i').animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: TOUR_MS, fill: 'forwards' });
-        if (TOUR.paused) TOUR.bar.pause();
-        TOUR.bar.onfinish = () => { if (TOUR.on && TOUR.i === i) tourGo(i + 1); };
-      } else card.querySelector('.tour-bar i').style.transform = 'scaleX(1)';
+    const tourShow = (n, chip, ok, h, t) => {
+      const card = TOUR.card;
+      card.querySelector('.tour-n').textContent = n;
+      const c = card.querySelector('.tour-chip'); c.textContent = chip; c.classList.toggle('ok', ok > 0 && /✓/.test(chip));
+      card.querySelector('h3').textContent = h; card.querySelector('p').textContent = t;
+      card.querySelectorAll('.tour-checks span').forEach((x) => x.classList.toggle('on', +x.dataset.k <= ok));
     };
-    const tourStart = () => {
-      if (!state.goals || !state.plan) return;
+    const tourGo = async (i) => {
+      let steps = tourSteps();
+      i = Math.max(0, Math.min(steps.length - 1, i));
+      TOUR.i = i; clearTimeout(TOUR.timer); if (TOUR.bar) { TOUR.bar.cancel(); TOUR.bar = null; }
+      const card = TOUR.card, body = card.querySelector('.tour-body');
+      card.querySelectorAll('.tour-btns button').forEach((b) => { b.disabled = true; });
+      body.classList.add('swap');
+      const want = steps[i];
+      if (location.hash !== want.hash && !(want.hash === '#/' && (location.hash === '' || location.hash === '#'))) location.hash = want.hash;
+      await new Promise((r) => setTimeout(r, 380));   // даём странице въехать
+      const el = await waitFor(want.wait || want.sel);
+      if (!TOUR.on || TOUR.i !== i) return;
+      if (want.hash.startsWith('#/topic/')) await waitFor('#t-compare .pair', 4000);   // данные изданий — для текста шага
+      if (!TOUR.on || TOUR.i !== i) return;
+      steps = tourSteps(); const st = steps[i];
+      const target = [...document.querySelectorAll(st.sel)].find((x) => x.offsetParent !== null) || el;
+      TOUR.el = target; TOUR.cur = TOUR.cur || null;
+      tourShow('Краткий экскурс · ' + (i + 1) + ' из ' + steps.length, st.chip, st.ok, st.h, st.t);
+      card.querySelector('[data-t="prev"]').disabled = i === 0;
+      card.querySelector('[data-t="next"]').disabled = false;
+      const pz = card.querySelector('[data-t="pause"]'); pz.disabled = false; pz.hidden = !!st.last;
+      card.querySelector('[data-t="next"]').textContent = st.last ? 'Готово' : 'Дальше';
+      body.classList.remove('swap');
+      if (target) {
+        const nav = document.querySelector('header.bar'), navB = nav && getComputedStyle(nav).position !== 'static' ? Math.max(0, nav.getBoundingClientRect().bottom) : 0;
+        const r = target.getBoundingClientRect(), room = innerHeight - navB - (innerWidth < 760 ? card.offsetHeight + 30 : 20);
+        const y = r.height > room ? r.top + scrollY - navB - 14 : r.top + scrollY - navB - Math.max(14, (room - r.height) / 2);
+        scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        setTimeout(tourSide, 450);
+      }
+      if (!st.last) {
+        TOUR.bar = card.querySelector('.tour-bar i').animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: tourMs(st), fill: 'forwards' });
+        if (TOUR.paused) TOUR.bar.pause();
+        const bar = TOUR.bar; bar.onfinish = () => { if (TOUR.on && TOUR.i === i && TOUR.bar === bar) tourGo(i + 1); };
+      } else card.querySelector('.tour-bar i').animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(1)' }], { duration: 1, fill: 'forwards' });
+    };
+    const tourStart = async () => {
+      if (TOUR.on) return;
       tourEl();
-      TOUR.on = true; TOUR.paused = false; TOUR.cur = null;
+      TOUR.on = true; TOUR.paused = false; TOUR.cur = null; TOUR.el = null; TOUR.i = 0;
+      TOUR.card.getAnimations().forEach((a) => a.cancel()); TOUR.ring.getAnimations().forEach((a) => a.cancel());
       document.body.append(TOUR.ring, TOUR.card);
       TOUR.card.querySelector('[data-t="pause"]').textContent = 'Пауза';
+      TOUR.card.querySelectorAll('.tour-btns button').forEach((b) => { b.disabled = true; });
       TOUR.card.animate([{ opacity: 0, transform: 'translateY(20px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
       TOUR.ring.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400 });
       cancelAnimationFrame(TOUR.raf); TOUR.raf = requestAnimationFrame(tourFrame);
+      // кнопку нажали до загрузки данных — не молчим, а ждём их
+      if (!state.goals || !state.plan) {
+        tourShow('Краткий экскурс', 'Загружаем данные…', 0, 'Секунду', 'Подтягиваем результаты диагностики, чтобы рассказать на живых числах.');
+        const t0 = performance.now();
+        while (TOUR.on && (!state.goals || !state.plan) && performance.now() - t0 < 15000) await new Promise((r) => setTimeout(r, 150));
+        if (!TOUR.on) return;
+        if (!state.goals || !state.plan) { tourStop(); toast('Данные не загрузились — проверьте интернет'); return; }
+      }
+      yrTeachers().catch(() => {});
       tourGo(0);
     };
     const tourStop = () => {
@@ -4157,13 +4201,14 @@
       setTimeout(() => { if (TOUR.on) return; [ring, card].forEach((x) => { x.remove(); x.getAnimations().forEach((a) => a.cancel()); }); }, 320);
     };
     $('tour-btn').addEventListener('click', tourStart);
-    $('ktp-home').addEventListener('click', (e) => ktpHome(e.currentTarget));
     document.addEventListener('keydown', (e) => {
       if (!TOUR.on) return;
       if (e.key === 'Escape') tourStop();
-      if (e.key === 'ArrowRight') TOUR.card.querySelector('[data-t="next"]').click();
-      if (e.key === 'ArrowLeft' && TOUR.i > 0) tourGo(TOUR.i - 1);
+      const nx = TOUR.card.querySelector('[data-t="next"]');
+      if (e.key === 'ArrowRight' && !nx.disabled) nx.click();
+      if (e.key === 'ArrowLeft' && TOUR.i > 0 && !nx.disabled) tourGo(TOUR.i - 1);
     });
+    addEventListener('resize', () => { if (TOUR.on) tourSide(); });
 
     // ---------- старт ----------
     const loadAll = async () => {
