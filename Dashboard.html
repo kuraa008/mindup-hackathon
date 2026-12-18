@@ -349,6 +349,8 @@
     .why p { margin: 0; }
     #why-text { transition: opacity .25s ease; }
     #why-text.swap { opacity: 0; }
+    .tcaret { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -.18em; border-radius: 1px; background: var(--violet); animation: caret 1s steps(1) infinite; }
+    @keyframes caret { 50% { opacity: 0; } }
     .ai-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
     .ai-tag { padding: 4px 10px; border-radius: 9px; background: var(--bg); color: var(--muted); font-size: 13px; font-weight: 700; }
     .ai-tag.ai { background: var(--violet-soft); color: var(--violet); }
@@ -1218,21 +1220,55 @@
       const h1 = box.offsetHeight;
       if (h0 !== h1) box.animate([{ height: h0 + 'px', overflow: 'hidden' }, { height: h1 + 'px', overflow: 'hidden' }], { duration: 450, easing: 'cubic-bezier(.16,1,.3,1)' });
     };
+    // «печатная машинка»: старый текст стирается с конца, новый печатается с мигающим курсором.
+    // Время считаем по часам, а не по кадрам — скорость одинаковая на любом компьютере.
+    let typeRun = 0;
+    const typeSwap = (el, text, done) => {
+      const run = ++typeRun, old = el.textContent;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { smoothText(el, text); if (done) done(); return; }
+      const tn = document.createTextNode(old), caret = document.createElement('span');
+      caret.className = 'tcaret'; caret.setAttribute('aria-hidden', 'true');
+      el.style.minHeight = el.offsetHeight + 'px'; // пока стираем, блок не схлопывается и страница не прыгает
+      el.textContent = ''; el.append(tn, caret); el.classList.add('typing'); el.setAttribute('aria-busy', 'true');
+      const tErase = Math.min(520, 160 + old.length * 1.2), tType = Math.min(2200, 300 + text.length * 7);
+      const t0 = performance.now();
+      const step = (now) => {
+        if (run !== typeRun) return;
+        const t = now - t0;
+        if (t < tErase) {
+          const k = t / tErase; tn.data = old.slice(0, Math.round(old.length * (1 - k * k)));
+        } else if (t < tErase + 160) {
+          tn.data = '';
+        } else {
+          const k = Math.min(1, (t - tErase - 160) / tType);
+          tn.data = text.slice(0, Math.round(text.length * (1 - Math.pow(1 - k, 1.6))));
+          if (k >= 1) {
+            el.textContent = text; el.classList.remove('typing'); el.removeAttribute('aria-busy');
+            const h0 = el.offsetHeight; el.style.minHeight = ''; const h1 = el.offsetHeight;
+            if (h1 < h0) el.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' });
+            if (done) done(); return;
+          }
+        }
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
     const explain = async () => {
       const btn = $('ai-btn'), out = $('why-text'), tag = $('ai-tag'), note = $('ai-note');
       const p = state.plan, goal = p.moved.to;
       btn.disabled = true;
       let c = state.compare[goal];
       if (!c) { try { c = state.compare[goal] = await fetchBoth('/api/compare?goal=' + encodeURIComponent(goal), 'compare_' + goal + '.json'); } catch (e) { c = null; } }
-      out.classList.add('swap');
-      setTimeout(() => {
-        smoothText(out, buildExplain(p, c));
-        out.classList.remove('swap');
-        tag.className = 'ai-tag ai'; tag.textContent = 'Подробно';
+      tag.className = 'ai-tag ai'; tag.textContent = 'Подробно'; note.textContent = ''; btn.textContent = 'Пишу…';
+      typeSwap(out, buildExplain(p, c), () => {
         note.textContent = 'Текст собран из чисел плана и сравнения изданий, ничего не придумано.' + (c ? '' : ' Сравнение изданий сейчас не загрузилось.');
+        fadeIn(note);
         btn.disabled = false; btn.textContent = 'Коротко';
-        btn.onclick = () => { smoothText(out, tidyReason(p.reason, p.rows)); tag.className = 'ai-tag'; tag.textContent = 'Кратко'; note.textContent = ''; btn.textContent = 'Объяснить подробнее'; btn.onclick = explain; };
-      }, 250);
+        btn.onclick = () => {
+          btn.disabled = true; btn.textContent = 'Пишу…'; tag.className = 'ai-tag'; tag.textContent = 'Кратко'; note.textContent = '';
+          typeSwap(out, tidyReason(p.reason, p.rows), () => { btn.disabled = false; btn.textContent = 'Объяснить подробнее'; btn.onclick = explain; });
+        };
+      });
     };
     // изменение часов в плане: синяя линия плавно растёт у трудной темы и укорачивается у темы-донора
     const flyHour = (delay = 300) => growLines($('plan-body'), delay);
