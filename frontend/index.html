@@ -980,6 +980,8 @@
     #v-build .page-h { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px; }
     #v-build .page-h h1 { width: 100%; }
     #v-build .page-h .lead { flex: 1 1 380px; margin: 0; }
+    .up-bs { display: flex; flex-wrap: wrap; gap: 10px; }
+    .up-demo { border-style: dashed; border-color: var(--violet); color: var(--violet); }
     .btn[data-ktpup] { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
     .btn[data-ktpup] svg { flex: none; }
     .up-kpis { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
@@ -2792,7 +2794,7 @@
       const v = $('v-build');
       if (UP.on) { upRender(true); return; }
       if (!CG.step) { CG.step = 1; CG.max = Math.max(CG.max, 1); }
-      v.innerHTML = '<div class="page-h"><h1>Составить график</h1><p class="lead">' + (CG.teacher && CG.cls ? esc(CG.teacher.name) + ' · класс ' + esc(clsRu(CG.cls)) + (CG.info ? ' · ' + esc(lessonsW(CG.info.total_lessons)) + ' в расписании за год' : '') : 'Составить годовой график по шагам: учитель и класс, темы, сложность, часы.') + '</p><button class="btn up-open" type="button" data-ktpup>' + UPICO + 'Загрузить готовый КТП</button></div>' +
+      v.innerHTML = '<div class="page-h"><h1>Составить график</h1><p class="lead">' + (CG.teacher && CG.cls ? esc(CG.teacher.name) + ' · класс ' + esc(clsRu(CG.cls)) + (CG.info ? ' · ' + esc(lessonsW(CG.info.total_lessons)) + ' в расписании за год' : '') : 'Составить годовой график по шагам: учитель и класс, темы, сложность, часы.') + '</p><div class="up-bs"><button class="btn up-open" type="button" data-ktpup>' + UPICO + 'Загрузить готовый КТП</button><button class="btn up-demo" type="button" data-ktpdemo>Попробовать на примере</button></div></div>' +
         '<ol class="cg-steps" aria-label="Шаги">' + CG_STEPS.map((t, k) => '<li><button type="button" data-cgstep="' + (k + 1) + '"' + (k + 1 === CG.step ? ' aria-current="step"' : '') +
           (k + 1 < CG.step ? ' class="done"' : '') + (k + 1 <= Math.max(CG.max, CG.step + 1) && cgCanGo(k + 1) ? '' : ' disabled') + '>' + t + '</button></li>').join('') + '</ol>' +
         '<div id="cg-body"></div>';
@@ -3976,7 +3978,7 @@
     const HOW = { code: ['по коду', 'ok'], name: ['по названию', 'ok'], ai: ['ИИ', 'ai'], manual: ['вручную', 'ok'] };
     const upHTML = () => {
       if (UP.busy) return '<div class="page-h"><h1>Готовый КТП</h1><p class="lead">Читаем «' + esc(UP.name) + '»…</p></div><div class="sk" style="height:420px"></div>';
-      if (UP.err) return '<div class="page-h"><h1>Готовый КТП</h1><p class="lead">' + esc(UP.name) + '</p></div><div class="card up-err"><b>Файл не разобрали.</b><p>' + esc(UP.err) + '</p><div class="row"><button class="btn dark" type="button" data-ktpup>Выбрать другой файл</button><button class="btn" type="button" data-upx>Закрыть</button></div></div>';
+      if (UP.err) return '<div class="page-h"><h1>Готовый КТП</h1><p class="lead">' + esc(UP.name) + '</p></div><div class="card up-err"><b>Файл не разобрали.</b><p>' + esc(UP.err) + '</p><div class="row"><button class="btn dark" type="button" data-ktpup>Выбрать другой файл</button><button class="btn" type="button" data-ktpdemo>Попробовать на примере</button><button class="btn" type="button" data-upx>Закрыть</button></div></div>';
       const { out, P, k } = upApply(), total = out.reduce((a, r) => a + r.h, 0), was = UP.rows.reduce((a, r) => a + r.h, 0);
       const found = UP.keys.filter((x) => UP.map[x]).length, grades = [...new Set((state.goals || []).map((g) => gradeOf(g.goal_code)))].sort((a, b) => a - b);
       const hBy = {}; UP.rows.forEach((r) => { const x = tKey(r.title); hBy[x] = (hBy[x] || 0) + r.h; });
@@ -3990,7 +3992,7 @@
           '<div class="up-ba">' + [[P.from, -k], [P.to, k]].map(([x, d]) => '<div><span>' + esc(x.g.title) + ' <small>освоили ' + esc(pct(x.g.mastery_share)) + '</small></span>' +
             '<div class="up-l"><em>было</em>' + bar(x.h, m) + '<b>' + x.h + ' ч</b></div><div class="up-l now"><em>станет</em>' + bar(x.h + d, m) + '<b>' + (x.h + d) + ' ч</b></div></div>').join('') + '</div></div>';
       } else moveH = '<p class="up-none">' + esc(P.why || '') + '</p>';
-      return '<div class="page-h"><h1>Готовый КТП</h1><p class="lead">«' + esc(UP.name) + '»: подгоняем под данные диагностики. Файл читается в браузере и никуда не отправляется.</p></div>' +
+      return '<div class="page-h"><h1>Готовый КТП</h1><p class="lead">«' + esc(UP.name) + '»: подгоняем под данные диагностики. ' + (/^Пример КТП/.test(UP.name) ? 'Это пример КТП учителя: темы записаны по-своему и почти без кодов целей — сайт сам находит коды. Свой файл — кнопкой «Свой файл».' : 'Файл читается в браузере и никуда не отправляется.') + '</p></div>' +
         '<div class="up-kpis"><span>Строк: <b>' + UP.rows.length + '</b></span><span>Часов: <b>' + was + '</b></span><span>Тем нашли в данных: <b>' + found + ' из ' + UP.keys.length + '</b></span>' +
           '<label class="up-gr">Класс <select class="sel" id="up-grade">' + grades.map((g) => '<option' + (g === UP.grade ? ' selected' : '') + '>' + g + '</option>').join('') + '</select></label></div>' +
         (UP.ai ? '<p class="up-ai">' + esc(UP.ai) + '</p>' : '') +
@@ -3998,7 +4000,7 @@
           UP.keys.map((x) => { const r0 = UP.rows.find((r) => tKey(r.title) === x), g = goalBy(UP.map[x]), hw = HOW[UP.how[x]]; return '<tr' + (UP.map[x] ? '' : ' class="miss"') + '><td>' + esc(r0.title.replace(/^повторение[.:]\s*/i, '')) + '</td><td class="n">' + hBy[x] + ' ч</td><td>' + sel(x) + '</td><td class="n">' + (g ? '<b' + (g.mastery_share < .5 ? ' class="low"' : '') + '>' + esc(pct(g.mastery_share)) + '</b>' : '—') + '</td><td>' + (hw ? '<span class="up-how ' + hw[1] + '">' + hw[0] + '</span>' : '<span class="up-how no">не нашли</span>') + '</td></tr>'; }).join('') +
         '</tbody></table></div></section>' +
         '<section class="card up-c"><h2>2. Что меняем по данным</h2>' + moveH + '</section>' +
-        '<section class="card up-c"><div class="up-h3"><h2>3. КТП после правки</h2><div class="up-dl"><button class="btn dark" type="button" data-updl>Скачать КТП (Excel)</button><button class="btn" type="button" data-ktpup>Другой файл</button><button class="btn" type="button" data-upx>Закрыть</button></div></div>' +
+        '<section class="card up-c"><div class="up-h3"><h2>3. КТП после правки</h2><div class="up-dl"><button class="btn dark" type="button" data-updl>Скачать КТП (Excel)</button><button class="btn" type="button" data-ktpup>Свой файл</button>' + (/^Пример КТП/.test(UP.name) ? '' : '<button class="btn" type="button" data-ktpdemo>Пример</button>') + '<button class="btn" type="button" data-upx>Закрыть</button></div></div>' +
           '<p class="sub">Часы можно поменять прямо здесь — итоги пересчитаются. В скачанном Excel итоги тоже считаются формулами. Изменённые строки подсвечены.</p>' +
           '<div class="up-tw tall"><table class="cg-tt up-t"><thead><tr><th class="n">№</th><th>Дата</th><th>Тема урока</th><th>Вид</th><th class="n">Часы</th><th>Примечание</th></tr></thead><tbody>' +
           out.map((r, i) => '<tr' + (r.hl ? ' class="hl"' : '') + '><td class="n">' + r.n + '</td><td>' + esc(r.date) + '</td><td><b>' + esc(r.title) + '</b>' + (r.code !== '—' ? ' <code class="muted">' + esc(r.code) + '</code>' : '') + '</td><td>' + esc(r.kind) + '</td><td class="n"><input class="up-h" type="number" min="0" max="40" value="' + r.h + '" data-uph="' + i + '" aria-label="Часы, строка ' + r.n + '"></td><td class="muted">' + esc(r.note) + '</td></tr>').join('') +
@@ -4030,10 +4032,28 @@
     };
     const loadGoalsOnce = async () => { if (!state.goals) { const g = await fetchBoth('/api/goals', 'goals.json'); state.goals = Array.isArray(g) ? g : g.goals; } };
     const ktpUpName = () => 'КТП после правки — ' + UP.name.replace(/\.(xlsx|csv|txt)$/i, '') + '.xlsx';
+    // пример КТП учителя 5 класса для показа: темы записаны «как у учителя» (без кодов, сокращения), коды есть только у двух тем
+    const KTP_DEMO = [['I четверть'], ['Натуральные числа и шкалы', 4, '5.1.1.1'], ['Округление чисел', 2], ['Порядок выполнения действий', 3], ['Степень числа', 2, '5.1.1.10'], ['Контрольная работа №1', 1],
+      ['II четверть'], ['Признаки делимости на 2, 5, 10', 3], ['Простые и составные числа', 2], ['НОД', 3], ['НОК', 3], ['Сокращение дробей', 3], ['Сравнение дробей', 2],
+      ['III четверть'], ['Сложение и вычитание дробей с разными знаменателями', 4], ['Смешанные числа', 3], ['Десятичные дроби. Запись и чтение', 3], ['Умножение десятичных дробей', 3],
+      ['IV четверть'], ['Проценты', 3], ['Углы', 2], ['Площадь прямоугольника', 2], ['Диаграммы', 2], ['Повторение. Сравнение дробей', 1], ['Итоговое повторение', 2]];
+    const ktpDemoFile = () => {
+      const lines = ['№;Тема урока;Цели обучения;Кол-во часов;Дата'], d = new Date(Date.UTC(new Date().getUTCMonth() >= 6 ? new Date().getUTCFullYear() : new Date().getUTCFullYear() - 1, 8, 2));
+      let n = 0;
+      KTP_DEMO.forEach(([t, h, code]) => {
+        if (!h) { lines.push(t); return; }
+        for (let k = 0; k < h; k++) {
+          lines.push([++n, t, code || '', 1, String(d.getUTCDate()).padStart(2, '0') + '.' + String(d.getUTCMonth() + 1).padStart(2, '0') + '.' + d.getUTCFullYear()].join(';'));
+          do d.setUTCDate(d.getUTCDate() + 2); while (d.getUTCDay() === 0 || d.getUTCDay() === 6);
+        }
+      });
+      return new File([lines.join('\n')], 'Пример КТП — математика, 5 класс.csv', { type: 'text/csv' });
+    };
     const fileIn = document.createElement('input'); fileIn.type = 'file'; fileIn.accept = '.xlsx,.csv,.xls,.txt'; fileIn.hidden = true; document.body.appendChild(fileIn);
     fileIn.addEventListener('change', () => { const f = fileIn.files[0]; fileIn.value = ''; if (f) upLoad(f); });
     document.addEventListener('click', (e) => {
       if (e.target.closest('[data-ktpup]')) { fileIn.click(); return; }
+      if (e.target.closest('[data-ktpdemo]')) { upLoad(ktpDemoFile()); return; }
       if (!UP.on || !e.target.closest('#v-build')) return;
       const b = e.target.closest('button'); if (!b || b.disabled) return;
       if (b.hasAttribute('data-upx')) { UP.on = false; renderBuild(); $('v-build').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400 }); return; }
@@ -4131,9 +4151,9 @@
         { hash: '#/build', sel: '#cg-who', wait: '#cg-who', chip: 'Раздел «Составить график»', ok: 3,
           h: 'Новый график за 5 шагов',
           t: 'Учитель и класс → темы → сложность → часы → готовый график. Трудным темам по данным достаётся больше часов. Перед скачиванием часы можно поправить, а в Excel итоги считаются формулами.' },
-        { hash: '#/build', sel: '#v-build [data-ktpup]', wait: '#v-build [data-ktpup]', chip: 'Готовый КТП', ok: 3, last: true,
+        { hash: '#/build', sel: '#v-build .up-bs', wait: '#v-build .up-bs', chip: 'Готовый КТП', ok: 3, last: true,
           h: 'Готовый КТП учителя — подгоняем под данные',
-          t: 'Загружаете КТП в Excel: сайт находит коды целей для тем, переносит час повторения на тему, которую освоили хуже, подсвечивает изменения и объясняет их. Общее число часов не меняется. Все три пункта кейса закрыты.' }
+          t: 'Загружаете КТП в Excel: сайт находит коды целей для тем, переносит час повторения на тему, которую освоили хуже, подсвечивает изменения и объясняет их. Общее число часов не меняется. Без своего файла — «Попробовать на примере». Все три пункта кейса закрыты.' }
       ];
     };
     const tourEl = () => {
