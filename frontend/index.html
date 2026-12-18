@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>try { var P = JSON.parse(localStorage.getItem('edulens.prefs') || '{}'), T = P.theme || 'light'; if (T === 'auto') T = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.dataset.theme = T; document.documentElement.dataset.nav = P.nav || 'top'; } catch (e) { document.documentElement.dataset.theme = 'light'; document.documentElement.dataset.nav = 'top'; }</script>
-  <script src="home-toggle.js?v=2"></script>
+  <script src="home-toggle.js?v=3"></script>
   <style>
     [hidden] { display: none !important; }
     :root {
@@ -298,6 +298,7 @@
     .help-h { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 22px 24px 14px; background: var(--card); }
     .help-h h2 { font-size: 26px; }
     .help-b { padding: 0 24px 24px; }
+    .help-tour { width: 100%; justify-content: center; margin: 2px 0 14px; }
     .help-b > p { margin: 0 0 8px; color: var(--muted); }
     .help dl { margin: 0; }
     .help dt { margin-top: 18px; font-weight: 800; font-size: 17px; }
@@ -1331,6 +1332,7 @@
     <div class="help-in">
     <div class="help-h"><h2 id="help-title">Что здесь что значит</h2><button class="qbtn" id="help-x" type="button" aria-label="Закрыть">✕</button></div>
     <div class="help-b">
+      <button class="btn dark help-tour" id="tour-btn" type="button">▶ Краткий экскурс</button>
       <p>Короткие пояснения к обозначениям на страницах.</p>
       <dl>
         <dt><code>n</code>Число учеников</dt>
@@ -4456,9 +4458,9 @@
       const nT = (YR.teachers || []).length, grades = [...new Set(goals.map((x) => gradeOf(x.goal_code)))].sort((a, b) => a - b);
       const mh = (p.moved && p.moved.hours) || 1;
       return [
-        { hash: '#/', sel: '#stage .board', wait: '#stage .board .verdict', chip: 'Что это', ok: 0,
+        { hash: '#/', sel: '#hm-path', wait: '#hm-path .hm-step', chip: 'Что это', ok: 0,
           h: 'EduLens — инструмент методиста',
-          t: 'Сайт читает входную и итоговую диагностику и показывает, где программа буксует: какие цели освоили хуже, какое издание учебника даёт больший прирост и куда перенести час повторения. Справа — главный вывод: «' + (to.title || g.title || FOCUS) + '» освоили ' + pct(to.mastery_share ?? g.mastery_share ?? 0) + ', поэтому ей +' + mh + ' ч.' },
+          t: 'Сайт читает входную и итоговую диагностику и показывает, где программа буксует: какие цели освоили хуже, какое издание учебника даёт больший прирост и куда перенести час повторения. Три шага на главной — главный вывод: «' + (to.title || g.title || FOCUS) + '» освоили ' + pct(to.mastery_share ?? g.mastery_share ?? 0) + ', поэтому ей +' + mh + ' ч.' },
         { hash: '#/topics', sel: '#topics-list .tcard', wait: '#topics-list .tcard', chip: 'Раздел «Мои темы»', ok: 0,
           h: 'Каждая цель обучения — карточка',
           t: 'В данных ' + goals.length + ' целей ' + (grades.length ? grades[0] + '–' + grades[grades.length - 1] + ' классов' : '') + ', из них ' + low + ' освоили меньше половины учеников. На карточке — код цели, доля освоивших и n. Методист оставляет только свои темы; остальные — во «Всех темах», убранную тему можно вернуть.' },
@@ -4491,9 +4493,15 @@
         { hash: '#/build', sel: '#cg-who', wait: '#cg-who', chip: 'Раздел «Составить график»', ok: 3,
           h: 'Новый график за 5 шагов',
           t: 'Учитель и класс → темы → сложность → часы → готовый график. Трудным темам по данным достаётся больше часов. Перед скачиванием часы можно поправить, а в Excel итоги считаются формулами.' },
-        { hash: '#/build', sel: '#v-build .up-bs', wait: '#v-build .up-bs', chip: 'Готовый КТП', ok: 3, last: true,
+        { hash: '#/build', sel: '#v-build .up-bs', wait: '#v-build .up-bs', chip: 'Готовый КТП', ok: 3,
           h: 'Готовый КТП учителя — подгоняем под данные',
-          t: 'Загружаете КТП в Excel: сайт находит коды целей для тем, переносит час повторения на тему, которую освоили хуже, подсвечивает изменения и объясняет их. Общее число часов не меняется. Без своего файла — «Попробовать на примере». Все три пункта кейса закрыты.' }
+          t: 'Загружаете КТП в Excel: сайт находит коды целей для тем, переносит час повторения на тему, которую освоили хуже, подсвечивает изменения и объясняет их. Общее число часов не меняется. Без своего файла — «Попробовать на примере».' },
+        { hash: '#/editor', sel: '#v-editor .ed-grid', wait: '#v-editor .ed-side .ed-tb', chip: 'Раздел «Редактор»', ok: 3,
+          h: 'Правка графика урок за уроком',
+          t: 'Слева все учителя. Выберите учителя и класс: любой урок можно убрать, сменить ему тему или перенести на другой день. Каждую правку можно отменить, а часы по темам пересчитываются сразу.' },
+        { hash: '#/editor', sel: '#set-btn', wait: '#set-btn', chip: 'Настройки', ok: 3, last: true,
+          h: 'Сайт под себя',
+          t: 'В настройках — светлая или тёмная тема, где стоит панель разделов, язык (русский или казахский) и показывать ли главную страницу. Выбор сохраняется в браузере. Все три пункта кейса закрыты.' }
       ];
     };
     const tourEl = () => {
@@ -4544,7 +4552,7 @@
       if (!TOUR.on) return;
       const t = TOUR.el;
       if (t && t.isConnected && t.offsetParent !== null) {
-        const r = t.getBoundingClientRect(), pad = 8, ins = barInset(), navB = ins.top;
+        const r = t.getBoundingClientRect(), pad = 8, ins = barInset(), navB = t.closest('header.bar') ? -4 : ins.top;   // кнопки в самой шапке (настройки) тоже обводим
         const floor = innerWidth < 760 ? TOUR.card.getBoundingClientRect().top - 10 : innerHeight - 8 - ins.bottom;
         const y0 = Math.max(r.top - pad, navB + 4), y1 = Math.min(r.bottom + pad, floor);
         const want = { x: r.left - pad, y: y0, w: r.width + pad * 2, h: Math.max(0, y1 - y0) };
@@ -4613,6 +4621,7 @@
       if (TOUR.on) return;
       tourEl();
       TOUR.on = true; TOUR.paused = false; TOUR.cur = null; TOUR.el = null; TOUR.i = 0; TOUR.side = 'r';
+      document.documentElement.classList.add('touring');   // экскурс показывает главную, даже если её скрыли в настройках
       TOUR.card.getAnimations().forEach((a) => a.cancel()); TOUR.ring.getAnimations().forEach((a) => a.cancel());
       document.body.append(TOUR.ring, TOUR.card);
       tourPlace(true);
@@ -4634,14 +4643,15 @@
     };
     const tourStop = () => {
       if (!TOUR.on) return;
-      TOUR.on = false; clearTimeout(TOUR.timer); if (TOUR.bar) TOUR.bar.cancel(); cancelAnimationFrame(TOUR.raf);
+      TOUR.on = false; document.documentElement.classList.remove('touring'); clearTimeout(TOUR.timer); if (TOUR.bar) TOUR.bar.cancel(); cancelAnimationFrame(TOUR.raf);
       const ring = TOUR.ring, card = TOUR.card;
       ring.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
       card.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(16px)' }], { duration: 260, fill: 'forwards' });
       // убираем по таймеру, а не по onfinish: так рамка и карточка точно исчезнут, даже если анимацию прервали
       setTimeout(() => { if (TOUR.on) return; [ring, card].forEach((x) => { x.remove(); x.getAnimations().forEach((a) => a.cancel()); }); }, 320);
     };
-    const tourBtn = $('tour-btn'); if (tourBtn) tourBtn.addEventListener('click', tourStart);
+    // кнопка живёт в окне «?»: сначала закрываем окно, потом запускаем экскурс
+    const tourBtn = $('tour-btn'); if (tourBtn) tourBtn.addEventListener('click', () => { const h = $('help'); if (h && h.open) h.close(); tourStart(); });
     document.addEventListener('keydown', (e) => {
       if (!TOUR.on) return;
       if (e.key === 'Escape') tourStop();
@@ -4809,6 +4819,6 @@
     loadAll();
   }
   </script>
-  <script src="i18n.js?v=10"></script>
+  <script src="i18n.js?v=11"></script>
 </body>
 </html>
