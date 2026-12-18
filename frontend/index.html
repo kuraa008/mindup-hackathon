@@ -73,6 +73,60 @@
     #cg-who { margin-top: 14px; }
     .gs-nav .xbtn { width: 48px; height: 48px; font-size: 22px; }
     @media (max-width: 640px) { .gs-bar { grid-template-columns: 1fr 1fr; } .gs-t { grid-column: 1 / -1; order: 3; } .gs-nav { justify-content: flex-end; } }
+    /* ---------- сценарий защиты ---------- */
+    .hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 22px; }
+    .hero-cta span { color: var(--muted); font-size: 14px; }
+    .hero-cta .play { display: inline-block; width: 0; height: 0; margin-right: 10px; border-style: solid; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent #fff; }
+    .tour-ring { position: fixed; z-index: 60; top: 0; left: 0; width: 0; height: 0; border: 3px solid var(--violet); border-radius: 22px; box-shadow: 0 0 0 9999px rgba(32,26,56,.42); pointer-events: none; will-change: transform; }
+    .tour-card { position: fixed; z-index: 61; right: 24px; bottom: 24px; width: min(400px, calc(100% - 24px)); padding: 20px 20px 16px; border-radius: 22px; background: var(--card); color: var(--ink); box-shadow: 0 30px 70px rgba(32,26,56,.35); }
+    .tour-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .tour-top .xbtn { width: 36px; min-height: 36px; font-size: 20px; border-radius: 10px; }
+    .tour-chip { display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 8px; padding: 5px 10px; border-radius: 9px; background: var(--violet-soft); color: var(--violet); font-size: 13px; font-weight: 800; }
+    .tour-chip.ok { background: #e4f5ea; color: #1f7a45; }
+    .tour-card h3 { margin: 0 0 6px; font-size: 19px; line-height: 1.25; }
+    .tour-card p { margin: 0; color: #4b4566; font-size: 14px; line-height: 1.55; }
+    .tour-checks { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 12px; }
+    .tour-checks span { padding: 4px 9px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); font-size: 12px; font-weight: 700; transition: background .4s ease, color .4s ease, border-color .4s ease; }
+    .tour-checks span.on { border-color: #bfe5cc; background: #e4f5ea; color: #1f7a45; }
+    .tour-bar { height: 4px; border-radius: 4px; background: var(--bg); overflow: hidden; }
+    .tour-bar i { display: block; height: 100%; background: var(--violet); transform-origin: left; transform: scaleX(0); }
+    .tour-btns { display: flex; gap: 8px; margin-top: 12px; }
+    .tour-btns .btn { min-height: 40px; padding: 0 14px; font-size: 14px; }
+    .tour-btns .btn:last-child { margin-left: auto; }
+    .tour-body { transition: opacity .25s ease; }
+    .tour-body.swap { opacity: 0; }
+    @media (max-width: 640px) { .tour-card { right: 12px; bottom: 12px; padding: 16px; } .tour-card h3 { font-size: 17px; } }
+    .rob { margin-top: 16px; }
+    .rob-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+    .rob-h b { display: block; font-size: 18px; }
+    .rob-h small { color: var(--muted); font-size: 13px; }
+    .rob-l { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+    .rob-l li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.5; }
+    .rob-l li i { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; font-style: normal; font-weight: 800; font-size: 13px; }
+    .rob-l li.ok i { background: #e4f5ea; color: #1f7a45; }
+    .rob-l li.no i { background: #fde8e4; color: var(--coral); }
+    .rob-v { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5; }
+    .rob-v.ok { background: #e4f5ea; color: #1b5e37; }
+    .rob-v.no { background: #fde8e4; color: #8a2f1f; }
+    .pair { transition: opacity .5s ease, filter .5s ease, scale .5s var(--ease); }
+    .pair.out { opacity: .38; filter: grayscale(1); scale: .97; }
+    .sub-l { display: grid; gap: 4px; }
+    .sub-r { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 52px; gap: 14px; align-items: center; padding: 9px 12px; border-radius: 12px; color: inherit; text-decoration: none; font-size: 14px; transition: background .3s ease; }
+    .sub-r:hover { background: var(--bg); }
+    .sub-r span { display: flex; gap: 10px; align-items: baseline; min-width: 0; }
+    .sub-r code { flex: none; color: var(--muted); font-size: 12px; }
+    .sub-r strong { text-align: right; }
+    .sub-r .bar2 { height: 10px; }
+    .sub-r .bar2 i { background: #b7b1cc; }
+    .sub-r.low .bar2 i { background: #e8a395; }
+    .sub-r.me { background: var(--violet-soft); box-shadow: inset 0 0 0 1px #cfc7fb; }
+    .sub-r.me .bar2 i { background: var(--coral); }
+    .sub-r.me span { font-weight: 800; }
+    .sub-v { margin: 16px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--bg); font-size: 14px; line-height: 1.55; }
+    .sub-v b { margin-right: 4px; }
+    .sub-n { margin: 10px 0 0; font-size: 12px; }
+    @media (max-width: 640px) { .sub-r { grid-template-columns: minmax(0, 1fr) 48px; } .sub-r .bar2 { grid-column: 1 / -1; grid-row: 2; } }
+    .hedge { margin: 14px 0 0; padding: 12px 16px; border-left: 3px solid var(--violet); border-radius: 4px 12px 12px 4px; background: var(--violet-soft); color: var(--ink); font-size: 14px; line-height: 1.5; }
     .caveat { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
     .caveat .ic { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--violet-soft); color: var(--violet); font: 800 12px/1 Onest, sans-serif; }
     .board .verdict b { flex: none; display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 8px; border-radius: 12px; background: var(--night); color: #fff; font-size: 17px; }
@@ -903,6 +957,7 @@
       <div>
         <h1 class="finding" id="finding">Считаем, где нужнее час повторения…</h1>
         <p class="lead" id="hero-lead">Трудные темы, сравнение двух изданий учебника и план часов повторения — по результатам входной и итоговой диагностики.</p>
+        <div class="hero-cta"><button class="btn main" id="tour-btn" type="button"><i class="play" aria-hidden="true"></i>Сценарий защиты · 1 минута</button><span>цель 5.1.2.16 по трём пунктам кейса</span></div>
       </div>
       <div class="stage" id="stage"><div class="board"><div class="sk" style="height:260px"></div></div></div>
     </div>
@@ -983,7 +1038,15 @@
     const clsRu = (c) => String(c ?? '').replace(/(\d)([A-Za-z])\b/g, (m, d, l) => d + (CLS_RU[l.toUpperCase()] || l));
     const n1 = (x) => (Math.round(x * 10) / 10).toFixed(1).replace('.', ',');
     const sgn = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + n1(Math.abs(x));
-    const hrs = (x) => Number.isInteger(+x) ? x + ' ч' : '≈ ' + Math.round(x) + ' ч';
+    // фактические часы, как требует кейс: дробные (среднее по классам) показываем точно — 3,6 ч
+    const hrs = (x) => Number.isInteger(+x) ? x + ' ч' : n1(x) + ' ч';
+    // издание-победитель дало прирост при меньшем числе часов — сильный аргумент, говорим о нём прямо
+    const lessHours = (w, l) => w && l && w.hours != null && l.hours != null && w.hours < l.hours - 0.05;
+    const hoursEdge = (s) => {
+      if (!s || !s.A || !s.B) return '';
+      const w = s.B.mean_gain >= s.A.mean_gain ? 'B' : 'A', l = w === 'B' ? 'A' : 'B';
+      return lessHours(s[w], s[l]) ? '<p class="hedge"><b>Больший прирост при меньшем числе часов.</b> Издание ' + w + ': ' + esc(sgn(s[w].mean_gain)) + ' балла за ' + esc(hrs(s[w].hours)) + ' на тему (в среднем по классам), издание ' + l + ': ' + esc(sgn(s[l].mean_gain)) + ' за ' + esc(hrs(s[l].hours)) + '.</p>' : '';
+    };
     // текст «Почему» от API: вместо кодов — названия тем, без n в каждой фразе, десятичная запятая
     const tidyReason = (t, rows) => {
       const T = {}; (rows || []).forEach((r) => { T[r.goal_code] = r.title; });
@@ -1053,7 +1116,7 @@
       const w = s ? (s.B.mean_gain >= s.A.mean_gain ? 'B' : 'A') : '', l = w === 'B' ? 'A' : 'B';
       $('finding').textContent = 'Самую трудную тему освоили только ' + pct(hard.mastery_share) + '. Переносим туда час повторения.';
       $('hero-lead').textContent = '«' + to.title + '». ' + (s
-        ? 'В сопоставимых классах издание ' + w + ' даёт по ней прирост ' + sgn(s[w].mean_gain) + ' балла против ' + sgn(s[l].mean_gain) + ' у издания ' + l + '. Час берём у «' + from.title + '»: её освоили ' + pct(from.mastery_share) + '.'
+        ? 'В сопоставимых классах издание ' + w + ' даёт по ней прирост ' + sgn(s[w].mean_gain) + ' балла против ' + sgn(s[l].mean_gain) + ' у издания ' + l + (lessHours(s[w], s[l]) ? ', причём при меньшем числе часов (' + hrs(s[w].hours) + ' против ' + hrs(s[l].hours) + ')' : '') + '. Час берём у «' + from.title + '»: её освоили ' + pct(from.mastery_share) + '.'
         : 'Час берём у «' + from.title + '»: её освоили ' + pct(from.mastery_share) + '. Всего часов повторения по-прежнему ' + p.total_hours + '.') + ' Данные синтетические: вывод предварительный и не доказывает причинный эффект учебника.';
       const hmax = Math.max(from.before, from.after, to.before, to.after);
       const row = (r, isFrom) => '<div class="brow"><b>' + esc(r.title) + '</b><small>освоили ' + esc(pct(r.mastery_share)) + ', n = ' + esc(r.n) + '; было ' + esc(r.before) + ' ч, станет ' + esc(r.after) + ' ч</small>' +
@@ -1108,12 +1171,44 @@
       '<small>' + esc(hrs(s.hours)) + ' на тему, n = ' + esc(s.n) + (s.small_sample ? ' (мало данных)' : '') + '; средний балл ' + esc(n1(s.mean_pre)) + ' → ' + esc(n1(s.mean_post)) + '; освоили ' + esc(pct(s.mastery_share)) + '</small></div>';
     const pairCard = (p, max) => {
       const winB = p.B.mean_gain >= p.A.mean_gain;
-      return '<article class="card pair"><div class="pair-h"><h3>' + esc(LANG[p.language] || p.language) + '</h3><span>входные баллы отличаются на ' + esc(n1(p.pre_diff)) + '</span></div>' +
+      return '<article class="card pair' + (ROB && p.small_sample ? ' out' : '') + '"><div class="pair-h"><h3>' + esc(LANG[p.language] || p.language) + '</h3><span>входные баллы отличаются на ' + esc(n1(p.pre_diff)) + '</span></div>' +
         side('A', p.A, !winB, max) + side('B', p.B, winB, max) +
         '<div class="diff"><span>Разница B − A</span><b>' + esc(sgn(p.gain_diff_B_minus_A)) + ' балла</b></div>' +
         (p.small_sample || p.note ? '<div class="warn" role="note"><span class="ic">!</span><span>' + esc(p.note || 'малая выборка — вывод предварительный') + '</span></div>' : '') +
       '</article>';
     };
+    // проверка устойчивости: держится ли вывод в каждой паре классов и без малых выборок (только данные API, без новых чисел)
+    let ROB = false;
+    const robAgg = (ps, e) => { const n = ps.reduce((a, p) => a + p[e].n, 0); return n ? { n, gain: ps.reduce((a, p) => a + p[e].mean_gain * p[e].n, 0) / n, hours: ps.reduce((a, p) => a + p[e].hours * p[e].n, 0) / n } : null; };
+    const robustHTML = (c) => {
+      const pairs = (c && c.pairs) || [];
+      if (!pairs.length) return '';
+      const all = { A: robAgg(pairs, 'A'), B: robAgg(pairs, 'B') }, w = all.B.gain >= all.A.gain ? 'B' : 'A', l = w === 'B' ? 'A' : 'B';
+      const smallSides = pairs.flatMap((p) => ['A', 'B'].filter((e) => p[e].small_sample).map((e) => clsRu(p[e].classes.join(', ')) + ', n = ' + p[e].n));
+      const keep = pairs.filter((p) => !p.small_sample), k = keep.length ? { A: robAgg(keep, 'A'), B: robAgg(keep, 'B') } : null;
+      const per = pairs.map((p) => ({ lang: LANG[p.language] || p.language, d: p[w].mean_gain - p[l].mean_gain }));
+      const MIN_D = 1; // разницу меньше 1 балла честно называем «почти без разницы» — правило, а не данные
+      const same = per.every((x) => x.d > 0), tiny = per.filter((x) => x.d > 0 && x.d < MIN_D), kOk = k && k[w].gain > k[l].gain;
+      const L = (ok, t) => '<li class="' + (ok ? 'ok' : 'no') + '"><i aria-hidden="true">' + (ok ? '✓' : '✗') + '</i><span>' + t + '</span></li>';
+      let list = L(same, (same ? 'В каждой паре классов издание ' + w + ' даёт больший прирост: ' : 'Не во всех парах издание ' + w + ' лучше: ') + per.map((x) => esc(x.lang.toLowerCase()) + ' ' + esc(sgn(x.d))).join(', ') + '.');
+      if (smallSides.length) list += k ? L(kOk, 'Без малой выборки (' + esc(smallSides.join('; ')) + '): издание ' + w + ' ' + esc(sgn(k[w].gain)) + ' против ' + esc(sgn(k[l].gain)) + ' у ' + l + ', разница ' + esc(sgn(k[w].gain - k[l].gain)) + ' балла (n = ' + k[w].n + ' и ' + k[l].n + ').')
+        : L(false, 'Если убрать малые выборки, сопоставимых пар не остаётся — проверить нельзя.');
+      else list += L(true, 'Малых выборок нет: все классы достаточного размера.');
+      if (tiny.length) list += L(false, 'Разница почти нулевая: ' + tiny.map((x) => esc(x.lang.toLowerCase()) + ' ' + esc(sgn(x.d))).join(', ') + ' — меньше ' + MIN_D + ' балла.');
+      const ok = same && (!smallSides.length || kOk) && !tiny.length;
+      const verdict = ok ? '<p class="rob-v ok"><b>Вывод устойчив.</b> Издание ' + w + ' лучше в каждой паре и ' + (smallSides.length ? 'без малой выборки' : 'на всех классах') + '. Это всё ещё не доказательство причинного эффекта — данные синтетические.</p>'
+        : same && (!smallSides.length || kOk) ? '<p class="rob-v no"><b>Вывод слабый.</b> Направление везде одно, но в части классов разница почти нулевая — менять учебник по одной этой теме рано.</p>'
+        : '<p class="rob-v no"><b>Вывод неустойчив.</b> Он держится не во всех проверках — нужно больше данных, прежде чем менять учебник.</p>';
+      return '<div class="card rob' + (ROB ? ' on' : '') + '"><div class="rob-h"><div><b>Проверка устойчивости вывода</b><small>а вдруг это случайность? Смотрим каждую пару классов и результат без малых выборок</small></div>' +
+        '<button type="button" class="btn' + (ROB ? '' : ' dark') + '" data-rob aria-pressed="' + ROB + '">' + (ROB ? 'Вернуть все классы' : (smallSides.length ? 'Убрать малую выборку' : 'Проверить')) + '</button></div>' +
+        (ROB ? '<ul class="rob-l">' + list + '</ul>' + verdict : '') + '</div>';
+    };
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-rob]'); if (!b) return;
+      ROB = !ROB;
+      if (route.name === 'topic') renderTopicCompare(route.code); else renderCompare();
+      const r = document.querySelector('.rob'); if (r && ROB) r.querySelectorAll('li, .rob-v').forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: i * 120, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
+    });
     const renderCompare = () => {
       const c = state.compare[state.goal], body = $('compare-body');
       if (!c) return;
@@ -1125,6 +1220,8 @@
       const max = Math.max(...c.pairs.flatMap((p) => [p.A.mean_gain, p.B.mean_gain]), 1) * 1.1;
       let h = '<div class="pairs">' + c.pairs.map((p) => pairCard(p, max)).join('') + '</div>';
       if (c.conclusion) h += '<div class="say"><p>' + esc(tidyReason(c.conclusion, state.goals)) + '</p></div>';
+      h += hoursEdge(c.summary);
+      h += robustHTML(c);
       h += CAVEAT;
       if (c.excluded_pairs && c.excluded_pairs.length) h += '<p class="muted">Не сравниваем: ' + c.excluded_pairs.map((p) => esc(LANG[p.language] || p.language) + ' — ' + esc(p.note)).join('; ') + '.</p>';
       body.innerHTML = h;
@@ -1199,7 +1296,7 @@
       if (s && s.A && s.B) {
         const d = s.B.mean_gain - s.A.mean_gain, bt = d > 0 ? 'B' : 'A', wr = d > 0 ? 'A' : 'B';
         out.push('По этой теме издание ' + bt + ' даёт прирост больше на ' + n1(Math.abs(d)) + ' балла (+' + n1(s[bt].mean_gain) + ' против +' + n1(s[wr].mean_gain) +
-          ') при близком числе часов (A: ' + hrs(s.A.hours) + ', B: ' + hrs(s.B.hours) + '), поэтому стоит посмотреть, как тема объясняется в издании ' + bt + '.');
+          ') ' + (lessHours(s[bt], s[wr]) ? 'при меньшем числе часов (' + bt + ': ' + hrs(s[bt].hours) + ', ' + wr + ': ' + hrs(s[wr].hours) + ')' : 'при близком числе часов (A: ' + hrs(s.A.hours) + ', B: ' + hrs(s.B.hours) + ')') + ', поэтому стоит посмотреть, как тема объясняется в издании ' + bt + '.');
       }
       ((c && c.pairs) || []).filter((x) => x.small_sample).forEach((x) => {
         out.push('В классах ' + (LANG_IN[x.language] || x.language) + ' одна из групп маленькая (n = ' + Math.min(x.A.n, x.B.n) + '), поэтому вывод по ним предварительный.');
@@ -1459,6 +1556,28 @@
       if (code === p.moved.from) return 'Отсюда забираем ' + p.moved.hours + ' ч на тему «' + to.title + '»: эту тему освоили ' + pct(r.mastery_share) + ', а ту только ' + pct(to.mastery_share) + '. Остаётся ' + r.after + ' ч повторения.';
       return 'Часы повторения по этой теме не меняются: ' + r.before + ' ч. Всего часов повторения ' + p.total_hours + '.';
     };
+    // соседние цели того же подраздела типовой программы (5.1.2.16 → подраздел 5.1.2):
+    // тема трудная сама по себе или проседает весь подраздел; «раньше в программе» — по номеру цели
+    const subOf = (code) => String(code).split('.').slice(0, 3).join('.');
+    const neighborsHTML = (x) => {
+      const sub = subOf(x.goal_code), list = (state.goals || []).filter((g) => subOf(g.goal_code) === sub).sort(byCode);
+      if (list.length < 2) return '';
+      const others = list.filter((g) => g.goal_code !== x.goal_code), avg = others.reduce((a, g) => a + g.mastery_share, 0) / others.length;
+      const before = others.filter((g) => codeCmp(g.goal_code, x.goal_code) < 0), weakBefore = before.filter((g) => g.mastery_share < .5);
+      const own = x.mastery_share < avg - .1;
+      const verdict = own
+        ? 'Тема трудная сама по себе: остальные цели подраздела ' + sub + ' освоили в среднем на ' + pct(avg) + ', а эту — на ' + pct(x.mastery_share) + '.'
+        : avg < .5 ? 'Проседает весь подраздел ' + sub + ': остальные цели освоили в среднем только на ' + pct(avg) + '. Одного часа на эту тему может не хватить.'
+        : x.mastery_share > avg + .1 ? 'Тема освоена лучше подраздела ' + sub + ': ' + pct(x.mastery_share) + ' против ' + pct(avg) + ' в среднем по остальным целям.'
+        : 'Тема освоена примерно как весь подраздел ' + sub + ' (в среднем ' + pct(avg) + ').';
+      const pre = weakBefore.length ? ' Раньше в программе идут слабо освоенные цели: ' + weakBefore.map((g) => '«' + g.title + '» (' + pct(g.mastery_share) + ')').join(', ') + ' — возможно, повторение нужно начать с них.' : '';
+      return '<section class="block" id="t-sub"><div class="head"><div><h2>Подраздел ' + esc(sub) + ': соседние цели</h2><p class="lead">Цели того же подраздела типовой программы по порядку. Так видно, трудная ли тема сама по себе или проседает весь подраздел.</p></div></div>' +
+        '<div class="card"><div class="sub-l">' + list.map((g) => {
+          const me = g.goal_code === x.goal_code;
+          return '<a class="sub-r' + (me ? ' me' : '') + (g.mastery_share < .5 ? ' low' : '') + '" href="#/topic/' + esc(g.goal_code) + '"' + (me ? ' aria-current="true"' : '') + '><span><code>' + esc(g.goal_code) + '</code>' + esc(g.title) + '</span>' +
+            '<div class="bar2"><i style="width:' + Math.max(1, g.mastery_share * 100) + '%"></i></div><strong>' + esc(pct(g.mastery_share)) + '</strong></a>';
+        }).join('') + '</div><p class="sub-v"><b>' + esc(verdict) + '</b>' + esc(pre) + '</p><p class="muted sub-n">Подраздел — первые три числа кода цели. Порядок — по номеру цели в программе. Данные синтетические.</p></div></section>';
+    };
     const renderTopic = (code) => {
       const v = $('v-topic'), g = state.goals;
       if (!g) { v.innerHTML = backLink + '<div class="page-h"><div class="sk" style="height:120px"></div></div><div class="sk" style="height:320px"></div>'; return; }
@@ -1470,16 +1589,17 @@
       v.innerHTML = backLink +
         '<div class="page-h"><div class="gname"><code>' + esc(x.goal_code) + '</code>' + flags(x) + '</div><h1>' + esc(x.title) + '</h1>' +
           '<p class="lead">Итоговая диагностика по этой цели: сколько учеников освоили тему, как вырос балл, как отличаются классы и издания учебника.</p></div>' +
-        '<div class="card"><div class="kpis">' +
+        '<div class="card" id="t-kpis"><div class="kpis">' +
           '<div' + (x.is_hardest ? ' class="bad"' : '') + '><b>' + esc(pct(x.mastery_share)) + '</b><span>освоили, ' + esc(x.mastered ?? Math.round(x.mastery_share * x.n)) + ' из ' + esc(x.n) + ' учеников</span></div>' +
           '<div><b>' + esc(n1(x.mean_pre)) + ' → ' + esc(n1(x.mean_post)) + '</b><span>средний балл: входной и итоговый</span></div>' +
           '<div><b>' + esc(sgn(x.mean_gain)) + '</b><span>средний прирост, баллов</span></div>' +
           (r ? '<div><b>' + esc(r.before) + (r.after !== r.before ? ' → ' + esc(r.after) : '') + ' ч</b><span>часы повторения' + (r.after !== r.before ? ', до и после переноса' : '') + '</span></div>' : '') +
         '</div></div>' +
-        '<section class="block"><div class="head"><div><h2>Результаты по классам</h2><p class="lead">Доля освоивших в каждом классе. Порог — 60 баллов на итоговой диагностике.</p></div></div>' +
+        '<section class="block" id="t-classes"><div class="head"><div><h2>Результаты по классам</h2><p class="lead">Доля освоивших в каждом классе. Порог — 60 баллов на итоговой диагностике.</p></div></div>' +
           '<div class="card">' + cls.map((c) => '<div class="crow"><div><b>Класс ' + esc(clsRu(c.class)) + '</b><small>издание ' + esc(c.edition) + ', ' + esc(LANG_S[c.language] || c.language) + ', n = ' + esc(c.n) + (c.small_sample ? ', мало данных' : '') + '</small></div>' +
             '<div class="bar2" role="img" aria-label="Класс ' + esc(clsRu(c.class)) + ': освоили ' + esc(pct(c.mastery_share)) + '"><i style="width:' + Math.max(1, c.mastery_share * 100) + '%"></i></div><strong>' + esc(pct(c.mastery_share)) + '</strong></div>').join('') + '</div></section>' +
-        '<section class="block"><div class="head"><div><h2>Какое издание даёт больший прирост</h2><p class="lead">Только классы с одним языком обучения и близкими входными баллами.</p></div></div>' +
+        neighborsHTML(x) +
+        '<section class="block" id="t-ed"><div class="head"><div><h2>Какое издание даёт больший прирост</h2><p class="lead">Только классы с одним языком обучения и близкими входными баллами.</p></div></div>' +
           '<div id="t-compare"><div class="pairs"><div class="sk" style="height:300px"></div><div class="sk" style="height:300px"></div></div></div></section>' +
         (r && p ? '<section class="block"><div class="head"><div><h2>Часы повторения</h2></div></div><div class="card tplan" id="t-plan">' + planLines(r, p, planScale(p)) + '<p>' + esc(planNote(code)) + '</p></div></section>' : '') +
         '<nav class="pager" aria-label="Соседние темы">' +
@@ -1494,7 +1614,7 @@
       if (!c.pairs || !c.pairs.length) { box.innerHTML = '<p class="empty">По этой цели нет сопоставимых пар классов.</p>'; return; }
       const max = Math.max(...c.pairs.flatMap((p) => [p.A.mean_gain, p.B.mean_gain]), 1) * 1.1;
       box.innerHTML = '<div class="pairs">' + c.pairs.map((p) => pairCard(p, max)).join('') + '</div>' +
-        (c.conclusion ? '<div class="say"><p>' + esc(c.conclusion) + '</p></div>' : '') +
+        (c.conclusion ? '<div class="say"><p>' + esc(tidyReason(c.conclusion, state.goals)) + '</p></div>' : '') + hoursEdge(c.summary) + robustHTML(c) + CAVEAT +
         (c.excluded_pairs && c.excluded_pairs.length ? '<p class="muted">Не сравниваем: ' + c.excluded_pairs.map((p) => esc(LANG[p.language] || p.language) + ' — ' + esc(p.note)).join('; ') + '.</p>' : '');
     };
     const loadTopicCompare = async (code) => {
@@ -1629,7 +1749,7 @@
         '<div class="an-kpi"><div class="hi"><b>' + esc(sgn(st.gain)) + '</b><span>средний прирост, баллов</span></div>' +
           '<div' + (st.mastery < .6 ? ' class="bad"' : '') + '><b>' + esc(pct(st.mastery)) + '</b><span>освоили (порог 60)</span></div>' +
           '<div><b>' + esc(n1(st.pre)) + ' → ' + esc(n1(st.post)) + '</b><span>средний балл: входной и итоговый</span></div>' +
-          '<div><b>' + esc(hrs(st.hours)) + '</b><span>на тему; ' + (st.gph != null ? esc(sgn(st.gph)) + ' балла за 1 ч' : '') + '</span></div></div>' +
+          '<div><b>' + esc(hrs(st.hours)) + '</b><span>на тему' + (Number.isInteger(+st.hours) ? '' : ' в среднем (' + esc(st.sides.map((v) => clsRu((v.classes || []).join(', ')) + ' — ' + v.hours + ' ч').join(', ')) + ')') + '; ' + (st.gph != null ? esc(sgn(st.gph)) + ' балла за 1 ч' : '') + '</span></div></div>' +
         '<div class="an-lang">' + st.sides.map((v) => '<div class="r"><span>' + esc(LANG[v.language] || v.language) + ', класс ' + esc((v.classes || []).map(clsRu).join(', ')) + (st.ed === 'AB' ? ', изд. ' + esc(v.ed) : '') + '</span><strong>' + esc(sgn(v.mean_gain)) + '</strong>' +
           '<div class="bar2" style="grid-column:1/-1"><i style="width:' + Math.max(2, v.mean_gain / max * 100) + '%"></i></div><small>n = ' + esc(v.n) + (v.small_sample ? ', мало данных' : '') + '; освоили ' + esc(pct(v.mastery_share)) + '</small></div>').join('') + '</div>';
     };
@@ -1775,7 +1895,7 @@
         else if (A && B) {
           const w = B.gain >= A.gain ? B : A, l = w === B ? A : B, d = w.gain - l.gain;
           head = 'Издание ' + w.ed + ' даёт прирост больше на ' + n1(d) + ' балла';
-          text = 'По теме «' + L.title + '»: ' + sgn(w.gain) + ' против ' + sgn(l.gain) + ' при ' + hrs(w.hours) + ' и ' + hrs(l.hours) + ' на тему. Освоили ' + pct(w.mastery) + ' и ' + pct(l.mastery) + '. ' +
+          text = 'По теме «' + L.title + '»: ' + sgn(w.gain) + ' против ' + sgn(l.gain) + ' при ' + hrs(w.hours) + ' и ' + hrs(l.hours) + ' на тему' + (lessHours(w, l) ? ' — больший прирост при меньшем числе часов' : '') + '. Освоили ' + pct(w.mastery) + ' и ' + pct(l.mastery) + '. ' +
             (A.small || B.small ? 'В одной из групп мало данных, вывод предварительный.' : 'Обе выборки достаточного размера.');
         } else {
           const w = st.reduce((a, x) => (x.gain > a.gain ? x : a));
@@ -3188,6 +3308,128 @@
       }, { passive: true });
       bar.addEventListener('focusin', () => bar.classList.remove('away'));
     })();
+
+    // ---------- сценарий защиты: сайт сам проходит по пунктам кейса на цели 5.1.2.16 ----------
+    // Все числа берутся из данных API (state), в тексте ничего не захардкожено.
+    const TOUR = { on: false, i: 0, el: null, ring: null, card: null, cur: null, raf: 0, bar: null, paused: false, timer: 0 };
+    const TOUR_MS = 11000;
+    const tourSteps = () => {
+      const g = goalBy(FOCUS) || {}, c = state.compare[FOCUS] || {}, s = c.summary || {}, p = state.plan || {};
+      const pairs = c.pairs || [], small = pairs.flatMap((x) => ['A', 'B'].filter((e) => x[e].small_sample).map((e) => clsRu(x[e].classes.join(', ')) + ' (n = ' + x[e].n + ')'));
+      const w = s.A && s.B ? (s.B.mean_gain >= s.A.mean_gain ? 'B' : 'A') : 'B', l = w === 'B' ? 'A' : 'B';
+      const rows = p.rows || [], frm = rows.find((r) => p.moved && r.goal_code === p.moved.from) || {}, to = rows.find((r) => p.moved && r.goal_code === p.moved.to) || {};
+      const ev = p.evidence || {};
+      return [
+        { hash: '#/', sel: '.hero', chip: 'Задача кейса: выявить трудные темы', ok: 0,
+          h: 'Самая трудная тема — «' + (g.title || FOCUS) + '»', t: 'Цель ' + FOCUS + ' типовой программы. Порог ' + THRESHOLD + ' баллов на итоговой диагностике достигли только ' + pct(g.mastery_share || 0) + ' учеников. Вывод виден сразу на главной.' },
+        { hash: '#/topic/' + FOCUS, sel: '#t-classes', wait: '#t-classes .crow', chip: 'Пункт 1 кейса ✓', ok: 1,
+          h: 'Доля освоивших и размер выборки', t: 'Результаты диагностики привязаны к коду цели ' + FOCUS + '. Освоили ' + pct(g.mastery_share || 0) + ' — ' + (g.mastered ?? Math.round((g.mastery_share || 0) * (g.n || 0))) + ' из ' + (g.n || '—') + ' учеников; по каждому классу — своя доля и n' + (small.length ? ', малые выборки помечены' : '') + '.' },
+        { hash: '#/topic/' + FOCUS, sel: '#t-ed', wait: '#t-compare .pair', chip: 'Пункт 2 кейса ✓', ok: 2,
+          h: s[w] ? 'Издание ' + w + ': ' + sgn(s[w].mean_gain) + ' против ' + sgn(s[l].mean_gain) : 'Сравнение двух изданий',
+          t: 'Сравниваем только классы с одним языком обучения' + (pairs.length ? ' (' + pairs.map((x) => ({ ru: 'русский', kz: 'казахский' })[x.language] || x.language).join(' / ') + ') и близкими входными баллами (разница ' + pairs.map((x) => n1(x.pre_diff)).join(' и ') + ')' : '') + '. ' +
+            (s[w] ? 'Фактические часы: ' + w + ' — ' + hrs(s[w].hours) + ', ' + l + ' — ' + hrs(s[l].hours) + (lessHours(s[w], s[l]) ? ': больший прирост при меньшем числе часов' : '') + '. ' : '') +
+            (small.length ? 'Малая выборка отмечена: ' + small.join(', ') + '.' : 'Малых выборок нет.') },
+        { hash: '#plan', sel: '#plan', wait: '#plan .prow', chip: 'Пункт 3 кейса ✓', ok: 3,
+          h: 'Переносим ' + ((p.moved && p.moved.hours) || 1) + ' ч: «' + (frm.title || '') + '» → «' + (to.title || '') + '»',
+          t: 'Всего часов повторения было ' + (p.total_hours ?? '—') + ' и осталось ' + (p.total_hours ?? '—') + '. Час берём у темы, которую освоили ' + pct(frm.mastery_share || 0) + ', и отдаём теме, которую освоили ' + pct(to.mastery_share || 0) + '.' +
+            (ev.expected_extra_gain != null ? ' Ожидаем около ' + sgn(ev.expected_extra_gain) + ' балла (линейное допущение).' : '') + ' План до и после и обоснование — на экране.' },
+        { hash: '#plan', sel: '#plan .why', wait: '#plan .why', chip: 'Минимум прототипа выполнен', ok: 4, last: true,
+          h: 'Все три пункта кейса закрыты', t: '1 — доля освоивших и n по каждой цели. 2 — прирост по двум изданиям в сопоставимых классах, с часами и малыми выборками. 3 — перенос часа в пределах того же времени с обоснованием. Данные синтетические: выводы предварительные.' }
+      ];
+    };
+    const tourEl = () => {
+      if (TOUR.card) return;
+      TOUR.ring = document.createElement('div'); TOUR.ring.className = 'tour-ring'; TOUR.ring.setAttribute('aria-hidden', 'true');
+      TOUR.card = document.createElement('div'); TOUR.card.className = 'tour-card'; TOUR.card.setAttribute('role', 'dialog'); TOUR.card.setAttribute('aria-label', 'Сценарий защиты');
+      TOUR.card.innerHTML = '<div class="tour-top"><span class="tour-n"></span><button type="button" class="xbtn" data-t="x" aria-label="Закрыть сценарий">×</button></div>' +
+        '<div class="tour-body" aria-live="polite"><span class="tour-chip"></span><h3></h3><p></p></div>' +
+        '<div class="tour-checks"><span data-k="1">1 · доля и n</span><span data-k="2">2 · издания</span><span data-k="3">3 · перенос часов</span></div>' +
+        '<div class="tour-bar"><i></i></div><div class="tour-btns"><button type="button" class="btn" data-t="prev">Назад</button><button type="button" class="btn" data-t="pause">Пауза</button><button type="button" class="btn dark" data-t="next">Дальше</button></div>';
+      TOUR.card.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-t]'); if (!b) return;
+        const k = b.dataset.t;
+        if (k === 'x') tourStop();
+        else if (k === 'prev') tourGo(TOUR.i - 1);
+        else if (k === 'next') TOUR.i >= tourSteps().length - 1 ? tourStop() : tourGo(TOUR.i + 1);
+        else if (k === 'pause') { TOUR.paused = !TOUR.paused; b.textContent = TOUR.paused ? 'Продолжить' : 'Пауза'; if (TOUR.bar) TOUR.paused ? TOUR.bar.pause() : TOUR.bar.play(); }
+        else if (k === 'again') tourGo(0);
+      });
+    };
+    // рамка плавно «перетекает» к нужному блоку и держится на нём при прокрутке
+    const tourFrame = () => {
+      if (!TOUR.on) return;
+      const t = TOUR.el;
+      if (t && t.isConnected) {
+        const r = t.getBoundingClientRect(), pad = 10;
+        const want = { x: r.left - pad, y: Math.max(r.top - pad, -20), w: r.width + pad * 2, h: Math.min(r.height + pad * 2, innerHeight + 40) };
+        if (!TOUR.cur) TOUR.cur = Object.assign({}, want);
+        const c = TOUR.cur, k = .18;
+        c.x += (want.x - c.x) * k; c.y += (want.y - c.y) * k; c.w += (want.w - c.w) * k; c.h += (want.h - c.h) * k;
+        Object.assign(TOUR.ring.style, { transform: 'translate(' + c.x + 'px,' + c.y + 'px)', width: c.w + 'px', height: c.h + 'px', opacity: 1 });
+      } else TOUR.ring.style.opacity = 0;
+      TOUR.raf = requestAnimationFrame(tourFrame);
+    };
+    const waitFor = (sel, ms = 5000) => new Promise((res) => {
+      const t0 = performance.now();
+      const tick = () => { const el = document.querySelector(sel); if (el || performance.now() - t0 > ms) res(el); else setTimeout(tick, 80); };
+      tick();
+    });
+    const tourGo = async (i) => {
+      const steps = tourSteps();
+      i = Math.max(0, Math.min(steps.length - 1, i));
+      TOUR.i = i; clearTimeout(TOUR.timer); if (TOUR.bar) TOUR.bar.cancel();
+      const st = steps[i], card = TOUR.card, body = card.querySelector('.tour-body');
+      body.classList.add('swap');
+      if (location.hash !== st.hash) location.hash = st.hash;
+      const el = await waitFor(st.wait || st.sel);
+      if (!TOUR.on || TOUR.i !== i) return;
+      const target = document.querySelector(st.sel) || el;
+      TOUR.el = target;
+      if (target) {
+        const r = target.getBoundingClientRect(), tall = r.height > innerHeight * .62;
+        target.scrollIntoView({ behavior: 'smooth', block: tall ? 'start' : 'center' });
+      }
+      card.querySelector('.tour-n').textContent = 'Шаг ' + (i + 1) + ' из ' + steps.length;
+      const chip = card.querySelector('.tour-chip'); chip.textContent = st.chip; chip.classList.toggle('ok', st.ok > 0);
+      card.querySelector('h3').textContent = st.h; card.querySelector('p').textContent = st.t;
+      card.querySelectorAll('.tour-checks span').forEach((x) => x.classList.toggle('on', +x.dataset.k <= st.ok));
+      card.querySelector('[data-t="prev"]').disabled = i === 0;
+      const nx = card.querySelector('[data-t="next"]'); nx.textContent = st.last ? 'Готово' : 'Дальше';
+      const pz = card.querySelector('[data-t="pause"]'); pz.hidden = !!st.last;
+      body.classList.remove('swap');
+      if (!st.last) {
+        TOUR.bar = card.querySelector('.tour-bar i').animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: TOUR_MS, fill: 'forwards' });
+        if (TOUR.paused) TOUR.bar.pause();
+        TOUR.bar.onfinish = () => { if (TOUR.on && TOUR.i === i) tourGo(i + 1); };
+      } else card.querySelector('.tour-bar i').style.transform = 'scaleX(1)';
+    };
+    const tourStart = () => {
+      if (!state.goals || !state.plan) return;
+      tourEl();
+      TOUR.on = true; TOUR.paused = false; TOUR.cur = null;
+      document.body.append(TOUR.ring, TOUR.card);
+      TOUR.card.querySelector('[data-t="pause"]').textContent = 'Пауза';
+      TOUR.card.animate([{ opacity: 0, transform: 'translateY(20px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
+      TOUR.ring.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400 });
+      cancelAnimationFrame(TOUR.raf); TOUR.raf = requestAnimationFrame(tourFrame);
+      tourGo(0);
+    };
+    const tourStop = () => {
+      if (!TOUR.on) return;
+      TOUR.on = false; clearTimeout(TOUR.timer); if (TOUR.bar) TOUR.bar.cancel(); cancelAnimationFrame(TOUR.raf);
+      const ring = TOUR.ring, card = TOUR.card;
+      ring.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
+      card.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(16px)' }], { duration: 260, fill: 'forwards' });
+      // убираем по таймеру, а не по onfinish: так рамка и карточка точно исчезнут, даже если анимацию прервали
+      setTimeout(() => { if (TOUR.on) return; [ring, card].forEach((x) => { x.remove(); x.getAnimations().forEach((a) => a.cancel()); }); }, 320);
+    };
+    $('tour-btn').addEventListener('click', tourStart);
+    document.addEventListener('keydown', (e) => {
+      if (!TOUR.on) return;
+      if (e.key === 'Escape') tourStop();
+      if (e.key === 'ArrowRight') TOUR.card.querySelector('[data-t="next"]').click();
+      if (e.key === 'ArrowLeft' && TOUR.i > 0) tourGo(TOUR.i - 1);
+    });
 
     // ---------- старт ----------
     const loadAll = async () => {
