@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>try { var P = JSON.parse(localStorage.getItem('edulens.prefs') || '{}'), T = P.theme || 'light'; if (T === 'auto') T = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.dataset.theme = T; document.documentElement.dataset.nav = P.nav || 'top'; } catch (e) { document.documentElement.dataset.theme = 'light'; document.documentElement.dataset.nav = 'top'; }</script>
   <style>
     [hidden] { display: none !important; }
     :root {
@@ -17,6 +18,14 @@
       --violet: #5b4bd6; --violet-soft: #ebe8fb; --night: #282046;
       --sun: #a99ff2; --sun-soft: #efecfd; --coral: #e2604c; --coral-soft: #fde7e2; --ok: #2f7a4f; --ok-soft: #e2f1e8;
       --ease: cubic-bezier(.16,1,.3,1);
+      --solid: var(--ink); --solid-b: var(--ink);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #13101c; --card: #1d1929; --ink: #ece9f6; --muted: #a9a3bd; --line: #312b44;
+      --violet: #8a7cf6; --violet-soft: #2a2450; --night: #0d0a16;
+      --sun: #5d53b0; --sun-soft: #252040; --coral: #ff8a73; --coral-soft: #3a2421; --ok: #63d496; --ok-soft: #17321f;
+      --solid: #4c40b8; --solid-b: #7064e6;
     }
     * { box-sizing: border-box; min-width: 0; }
     html { scroll-behavior: smooth; scroll-padding-top: 96px; }
@@ -968,7 +977,7 @@
       .bar-r { display: contents; }
       .brand { order: 1; flex: 1 1 0; min-width: 0; }
       .src { order: 2; }
-      .qbtn#help-btn { order: 3; }
+      .qbtn#help-btn, .qbtn#set-btn { order: 3; }
       .nav { order: 4; }
       .tcard .big { font-size: 32px; }
       .tcard h3 { font-size: 20px; }
@@ -1027,6 +1036,206 @@
     .up-err p { color: var(--muted); }
     .up-err .row { display: flex; flex-wrap: wrap; gap: 10px; }
     @media (max-width: 640px) { .up-t { font-size: 13px; } .up-dl .btn { flex: 1 1 auto; } }
+    /* ---------- настройки: положение панели разделов ---------- */
+    .nav-edge { display: none; }
+    @media (min-width: 761px) {
+      html[data-nav="bottom"] .bar { position: fixed; top: auto; bottom: 12px; left: 0; right: 0; margin: 0; }
+      html[data-nav="bottom"] .bar.away { transform: translateY(calc(100% + 24px)); }
+      html[data-nav="bottom"] .bar .wrap { box-shadow: 0 -8px 34px rgba(32,26,56,.12); }
+      html[data-nav="bottom"] body { padding-bottom: 92px; }
+      html[data-nav="bottom"] .tour-card { bottom: 104px; }
+      html[data-nav="left"] .bar, html[data-nav="right"] .bar { position: fixed; top: 12px; bottom: 12px; left: 12px; width: 240px; margin: 0; transform: none; will-change: auto; }
+      html[data-nav="right"] .bar { left: auto; right: 12px; }
+      html[data-nav="left"] .bar .wrap, html[data-nav="right"] .bar .wrap { width: 100%; height: 100%; flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 20px; padding: 18px 12px 14px; overflow: auto; }
+      html[data-nav="left"] .brand small, html[data-nav="right"] .brand small { display: block; white-space: normal; }
+      html[data-nav="left"] .nav, html[data-nav="right"] .nav { flex-direction: column; gap: 2px; padding: 6px; }
+      html[data-nav="left"] .nav a, html[data-nav="right"] .nav a { padding: 12px 14px; white-space: normal; font-size: 15px; }
+      html[data-nav="left"] .nav .nl-long, html[data-nav="right"] .nav .nl-long { display: inline; }
+      html[data-nav="left"] .nav .nl-short, html[data-nav="right"] .nav .nl-short { display: none; }
+      html[data-nav="left"] .bar-r, html[data-nav="right"] .bar-r { margin-top: auto; }
+      html[data-nav="left"] body { padding-left: 264px; }
+      html[data-nav="right"] body { padding-right: 264px; }
+      html[data-nav="left"] .tour-card.left { left: 276px; }
+      html[data-nav="right"] .tour-card:not(.left) { right: 276px; }
+    }
+    @media (max-width: 760px) {
+      html[data-nav="bottom"] .bar, html[data-nav="left"] .bar, html[data-nav="right"] .bar { transform: none; will-change: auto; }
+      /* снизу: разделы — одной строкой у нижнего края, шапка с логотипом остаётся сверху */
+      html[data-nav="bottom"] .bar .nav { position: fixed; z-index: 30; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); width: auto; flex-wrap: nowrap; gap: 2px; padding: 4px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: 0 -6px 30px rgba(32,26,56,.16); }
+      html[data-nav="bottom"] .bar .nav a { flex: 1 1 0; padding: 11px 2px; font-size: 12px; }
+      html[data-nav="bottom"] body { padding-bottom: 84px; }
+      html[data-nav="bottom"] .tour-card { bottom: 84px; }
+      /* слева / справа: стрелка у края, панель выезжает по нажатию */
+      html[data-nav="left"] .bar .nav, html[data-nav="right"] .bar .nav { position: fixed; z-index: 41; top: 50%; left: 0; width: 220px; flex-direction: column; flex-wrap: nowrap; gap: 2px; padding: 8px; border: 1px solid var(--line); border-left: 0; border-radius: 0 20px 20px 0; background: var(--card); box-shadow: 12px 0 40px rgba(32,26,56,.2); transform: translate(-110%, -50%); visibility: hidden; transition: transform .5s var(--ease), visibility 0s .5s; }
+      html[data-nav="right"] .bar .nav { left: auto; right: 0; border: 1px solid var(--line); border-right: 0; border-radius: 20px 0 0 20px; box-shadow: -12px 0 40px rgba(32,26,56,.2); transform: translate(110%, -50%); }
+      html.nav-open .bar .nav { transform: translate(0, -50%) !important; visibility: visible; transition: transform .5s var(--ease), visibility 0s; }
+      html[data-nav="left"] .bar .nav a, html[data-nav="right"] .bar .nav a { flex: none; padding: 13px 14px; font-size: 15px; text-align: left; }
+      html[data-nav="left"] .nav .nl-long, html[data-nav="right"] .nav .nl-long { display: inline; }
+      html[data-nav="left"] .nav .nl-short, html[data-nav="right"] .nav .nl-short { display: none; }
+      html[data-nav="left"] .nav-edge, html[data-nav="right"] .nav-edge { position: fixed; z-index: 42; top: 50%; left: 0; display: grid; place-items: center; width: 30px; height: 72px; margin-top: -36px; padding: 0; border: 0; border-radius: 0 16px 16px 0; background: var(--solid); color: #fff; box-shadow: 0 8px 24px rgba(32,26,56,.25); cursor: pointer; transition: left .5s var(--ease), right .5s var(--ease), border-radius .3s ease; }
+      html[data-nav="right"] .nav-edge { left: auto; right: 0; border-radius: 16px 0 0 16px; }
+      .nav-edge svg { transition: transform .5s var(--ease); }
+      html[data-nav="right"] .nav-edge svg { transform: rotate(180deg); }
+      html.nav-open[data-nav="left"] .nav-edge { left: 220px; }
+      html.nav-open[data-nav="right"] .nav-edge { right: 220px; }
+      html.nav-open[data-nav="left"] .nav-edge svg { transform: rotate(180deg); }
+      html.nav-open[data-nav="right"] .nav-edge svg { transform: none; }
+      .nav-shade { position: fixed; inset: 0; z-index: 40; background: rgba(20,16,32,.32); opacity: 0; pointer-events: none; transition: opacity .4s ease; }
+      html.nav-open .nav-shade { opacity: 1; pointer-events: auto; }
+    }
+    /* смена темы: мягкий круг от кнопки (если браузер умеет View Transitions) */
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+    html.vt-theme::view-transition-new(root) { animation: vt-reveal .6s cubic-bezier(.4,0,.2,1); }
+    @keyframes vt-reveal { from { clip-path: circle(0 at var(--vx, 50%) var(--vy, 0)); } to { clip-path: circle(150vmax at var(--vx, 50%) var(--vy, 0)); } }
+    html.vt-layout::view-transition-old(root) { animation: vt-out .35s ease both; }
+    html.vt-layout::view-transition-new(root) { animation: vt-in .5s cubic-bezier(.16,1,.3,1) both; }
+    @keyframes vt-out { to { opacity: 0; } }
+    @keyframes vt-in { from { opacity: 0; transform: scale(.985); } }
+    html.theming, html.theming * { transition: background-color .45s ease, color .45s ease, border-color .45s ease !important; }
+
+    /* ---------- окно настроек ---------- */
+    .qbtn svg { display: block; }
+    .set-sec { display: grid; gap: 8px; margin-top: 4px; }
+    .set-sec > b { font-size: 14px; }
+    .set-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .set-row.pos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .set-opt { display: grid; justify-items: center; gap: 8px; padding: 12px 8px 10px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 750; cursor: pointer; transition: border-color .3s ease, background .3s ease, scale .4s var(--ease); }
+    .set-opt:hover { scale: 1.03; border-color: var(--violet); }
+    .set-opt[aria-pressed="true"] { border-color: var(--violet); background: var(--violet-soft); box-shadow: 0 0 0 3px var(--violet-soft); }
+    .set-opt small { color: var(--muted); font-size: 12px; font-weight: 600; text-align: center; line-height: 1.3; }
+    .sw { position: relative; display: block; width: 64px; height: 44px; border-radius: 10px; border: 1px solid rgba(0,0,0,.08); overflow: hidden; }
+    .sw.l { background: #f4f2ec; } .sw.d { background: #13101c; } .sw.a { background: linear-gradient(135deg, #f4f2ec 50%, #13101c 50%); }
+    .sw i { position: absolute; left: 8px; right: 8px; height: 7px; border-radius: 4px; }
+    .sw i:nth-child(1) { top: 9px; width: 60%; } .sw i:nth-child(2) { top: 21px; } .sw i:nth-child(3) { top: 31px; width: 40%; background: #5b4bd6 !important; }
+    .sw.l i, .sw.a i { background: #ddd8e6; } .sw.d i { background: #3a3350; }
+    .lay { position: relative; display: block; width: 64px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
+    .lay::before { content: ""; position: absolute; border-radius: 4px; background: var(--violet); transition: all .4s var(--ease); }
+    .lay.top::before { left: 5px; right: 5px; top: 5px; height: 8px; }
+    .lay.bottom::before { left: 5px; right: 5px; bottom: 5px; height: 8px; }
+    .lay.left::before { left: 5px; top: 5px; bottom: 5px; width: 14px; }
+    .lay.right::before { right: 5px; top: 5px; bottom: 5px; width: 14px; }
+    .lay.edge::before { top: 15px; bottom: 15px; width: 6px; border-radius: 0 4px 4px 0; }
+    .lay.left.edge::before { left: 0; } .lay.right.edge::before { right: 0; left: auto; border-radius: 4px 0 0 4px; }
+    .set-note { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--bg); color: var(--muted); font-size: 13px; line-height: 1.5; }
+    @media (max-width: 520px) { .set-row.pos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .set-opt { padding: 10px 6px; } }
+    /* dark:start */
+    /* тёмная тема: сгенерировано из правил выше (gendark.py), правьте исходные правила и перегенерируйте */
+    :where(html[data-theme="dark"]) .btn.main { box-shadow: 0 10px 24px rgba(0,0,0,0.55); }
+    :where(html[data-theme="dark"]) .bar .wrap { box-shadow: 0 14px 36px rgba(0,0,0,0.13); }
+    :where(html[data-theme="dark"]) .src i { background: #514b63; }
+    :where(html[data-theme="dark"]) .src.live i { box-shadow: 0 0 0 0 rgba(0,0,0,0.70); }
+    :where(html[data-theme="dark"]) .stage { background: linear-gradient(150deg, #231c41, #42261c); }
+    :where(html[data-theme="dark"]) .board { box-shadow: 0 30px 60px rgba(0,0,0,0.31); }
+    :where(html[data-theme="dark"]) .track { background: #2e2638; }
+    :where(html[data-theme="dark"]) .hero-cta .play { border-color: transparent transparent transparent #3a3450; }
+    :where(html[data-theme="dark"]) .tour-ring { box-shadow: 0 0 0 9999px rgba(0,0,0,0.70); }
+    :where(html[data-theme="dark"]) .tour-card { box-shadow: 0 30px 70px rgba(0,0,0,0.70); }
+    :where(html[data-theme="dark"]) .tour-chip.ok { background: #1d442b; color: #abedc6; }
+    :where(html[data-theme="dark"]) .tour-card p { color: #d6d4e3; }
+    :where(html[data-theme="dark"]) .tour-checks span.on { border-color: #2b643e; background: #1d442b; color: #abedc6; }
+    :where(html[data-theme="dark"]) .rob-l li.ok i { background: #1d442b; color: #abedc6; }
+    :where(html[data-theme="dark"]) .rob-l li.no i { background: #41211c; }
+    :where(html[data-theme="dark"]) .rob-v.ok { background: #1d442b; color: #adebc7; }
+    :where(html[data-theme="dark"]) .rob-v.no { background: #41211c; color: #f0b3a8; }
+    :where(html[data-theme="dark"]) .sub-r .bar2 i { background: #4d4569; }
+    :where(html[data-theme="dark"]) .note { box-shadow: 0 14px 34px rgba(0,0,0,0.26); }
+    :where(html[data-theme="dark"]) .note .ic { color: #edb5ab; }
+    :where(html[data-theme="dark"]) .tiles.in .tile:hover { border-color: #342b64; box-shadow: 0 22px 44px rgba(0,0,0,0.22); }
+    :where(html[data-theme="dark"]) .tm .mb > span:last-child, :where(html[data-theme="dark"]) .tm .one { background: #2e2638; }
+    :where(html[data-theme="dark"]) .tm i { background: #4d4569; }
+    :where(html[data-theme="dark"]) .tm .mspark i { background: #32294d; }
+    :where(html[data-theme="dark"]) .tv.load { background: #30293a; }
+    :where(html[data-theme="dark"]) .flag.hot { color: #eeb3aa; }
+    :where(html[data-theme="dark"]) .flag.warn { color: #b7b1e7; }
+    :where(html[data-theme="dark"]) .meter { background: #2e2638; }
+    :where(html[data-theme="dark"]) .tabs button[aria-pressed="true"] { background: var(--solid); border-color: var(--solid-b); }
+    :where(html[data-theme="dark"]) .bar2 { background: #2e2638; }
+    :where(html[data-theme="dark"]) .bar2 i { background: #4d4569; }
+    :where(html[data-theme="dark"]) .warn { color: #b7b1e7; }
+    :where(html[data-theme="dark"]) .ln .track { background: #2b223a; }
+    :where(html[data-theme="dark"]) .delta.down { color: #eeb3aa; }
+    :where(html[data-theme="dark"]) .totals { border-top: 2px solid var(--solid-b); }
+    :where(html[data-theme="dark"]) .nav .pill { background: var(--solid); }
+    :where(html[data-theme="dark"]) dialog.help { box-shadow: 0 40px 90px rgba(0,0,0,0.66); }
+    :where(html[data-theme="dark"]) dialog.help::backdrop { background: rgba(0,0,0,0.67); }
+    :where(html[data-theme="dark"]) .help dd { color: #d7d4e3; }
+    :where(html[data-theme="dark"]) .grades button[aria-pressed="true"] { background: var(--solid); border-color: var(--solid-b); }
+    :where(html[data-theme="dark"]) .tcard:hover { border-color: #342b64; box-shadow: 0 20px 40px rgba(0,0,0,0.20); }
+    :where(html[data-theme="dark"]) .tcard .mini { background: #2e2638; }
+    :where(html[data-theme="dark"]) .tcard.mine:not(.custom) { border-color: #352b64; }
+    :where(html[data-theme="dark"]) .an-fly { box-shadow: 0 24px 50px rgba(0,0,0,0.35); }
+    :where(html[data-theme="dark"]) .pv-tabs button[aria-pressed="true"] { background: var(--solid); }
+    :where(html[data-theme="dark"]) .sbar { background: #2b223a; }
+    :where(html[data-theme="dark"]) .sbar .free { background: repeating-linear-gradient(135deg, #2d2538 0 7px, #332b41 7px 14px); }
+    :where(html[data-theme="dark"]) .hp-foot { border-top: 2px solid var(--solid-b); }
+    :where(html[data-theme="dark"]) .hp-foot .pool.free { color: #ffde99; }
+    :where(html[data-theme="dark"]) .to-cal-msg { background: #292137; }
+    :where(html[data-theme="dark"]) .to-cal-msg.good { background: #22422f; color: #b3e5c8; }
+    :where(html[data-theme="dark"]) .to-cal-msg.bad { background: #42231c; color: #eeb2aa; }
+    :where(html[data-theme="dark"]) .btn.dark { background: var(--solid); border-color: var(--solid-b); }
+    :where(html[data-theme="dark"]) .btn.ai-b { border-color: #342b64; }
+    :where(html[data-theme="dark"]) .search input:focus, :where(html[data-theme="dark"]) .inp:focus { box-shadow: 0 0 0 4px rgba(0,0,0,0.26); }
+    :where(html[data-theme="dark"]) .lvl.hard { color: #f0b2a8; }
+    :where(html[data-theme="dark"]) .an-plus { border: 2px dashed #433857; }
+    :where(html[data-theme="dark"]) .pop { box-shadow: 0 24px 60px rgba(0,0,0,0.44); }
+    :where(html[data-theme="dark"]) .sortbar button[aria-pressed="true"] { background: var(--solid); }
+    :where(html[data-theme="dark"]) dialog.sched { box-shadow: 0 40px 90px rgba(0,0,0,0.66); }
+    :where(html[data-theme="dark"]) dialog.sched::backdrop { background: rgba(0,0,0,0.67); }
+    :where(html[data-theme="dark"]) .sb-steps li.on { background: var(--solid); }
+    :where(html[data-theme="dark"]) .sb-row:hover { border-color: #342b64; }
+    :where(html[data-theme="dark"]) .sb-row:has(input:checked) { background: #1d183a; }
+    :where(html[data-theme="dark"]) .sb-row .ck { border: 2px solid #443d52; }
+    :where(html[data-theme="dark"]) .sb-row .ck::after { border: solid #3a3450; }
+    :where(html[data-theme="dark"]) .sb-row input:focus-visible + .ck { box-shadow: 0 0 0 4px rgba(0,0,0,0.44); }
+    :where(html[data-theme="dark"]) .sb-row .mini { background: #2c243a; }
+    :where(html[data-theme="dark"]) .sb-new { border: 2px dashed #342b64; }
+    :where(html[data-theme="dark"]) .sb-t thead th { background: #1d183a; }
+    :where(html[data-theme="dark"]) .sb-t thead .tt { background: #1d183a; }
+    :where(html[data-theme="dark"]) .sb-t .inp.h.on { border-color: #342b64; background: #1f193b; }
+    :where(html[data-theme="dark"]) .toast { background: var(--solid); }
+    :where(html[data-theme="dark"]) .tview .tv-pill { background: var(--solid); }
+    :where(html[data-theme="dark"]) .cg-steps button[aria-current="step"] { background: var(--solid); border-color: var(--solid-b); }
+    :where(html[data-theme="dark"]) .cg-card { box-shadow: 0 1px 0 var(--line), 0 14px 34px rgba(0,0,0,0.13); }
+    :where(html[data-theme="dark"]) .cg-pick[aria-pressed="true"] { border-color: var(--solid-b); }
+    :where(html[data-theme="dark"]) .cg-cls button[aria-pressed="true"] { background: var(--solid); border-color: var(--solid-b); }
+    :where(html[data-theme="dark"]) .cg-choice[aria-pressed="true"] { border-color: var(--solid-b); }
+    :where(html[data-theme="dark"]) .cg-rate .bars i { background: #30273e; }
+    :where(html[data-theme="dark"]) .cg-rate.lv-mid small { color: #b7b1e7; }
+    :where(html[data-theme="dark"]) .cg-flag { color: #b7b1e7; }
+    :where(html[data-theme="dark"]) .cg-lv.lv-none { background: #3d3748; }
+    :where(html[data-theme="dark"]) .cg-msg.bad { color: #efb3a9; }
+    :where(html[data-theme="dark"]) .cg-save { border-top: 2px solid var(--solid-b); }
+    :where(html[data-theme="dark"]) .yr-find { background: var(--solid); box-shadow: 0 18px 40px rgba(0,0,0,0.48); }
+    :where(html[data-theme="dark"]) button.yr-t[aria-pressed="true"] { border-color: var(--solid-b); }
+    :where(html[data-theme="dark"]) .yr-del.sure { color: #f0b3a8; }
+    :where(html[data-theme="dark"]) dialog.tdlg::backdrop { background: rgba(0,0,0,0.61); }
+    :where(html[data-theme="dark"]) .tdlg-in { box-shadow: 0 30px 80px rgba(0,0,0,0.66); }
+    :where(html[data-theme="dark"]) .tdlg-chip { background: var(--solid); }
+    :where(html[data-theme="dark"]) .tdlg-chip button { background: rgba(30,26,46,0.12); }
+    :where(html[data-theme="dark"]) .tdlg-add:hover { background: #241d45; }
+    :where(html[data-theme="dark"]) .tdlg-g button[aria-pressed="true"] { border-color: var(--solid-b); background: var(--solid); }
+    :where(html[data-theme="dark"]) .tdlg-err { color: #edb5ab; }
+    :where(html[data-theme="dark"]) .yr-t:hover { border-color: #342b64; box-shadow: 0 16px 32px rgba(0,0,0,0.18); }
+    :where(html[data-theme="dark"]) .yr-seg i { background: var(--solid); }
+    :where(html[data-theme="dark"]) .yr-mchips button[aria-pressed="true"] { background: var(--solid); border-color: var(--solid-b); }
+    :where(html[data-theme="dark"]) .yr-legend .k-off::before { background: repeating-linear-gradient(135deg, #463f33 0 3px, transparent 3px 6px); }
+    :where(html[data-theme="dark"]) .yr-day.off { background: repeating-linear-gradient(135deg, var(--bg) 0 8px, #3f3829 8px 10px); }
+    :where(html[data-theme="dark"]) .yr-mrow:hover { box-shadow: 0 14px 28px rgba(0,0,0,0.15); }
+    :where(html[data-theme="dark"]) .yr-line { background: #2e2638; }
+    :where(html[data-theme="dark"]) .yr-exp { background: var(--solid); }
+    :where(html[data-theme="dark"]) .yr-exp .btn { background: rgba(30,26,46,0.08); }
+    :where(html[data-theme="dark"]) .yr-exp .btn:hover { border-color: #3a3450; background: rgba(30,26,46,0.16); }
+    :where(html[data-theme="dark"]) .yr-exp.ktp .btn { border-color: #342b64; }
+    :where(html[data-theme="dark"]) .yr-exp.ktp .btn.dark { border-color: var(--solid-b); background: var(--solid); }
+    :where(html[data-theme="dark"]) .sk { background: #30293a; }
+    :where(html[data-theme="dark"]) .err { color: #f0b3a8; }
+    @media (min-width: 761px) { :where(html[data-theme="dark"])[data-nav="bottom"] .bar .wrap { box-shadow: 0 -8px 34px rgba(0,0,0,0.26); } }
+    @media (max-width: 760px) { :where(html[data-theme="dark"])[data-nav="bottom"] .bar .nav { box-shadow: 0 -6px 30px rgba(0,0,0,0.35); } }
+    @media (max-width: 760px) { :where(html[data-theme="dark"])[data-nav="left"] .bar .nav, :where(html[data-theme="dark"])[data-nav="right"] .bar .nav { box-shadow: 12px 0 40px rgba(0,0,0,0.44); } }
+    @media (max-width: 760px) { :where(html[data-theme="dark"])[data-nav="right"] .bar .nav { box-shadow: -12px 0 40px rgba(0,0,0,0.44); } }
+    @media (max-width: 760px) { :where(html[data-theme="dark"])[data-nav="left"] .nav-edge, :where(html[data-theme="dark"])[data-nav="right"] .nav-edge { box-shadow: 0 8px 24px rgba(0,0,0,0.55); } }
+    @media (max-width: 760px) { :where(html[data-theme="dark"]) .nav-shade { background: rgba(0,0,0,0.51); } }
+    /* dark:end */
   </style>
 </head>
 <body>
@@ -1037,10 +1246,22 @@
       <nav class="nav" id="nav" aria-label="Разделы сайта"><i class="pill" aria-hidden="true"></i><a href="#/" data-nav="home">Главная</a><a href="#/topics" data-nav="topics">Мои темы</a><a href="#/analysis" data-nav="analysis">Сравнение</a><a href="#/schedule" data-nav="schedule" aria-label="Расписание учителей"><span class="nl-long">Расписание учителей</span><span class="nl-short" aria-hidden="true">Расписание</span></a><a href="#/build" data-nav="build" aria-label="Составить график"><span class="nl-long">Составить график</span><span class="nl-short" aria-hidden="true">Составить</span></a><a href="./schedule.html" data-nav="calendar" id="nav-cal" hidden>Календарь</a></nav>
       <div class="bar-r">
         <span class="src" id="src"><i></i><span id="src-t">Загружаем данные…</span></span>
-        <button class="qbtn" id="help-btn" type="button" aria-haspopup="dialog" aria-label="Что означают обозначения на сайте" title="Что означают обозначения">?</button>
+        <button class="qbtn" id="set-btn" type="button" aria-haspopup="dialog" aria-label="Настройки: тема и положение панели" title="Настройки"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" stroke="currentColor" stroke-width="2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4.9a7.7 7.7 0 0 0-2.6-1.5L14 2.4h-4l-.4 2.5A7.7 7.7 0 0 0 7 6.4l-2.4-.9-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-.9a7.7 7.7 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.7 7.7 0 0 0 2.6-1.5l2.4.9 2-3.4-2-1.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button><button class="qbtn" id="help-btn" type="button" aria-haspopup="dialog" aria-label="Что означают обозначения на сайте" title="Что означают обозначения">?</button>
       </div>
     </div>
   </header>
+  <button class="nav-edge" id="nav-edge" type="button" aria-label="Открыть разделы" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="nav-shade" id="nav-shade" aria-hidden="true"></div>
+
+  <dialog class="tdlg setdlg" id="setdlg" aria-labelledby="setdlg-h">
+    <div class="tdlg-in">
+      <div class="tdlg-h"><h2 id="setdlg-h">Настройки</h2><button class="qbtn" type="button" id="set-x" aria-label="Закрыть">✕</button></div>
+      <div class="set-sec"><b>Тема</b><div class="set-row" id="set-theme"></div></div>
+      <div class="set-sec"><b>Панель разделов</b><div class="set-row pos" id="set-pos"></div></div>
+      <p class="set-note" id="set-note"></p>
+      <div class="tdlg-f"><button class="btn" type="button" id="set-reset">Как было</button><button class="btn dark" type="button" id="set-ok">Готово</button></div>
+    </div>
+  </dialog>
 
   <dialog class="help" id="help" aria-labelledby="help-title">
     <span class="help-q" aria-hidden="true">?</span>
@@ -3118,14 +3339,16 @@
       if (clone) document.body.appendChild(el);
       const me = { el, clone, anims: [] };
       leaving = me;
+      // панель слева или справа — страницы листаются сверху вниз, иначе — слева направо
+      const vert = navSide(), H = window.innerHeight, ax = (v) => (vert ? 'translateY(' : 'translateX(') + v + 'px)';
       return () => {
         window.scrollTo({ top: 0, behavior: 'instant' });
-        const out = el.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(' + (-dir * W * .35) + 'px)', opacity: 0 }],
+        const out = el.animate([{ transform: 'none', opacity: 1 }, { transform: ax(-dir * (vert ? H * .22 : W * .35)), opacity: 0 }],
           { duration: 300, easing: 'cubic-bezier(.55,0,.8,.15)', fill: 'forwards' });
         out.onfinish = () => { if (leaving === me) endLeave(); };
         me.anims.push(out);
         toEl.getAnimations().forEach((a) => a.cancel());
-        toEl.animate([{ transform: 'translateX(' + (dir * Math.min(W, 520)) + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+        toEl.animate([{ transform: ax(dir * (vert ? Math.min(H * .5, 380) : Math.min(W, 520))), opacity: 0 }, { transform: 'none', opacity: 1 }],
           { duration: 560, delay: 140, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
         // страховка: если вкладка была в фоне и анимация не закончилась, старая страница всё равно уходит
         setTimeout(() => { if (leaving === me) endLeave(); }, 900);
@@ -3170,6 +3393,87 @@
     };
     window.addEventListener('hashchange', onRoute);
     window.addEventListener('resize', () => setNav(route.name || 'home', true));
+
+    // ---------- настройки: тема и положение панели (хранятся в браузере) ----------
+    const PREF_KEY = 'edulens.prefs';
+    const prefs = (() => { try { return Object.assign({ theme: 'light', nav: 'top' }, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch (e) { return { theme: 'light', nav: 'top' }; } })();
+    const isPhone = () => innerWidth <= 760;
+    const navSide = () => !isPhone() && ['left', 'right'].includes(document.documentElement.dataset.nav);
+    const darkMq = matchMedia('(prefers-color-scheme: dark)');
+    const themeOf = (t) => (t === 'auto' ? (darkMq.matches ? 'dark' : 'light') : t);
+    const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} };
+    // смена с плавным переходом: тема раскрывается кругом от нажатой кнопки, раскладка — мягким наплывом
+    const withTransition = (kind, from, fn) => {
+      const root = document.documentElement;
+      if (from) { const r = from.getBoundingClientRect(); root.style.setProperty('--vx', r.left + r.width / 2 + 'px'); root.style.setProperty('--vy', r.top + r.height / 2 + 'px'); }
+      if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        root.classList.add('vt-' + kind);
+        const t = document.startViewTransition(fn);
+        t.finished.finally(() => root.classList.remove('vt-' + kind));
+      } else if (kind === 'theme') { root.classList.add('theming'); fn(); setTimeout(() => root.classList.remove('theming'), 500); }
+      else fn();
+    };
+    const applyTheme = () => {
+      const t = themeOf(prefs.theme);
+      document.documentElement.dataset.theme = t;
+      const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'dark' ? '#13101c' : '#f4f2ec';
+    };
+    const applyNav = () => {
+      document.documentElement.dataset.nav = prefs.nav;
+      document.documentElement.classList.remove('nav-open');
+      const bar = document.querySelector('header.bar'); if (bar) bar.classList.remove('away');
+      setNav(route.name || 'home', true);
+    };
+    darkMq.addEventListener('change', () => { if (prefs.theme === 'auto') withTransition('theme', null, applyTheme); });
+    const SET_THEMES = [['light', 'Светлая', 'l'], ['dark', 'Тёмная', 'd'], ['auto', 'Как в системе', 'a']];
+    const SET_POS = [['top', 'Сверху'], ['bottom', 'Снизу'], ['left', 'Слева'], ['right', 'Справа']];
+    const setRender = () => {
+      const ph = isPhone();
+      $('set-theme').innerHTML = SET_THEMES.map(([k, t, c]) => '<button type="button" class="set-opt" data-set-theme="' + k + '" aria-pressed="' + (prefs.theme === k) + '"><span class="sw ' + c + '"><i></i><i></i><i></i></span>' + t + '</button>').join('');
+      $('set-pos').innerHTML = SET_POS.map(([k, t]) => {
+        const edge = ph && (k === 'left' || k === 'right');
+        return '<button type="button" class="set-opt" data-set-pos="' + k + '" aria-pressed="' + (prefs.nav === k) + '"><span class="lay ' + k + (edge ? ' edge' : '') + '"></span>' + t + (edge ? '<small>стрелка у края</small>' : '') + '</button>';
+      }).join('');
+      $('set-note').textContent = ph
+        ? 'На телефоне панель — сверху или снизу. «Слева» и «Справа» — это стрелка у края экрана: нажмите, и разделы выедут сбоку.'
+        : 'Панель слева или справа — страницы листаются сверху вниз. Сверху или снизу — слева направо. Настройки сохраняются в этом браузере.';
+    };
+    const setOpen = () => {
+      const dlg = $('setdlg'); setRender(); dlg.showModal();
+      dlg.querySelector('.tdlg-in').animate([{ opacity: 0, transform: 'translateY(18px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
+    };
+    const setClose = () => {
+      const dlg = $('setdlg'); if (!dlg.open) return;
+      dlg.querySelector('.tdlg-in').animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(12px) scale(.97)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).onfinish = () => { dlg.close(); dlg.querySelector('.tdlg-in').getAnimations().forEach((x) => x.cancel()); };
+    };
+    $('set-btn').addEventListener('click', setOpen);
+    $('set-x').addEventListener('click', setClose); $('set-ok').addEventListener('click', setClose);
+    $('setdlg').addEventListener('cancel', (e) => { e.preventDefault(); setClose(); });
+    $('setdlg').addEventListener('click', (e) => {
+      if (e.target === $('setdlg')) { setClose(); return; }
+      const th = e.target.closest('[data-set-theme]'), ps = e.target.closest('[data-set-pos]');
+      if (th && th.dataset.setTheme !== prefs.theme) {
+        prefs.theme = th.dataset.setTheme; savePrefs(); setRender();
+        if (themeOf(prefs.theme) !== document.documentElement.dataset.theme) withTransition('theme', th, applyTheme);
+      }
+      if (ps && ps.dataset.setPos !== prefs.nav) { prefs.nav = ps.dataset.setPos; savePrefs(); setRender(); withTransition('layout', ps, applyNav); }
+    });
+    $('set-reset').addEventListener('click', (e) => {
+      const th = prefs.theme !== 'light', ps = prefs.nav !== 'top';
+      prefs.theme = 'light'; prefs.nav = 'top'; savePrefs(); setRender();
+      if (th || ps) withTransition(th ? 'theme' : 'layout', e.currentTarget, () => { applyTheme(); applyNav(); });
+    });
+    // телефон, панель сбоку: стрелка открывает и закрывает разделы
+    const edgeToggle = (open) => {
+      const root = document.documentElement, on = open ?? !root.classList.contains('nav-open');
+      root.classList.toggle('nav-open', on); $('nav-edge').setAttribute('aria-expanded', on); $('nav-edge').setAttribute('aria-label', on ? 'Закрыть разделы' : 'Открыть разделы');
+      if (on) setTimeout(() => setNav(route.name || 'home', true), 30);
+    };
+    $('nav-edge').addEventListener('click', () => edgeToggle());
+    $('nav-shade').addEventListener('click', () => edgeToggle(false));
+    $('nav').addEventListener('click', (e) => { if (e.target.closest('a') && document.documentElement.classList.contains('nav-open')) setTimeout(() => edgeToggle(false), 120); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.documentElement.classList.contains('nav-open')) edgeToggle(false); });
+    applyTheme();
 
     // ---------- справка «?» ----------
     // кнопка «?» сама вырастает в окно справки и уезжает в центр, крестик возвращает её на место
@@ -4096,7 +4400,7 @@
         raf = requestAnimationFrame(() => {
           raf = 0;
           const y = window.scrollY, dy = y - y0;
-          if (getComputedStyle(bar).position !== 'sticky' || y < 160 || dy < -8) { bar.classList.remove('away'); y0 = y; }
+          if (!(getComputedStyle(bar).position === 'sticky' || (document.documentElement.dataset.nav === 'bottom' && getComputedStyle(bar).position === 'fixed')) || y < 160 || dy < -8) { bar.classList.remove('away'); y0 = y; }
           else if (dy > 8) { bar.classList.add('away'); y0 = y; }
         });
       }, { passive: true });
@@ -4106,6 +4410,13 @@
     // ---------- краткий экскурс: сайт сам проходит по всем разделам и по трём пунктам кейса на цели 5.1.2.16 ----------
     // Все числа берутся из данных API (state), в тексте ничего не захардкожено.
     const TOUR = { on: false, i: 0, el: null, ring: null, card: null, cur: null, raf: 0, bar: null, paused: false, timer: 0, side: 'r' };
+    const barInset = () => {
+      const bar = document.querySelector('header.bar'), pos = document.documentElement.dataset.nav, cs = bar && getComputedStyle(bar);
+      if (!bar || bar.classList.contains('away')) return { top: 0, bottom: 0 };
+      if (pos === 'bottom') { const el = innerWidth <= 760 ? $('nav') : bar, r = el.getBoundingClientRect(); return { top: 0, bottom: Math.max(0, innerHeight - r.top) }; }
+      if (pos === 'top' && cs.position !== 'static') return { top: Math.max(0, bar.getBoundingClientRect().bottom), bottom: 0 };
+      return { top: 0, bottom: 0 };
+    };
     const tourMs = (st) => Math.max(9000, Math.min(19000, (st.h.length + st.t.length) * 52));
     const tourSteps = () => {
       const g = goalBy(FOCUS) || {}, c = state.compare[FOCUS] || {}, s = c.summary || {}, p = state.plan || {}, goals = state.goals || [];
@@ -4186,8 +4497,8 @@
       if (!TOUR.on) return;
       const t = TOUR.el;
       if (t && t.isConnected && t.offsetParent !== null) {
-        const r = t.getBoundingClientRect(), pad = 8, nav = document.querySelector('header.bar'), navB = nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0;
-        const floor = innerWidth < 760 ? TOUR.card.getBoundingClientRect().top - 10 : innerHeight - 8;
+        const r = t.getBoundingClientRect(), pad = 8, ins = barInset(), navB = ins.top;
+        const floor = innerWidth < 760 ? TOUR.card.getBoundingClientRect().top - 10 : innerHeight - 8 - ins.bottom;
         const y0 = Math.max(r.top - pad, navB + 4), y1 = Math.min(r.bottom + pad, floor);
         const want = { x: r.left - pad, y: y0, w: r.width + pad * 2, h: Math.max(0, y1 - y0) };
         if (!TOUR.cur) TOUR.cur = Object.assign({}, want);
@@ -4233,8 +4544,8 @@
       card.querySelector('[data-t="next"]').textContent = st.last ? 'Готово' : 'Дальше';
       body.classList.remove('swap');
       if (target) {
-        const nav = document.querySelector('header.bar'), navB = nav && getComputedStyle(nav).position !== 'static' ? Math.max(0, nav.getBoundingClientRect().bottom) : 0;
-        const r = target.getBoundingClientRect(), room = innerHeight - navB - (innerWidth < 760 ? card.offsetHeight + 30 : 20);
+        const ins = barInset(), navB = ins.top;
+        const r = target.getBoundingClientRect(), room = innerHeight - navB - ins.bottom - (innerWidth < 760 ? card.offsetHeight + 30 : 20);
         const y = r.height > room ? r.top + scrollY - navB - 14 : r.top + scrollY - navB - Math.max(14, (room - r.height) / 2);
         scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
         setTimeout(tourSide, 450);
