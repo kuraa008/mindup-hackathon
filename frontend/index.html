@@ -88,6 +88,25 @@
     .hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 22px; }
     .hero-cta span { color: var(--muted); font-size: 14px; }
     .hero-cta .play { display: inline-block; width: 0; height: 0; margin-right: 10px; border-style: solid; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent #fff; }
+    .hm-hero { padding: clamp(40px, 6vw, 76px) 0 clamp(22px, 3vw, 34px); max-width: 880px; }
+    .hm-eyebrow { margin: 0 0 14px; color: var(--violet); font-size: 14px; font-weight: 700; letter-spacing: .02em; }
+    .hm-hero .lead { margin-top: 18px; font-size: 19px; max-width: 720px; }
+    .hm-path { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: clamp(36px, 5vw, 56px); }
+    .hm-step { position: relative; display: grid; align-content: start; gap: 6px; padding: 22px 24px 20px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); color: inherit; text-decoration: none; transition: transform .25s var(--ease), border-color .25s ease, box-shadow .25s ease; }
+    .hm-step:hover { transform: translateY(-4px); border-color: #cfc7fb; box-shadow: 0 14px 34px rgba(76,64,184,.12); }
+    .hm-step:not(:last-child)::after { content: "→"; position: absolute; right: -13px; top: 50%; z-index: 2; display: grid; place-items: center; width: 26px; height: 26px; margin-top: -13px; border-radius: 50%; background: var(--card); border: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+    .hm-n { color: var(--muted); font-size: 13px; font-weight: 700; }
+    .hm-v { font-size: clamp(36px, 4.4vw, 52px); line-height: 1.02; font-weight: 800; letter-spacing: -.045em; }
+    .hm-v.hot { color: var(--coral); } .hm-v.vio { color: var(--violet); }
+    .hm-t { color: var(--ink); font-size: 15px; line-height: 1.5; }
+    .hm-go { margin-top: 8px; color: var(--violet); font-size: 14px; font-weight: 700; }
+    .hm-more { margin-top: clamp(40px, 5vw, 64px); }
+    .hm-more h2 { margin-bottom: 16px; font-size: clamp(22px, 2.4vw, 28px); }
+    .hm-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .hm-list a { display: grid; gap: 6px; align-content: start; padding: 18px 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: inherit; text-decoration: none; transition: border-color .2s ease, transform .2s var(--ease); }
+    .hm-list a:hover { border-color: #cfc7fb; transform: translateY(-3px); }
+    .hm-list b { font-size: 16px; } .hm-list span { color: var(--muted); font-size: 14px; line-height: 1.5; }
+    @media (max-width: 820px) { .hm-path, .hm-list { grid-template-columns: 1fr; } .hm-step:not(:last-child)::after { display: none; } }
     .tour-ring { position: fixed; z-index: 60; top: 0; left: 0; width: 0; height: 0; border: 3px solid var(--violet); border-radius: 22px; box-shadow: 0 0 0 9999px rgba(32,26,56,.42); pointer-events: none; will-change: transform; }
     .tour-card { position: fixed; z-index: 61; right: 24px; bottom: 24px; width: min(400px, calc(100% - 24px)); padding: 20px 20px 16px; border-radius: 22px; background: var(--card); color: var(--ink); box-shadow: 0 30px 70px rgba(32,26,56,.35); }
     .tour-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 13px; font-weight: 700; }
@@ -1349,31 +1368,31 @@
 
   <main class="wrap views" id="views">
    <div class="view" id="v-home">
-    <div class="hero">
-      <div>
-        <h1 class="finding" id="finding">Считаем, где нужнее час повторения…</h1>
-        <p class="lead" id="hero-lead">Трудные темы, сравнение изданий и план часов — по входной и итоговой диагностике.</p>
-        <div class="hero-cta"><button class="btn main" id="tour-btn" type="button"><i class="play" aria-hidden="true"></i>Краткий экскурс</button><span>все разделы и три пункта кейса за 2 минуты</span></div>
-      </div>
-      <div class="stage" id="stage"><div class="board"><div class="sk" style="height:260px"></div></div></div>
-    </div>
+    <header class="hm-hero">
+      <p class="hm-eyebrow">Для методиста · математика 5–11 классы</p>
+      <h1 class="finding" id="finding">Где программа буксует и что с этим делать</h1>
+      <p class="lead" id="hero-lead">Находим трудные темы, сравниваем издания учебника и переносим час повторения туда, где он нужнее. Общее время не меняется.</p>
+    </header>
 
-    <section class="map" aria-labelledby="map-h">
-      <h2 class="map-h" id="map-h">Что есть на сайте</h2>
-      <div class="tiles" id="tiles">
-        <a class="tile" href="#/topics" style="--i:0"><span class="tl">Мои темы</span><b class="tv" data-k="goals">…</b><span class="ts" data-k="goals-s">целей обучения: доля освоивших и n</span><span class="tm" data-k="goals-m"></span><i class="ta" aria-hidden="true">→</i></a>
-        <a class="tile" href="#/topic/5.1.2.16" style="--i:1"><span class="tl">Трудная тема</span><b class="tv" data-k="hard">…</b><span class="ts" data-k="hard-s">классы, соседние цели, проверка вывода</span><span class="tm" data-k="hard-m"></span><i class="ta" aria-hidden="true">→</i></a>
-        <a class="tile" href="#/analysis" style="--i:2"><span class="tl">Сравнение изданий</span><b class="tv" data-k="ed">…</b><span class="ts" data-k="ed-s">прирост в сопоставимых классах</span><span class="tm" data-k="ed-m"></span><i class="ta" aria-hidden="true">→</i></a>
-        <a class="tile" href="#plan" style="--i:3"><span class="tl">План часов</span><b class="tv" data-k="plan">…</b><span class="ts" data-k="plan-s">до и после, общее время то же</span><i class="ta" aria-hidden="true">→</i></a>
-        <a class="tile" href="#/schedule" style="--i:4"><span class="tl">Расписание учителей</span><b class="tv" data-k="tch">…</b><span class="ts" data-k="tch-s">годовой график, КТП в Excel</span><i class="ta" aria-hidden="true">→</i></a>
-        <a class="tile" href="#/build" style="--i:5"><span class="tl">Составить график</span><b class="tv">4 шага</b><span class="ts">темы → сложность → часы → Excel, Word, PDF</span><i class="ta" aria-hidden="true">→</i></a>
-      </div>
+    <section class="hm-path" id="hm-path" aria-label="От проблемы к действию">
+      <a class="hm-step" href="#/topic/5.1.2.16" id="hm-1"><span class="hm-n">1 · Проблема</span><b class="hm-v hot" data-k="v1">…</b><span class="hm-t" data-k="t1">Ищем самую трудную тему</span><span class="hm-go">Открыть тему →</span></a>
+      <a class="hm-step" href="#/analysis" id="hm-2"><span class="hm-n">2 · Что помогает</span><b class="hm-v vio" data-k="v2">…</b><span class="hm-t" data-k="t2">Сравниваем два издания</span><span class="hm-go">Сравнить издания →</span></a>
+      <a class="hm-step" href="#plan" id="hm-3"><span class="hm-n">3 · Что делаем</span><b class="hm-v" data-k="v3">…</b><span class="hm-t" data-k="t3">Считаем перенос часов</span><span class="hm-go">Смотреть план →</span></a>
     </section>
 
     <section class="block" id="plan">
-      <div class="head"><div><h2>План часов повторения: до и после</h2></div>
+      <div class="head"><div><h2>Перенос часа: до и после</h2></div>
         <div class="plan-btns"><button class="btn" id="replay" type="button">Показать перенос ещё раз</button></div></div>
       <div id="plan-body"><div class="sk" style="height:360px"></div></div>
+    </section>
+
+    <section class="hm-more" aria-label="Ещё в EduLens">
+      <h2>Дальше — работа с графиками</h2>
+      <div class="hm-list">
+        <a href="#/topics"><b>Мои темы</b><span>Выберите свои темы из всех 5–11 классов и смотрите по каждой, где ученики проседают.</span></a>
+        <a href="#/schedule"><b>Расписание учителей</b><span>Годовой график учителя по месяцам, выгрузка КТП в Excel.</span></a>
+        <a href="#/build"><b>Составить график</b><span>Для учителя и класса: темы, сложность, часы. Результат в Excel, Word или PDF.</span></a>
+      </div>
     </section>
    </div>
 
@@ -1534,72 +1553,21 @@
     // ---------- первый экран: вывод и парящая карточка с переносом часа ----------
     const renderTop = () => {
       const g = state.goals, p = state.plan, c = state.compare[FOCUS];
-      if (!g || !p) return;
+      if (!g || !p || !p.moved) return;
       const hard = g.find((x) => x.is_hardest) || g.reduce((a, b) => (a.mastery_share < b.mastery_share ? a : b));
       const to = p.rows.find((r) => r.goal_code === p.moved.to), from = p.rows.find((r) => r.goal_code === p.moved.from);
       const s = c && c.summary && c.summary.A && c.summary.B ? c.summary : null;
       const w = s ? (s.B.mean_gain >= s.A.mean_gain ? 'B' : 'A') : '', l = w === 'B' ? 'A' : 'B';
-      $('finding').textContent = 'Трудную тему освоили ' + pct(hard.mastery_share) + '. Даём ей +' + p.moved.hours + ' ч повторения.';
-      $('hero-lead').textContent = '«' + to.title + '»' + (s
-        ? '. Издание ' + w + ': ' + sgn(s[w].mean_gain) + ' балла против ' + sgn(s[l].mean_gain) + (lessHours(s[w], s[l]) ? ', и за меньшее число часов.' : '.')
-        : '. Час берём у «' + from.title + '» (освоили ' + pct(from.mastery_share) + '), всего часов по-прежнему ' + p.total_hours + '.');
-      const hmax = Math.max(from.before, from.after, to.before, to.after);
-      const row = (r, isFrom) => '<div class="brow"><b>' + esc(r.title) + '</b><small>освоили ' + esc(pct(r.mastery_share)) + ', n = ' + esc(r.n) + '; было ' + esc(r.before) + ' ч, станет ' + esc(r.after) + ' ч</small>' +
-        '<div class="track">' + hourLine(r, isFrom, !isFrom, hmax) + '</div></div>';
-      $('stage').innerHTML =
-        '<div class="board" title="Наведите, чтобы увидеть перенос ещё раз"><h3>Перенос часа повторения</h3><p>Всего часов: ' + esc(p.total_hours) + ' до и ' + esc(p.total_hours) + ' после</p>' +
-          row(from, true) + row(to, false) +
-          '<div class="verdict"><b>+' + esc(p.moved.hours) + ' ч</b><span>на самую трудную тему</span></div></div>';
-      renderTiles(hard, s, w, l, to);
-      loopHero();
-    };
-    // ---------- главная: карточки разделов, цифры только из API ----------
-    const tk = (k) => document.querySelector('#tiles [data-k="' + k + '"]');
-    const tileVal = (k, v, cls) => { const el = tk(k); if (!el) return; el.className = 'tv' + (cls ? ' ' + cls : ''); if (el.dataset.v === v) return; el.dataset.v = v; el.textContent = v; delete el.dataset.done; countTiles(); };
-    const renderTiles = (hard, s, w, l, to) => {
-      const g = state.goals, p = state.plan, gr = g.map((x) => +gradeOf(x.goal_code)).filter(isFinite);
-      tileVal('goals', String(g.length));
-      const g0 = Math.min(...gr), g1 = Math.max(...gr);
-      const nn = g.length % 100, n10 = g.length % 10;
-      tk('goals-s').textContent = (n10 === 1 && nn !== 11 ? 'цель ' : n10 >= 2 && n10 <= 4 && (nn < 12 || nn > 14) ? 'цели ' : 'целей ') + (g0 === g1 ? g0 + ' класса' : g0 + '–' + g1 + ' классов') + ': доля освоивших и n';
-      // сколько целей в каждом десятке процентов освоивших; столбик с трудной темой — красный
-      const bins = Array(10).fill(0); g.forEach((x) => { bins[Math.min(9, Math.floor(x.mastery_share * 10))]++; });
-      const hb = Math.min(9, Math.floor(hard.mastery_share * 10)), bmax = Math.max(...bins);
-      tk('goals-m').innerHTML = '<span class="mspark" role="img" aria-label="Сколько целей по доле освоивших, от 0 до 100%">' + bins.map((v, k) => '<i' + (k === hb ? ' class="c"' : '') + ' title="' + (k * 10) + '–' + (k * 10 + 10) + '%: ' + v + '" style="height:' + (v ? Math.max(8, v / bmax * 100) : 0) + '%;--k:' + k + '"></i>').join('') + '</span><span class="mx"><span>0%</span><span>освоили</span><span>100%</span></span>';
-      const ht = tk('hard').closest('a'); ht.href = '#/topic/' + hard.goal_code;
-      tileVal('hard', pct(hard.mastery_share), 'hot');
-      tk('hard-s').innerHTML = '<strong>«' + esc(hard.title) + '»</strong>: классы, соседние цели, проверка вывода';
-      tk('hard-m').innerHTML = '<span class="one"><i class="c" style="width:' + Math.round(hard.mastery_share * 100) + '%"></i></span>';
+      const set = (k, txt, html) => { const el = document.querySelector('#hm-path [data-k="' + k + '"]'); if (el) { if (html) el.innerHTML = txt; else el.textContent = txt; } };
+      document.getElementById('hm-1').href = '#/topic/' + hard.goal_code;
+      set('v1', pct(hard.mastery_share));
+      set('t1', 'учеников освоили «' + hard.title + '» — самую трудную из ' + g.length + ' тем (n = ' + hard.n + ')');
       if (s) {
-        tileVal('ed', sgn(s[w].mean_gain - s[l].mean_gain), 'vio');
-        tk('ed-s').innerHTML = 'балла у издания <strong>' + w + '</strong>' + (lessHours(s[w], s[l]) ? ' при ' + esc(hrs(s[w].hours)) + ' против ' + esc(hrs(s[l].hours)) : '') + ' — в сопоставимых классах';
-        const mx = Math.max(s.A.mean_gain, s.B.mean_gain, 1);
-        tk('ed-m').innerHTML = ['A', 'B'].map((e) => '<span class="mb"><span>' + e + '</span><span><i' + (e === w ? ' class="w"' : '') + ' style="width:' + Math.max(3, s[e].mean_gain / mx * 100) + '%"></i></span></span>').join('');
-      } else tileVal('ed', 'A / B', 'vio');
-      tileVal('plan', '+' + p.moved.hours + ' ч');
-      tk('plan-s').innerHTML = 'на «' + esc(to.title) + '»; всего <strong>' + esc(p.total_hours) + ' ч</strong>, как и было';
-      if (tk('tch').textContent === '…') {
-        tk('tch').className = 'tv load';
-        yrTeachers().then((t) => { tileVal('tch', String(t.length)); tk('tch-s').textContent = 'учителей: годовой график, КТП в Excel'; })
-          .catch(() => { tileVal('tch', 'КТП'); });
-      }
-    };
-    // числа «набегают» от нуля, когда карточки впервые видны
-    let tilesIn = false;
-    const countTiles = () => { if (tilesIn) document.querySelectorAll('#tiles .tv[data-k]').forEach((el) => { if (el.dataset.done || el.textContent === '…' || el.classList.contains('load')) return; el.dataset.done = '1'; tween(el, 0); }); };
-    new IntersectionObserver((es, io) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); tilesIn = true; countTiles(); io.disconnect(); } }), { threshold: .15 }).observe($('tiles'));
-    $('tiles').addEventListener('pointermove', (e) => { const t = e.target.closest('.tile'); if (!t) return; const r = t.getBoundingClientRect(); t.style.setProperty('--mx', (e.clientX - r.left) + 'px'); t.style.setProperty('--my', (e.clientY - r.top) + 'px'); });
-    // линия трудной темы плавно удлиняется, линия темы-донора укорачивается: после загрузки и по наведению
-    let heroBusy = false;
-    const flyHero = () => {
-      if (heroBusy) return;
-      heroBusy = true; growLines($('stage'));
-      setTimeout(() => { heroBusy = false; }, 1500);
-    };
-    const loopHero = () => {
-      setTimeout(flyHero, 1500);
-      const board = $('stage').querySelector('.board');
-      if (board) board.addEventListener('pointerenter', flyHero);
+        set('v2', sgn(s[w].mean_gain - s[l].mean_gain));
+        set('t2', 'балла прироста у издания ' + w + ' в сопоставимых классах' + (lessHours(s[w], s[l]) ? ', при меньшем числе часов' : ''));
+      } else { set('v2', 'A / B'); set('t2', 'издания сравниваются в сопоставимых классах'); }
+      set('v3', '+' + p.moved.hours + ' ч');
+      set('t3', 'на «' + to.title + '», берём у «' + from.title + '». Всего часов повторения: ' + p.total_hours + ', как и было');
     };
 
     // ---------- 2. сравнение изданий ----------
@@ -4610,7 +4578,7 @@
       // убираем по таймеру, а не по onfinish: так рамка и карточка точно исчезнут, даже если анимацию прервали
       setTimeout(() => { if (TOUR.on) return; [ring, card].forEach((x) => { x.remove(); x.getAnimations().forEach((a) => a.cancel()); }); }, 320);
     };
-    $('tour-btn').addEventListener('click', tourStart);
+    const tourBtn = $('tour-btn'); if (tourBtn) tourBtn.addEventListener('click', tourStart);
     document.addEventListener('keydown', (e) => {
       if (!TOUR.on) return;
       if (e.key === 'Escape') tourStop();
@@ -4634,7 +4602,6 @@
       } catch (e) {
         $('src-t').textContent = 'Нет связи с API';
         $('finding').textContent = 'Не удалось загрузить данные диагностики.';
-        $('stage').innerHTML = '';
         errBox($('topics-list'), 'Не удалось загрузить данные. Проверьте интернет и попробуйте ещё раз.', () => location.reload());
         errBox($('plan-body'), 'План часов недоступен без данных.', () => location.reload());
         $('compare-body').innerHTML = '';
