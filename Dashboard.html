@@ -3385,14 +3385,13 @@
         setTimeout(() => { if (leaving === me) endLeave(); }, 900);
       };
     };
-    // кнопка «Назад»: возвращает на предыдущую страницу сайта, а если сайт открыли сразу на разделе — на главную / в «Мои темы»
-    let navCount = 0, backing = false;
+    // кнопка «Назад»: всегда ведёт на понятный уровень выше, а не по истории браузера:
+    // со страницы темы — в «Мои темы», из любого раздела — на главную (если главная скрыта в настройках — в «Мои темы»)
     const syncBack = (name) => { $('backrow').hidden = !name || name === 'home'; };
     $('back-btn').addEventListener('click', () => {
-      if (navCount > 0) { navCount--; backing = true; history.back(); return; }
-      location.hash = route.name === 'topic' ? '#/topics' : '#/';
+      const homeOff = document.documentElement.classList.contains('no-home');
+      location.hash = route.name === 'topic' || homeOff ? '#/topics' : '#/';
     });
-    window.addEventListener('hashchange', () => { if (backing) backing = false; else navCount++; });
     const onRoute = () => {
       const r = parse(), old = route;
       syncBack(r.name);
