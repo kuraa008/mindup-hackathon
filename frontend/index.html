@@ -3393,6 +3393,7 @@
     const onRoute = () => {
       const r = parse(), old = route;
       syncBack(r.name);
+      if (old.name === 'build' && r.name !== 'build') UP.on = false;   // «Готовый КТП» не должен держать пользователя: уходим из раздела — экран закрывается
       if (old.name === 'schedule' && r.name === 'schedule' && old.teacher === r.teacher) return;
       if (old.name === r.name && r.name !== 'topic' && r.name !== 'schedule') {
         route = r;
