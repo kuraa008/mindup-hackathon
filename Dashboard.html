@@ -104,11 +104,11 @@
     .tour-btns { display: flex; gap: 8px; margin-top: 12px; }
     .tour-btns .btn { min-height: 40px; padding: 0 14px; font-size: 14px; }
     .tour-btns .btn:last-child { margin-left: auto; }
-    .tour-card.left { right: auto; left: 24px; }
+    .tour-card { transition: left .75s cubic-bezier(.16,1,.3,1), bottom .5s cubic-bezier(.16,1,.3,1); }
     .tour-btns .btn:disabled { opacity: .45; cursor: default; }
     .tour-body { transition: opacity .25s ease; }
     .tour-body.swap { opacity: 0; }
-    @media (max-width: 759px) { .tour-card, .tour-card.left { left: 12px; right: 12px; bottom: 12px; width: auto; padding: 14px 16px 12px; } .tour-card h3 { font-size: 16px; } .tour-card p { font-size: 13px; line-height: 1.45; max-height: 30vh; overflow: auto; } .tour-checks { margin: 10px 0 8px; } }
+    @media (max-width: 759px) { .tour-card { left: 12px !important; right: 12px !important; transition: none; bottom: 12px; width: auto; padding: 14px 16px 12px; } .tour-card h3 { font-size: 16px; } .tour-card p { font-size: 13px; line-height: 1.45; max-height: 30vh; overflow: auto; } .tour-checks { margin: 10px 0 8px; } }
     .rob { margin-top: 16px; }
     .rob-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
     .rob-h b { display: block; font-size: 18px; }
@@ -1055,8 +1055,6 @@
       html[data-nav="left"] .bar-r, html[data-nav="right"] .bar-r { margin-top: auto; }
       html[data-nav="left"] body { padding-left: 264px; }
       html[data-nav="right"] body { padding-right: 264px; }
-      html[data-nav="left"] .tour-card.left { left: 276px; }
-      html[data-nav="right"] .tour-card:not(.left) { right: 276px; }
     }
     @media (max-width: 760px) {
       html[data-nav="bottom"] .bar, html[data-nav="left"] .bar, html[data-nav="right"] .bar { transform: none; will-change: auto; }
@@ -4486,12 +4484,23 @@
       });
     };
     // карточка встаёт в тот нижний угол, где меньше закрывает выделенный блок
+    // карточка плавно переезжает в тот нижний угол, где меньше закрывает выделенный блок (без «телепорта»)
+    const tourPlace = (instant) => {
+      const card = TOUR.card; if (!card) return;
+      if (innerWidth < 760) { card.style.left = card.style.right = card.style.transition = ''; return; }
+      const nav = document.documentElement.dataset.nav, w = card.offsetWidth;
+      const x = TOUR.side === 'l' ? (nav === 'left' ? 276 : 24) : innerWidth - w - (nav === 'right' ? 276 : 24);
+      if (instant) { card.style.transition = 'none'; card.style.left = x + 'px'; card.style.right = 'auto'; card.offsetWidth; card.style.transition = ''; }
+      else { card.style.right = 'auto'; card.style.left = x + 'px'; }
+    };
     const tourSide = () => {
-      const t = TOUR.el, card = TOUR.card; if (!t || innerWidth < 760) return;
-      const r = t.getBoundingClientRect(), cw = card.offsetWidth + 24, ch = card.offsetHeight + 24, top = innerHeight - ch;
+      const t = TOUR.el, card = TOUR.card; if (!card) return;
+      if (!t || innerWidth < 760) { tourPlace(true); return; }
+      const nav = document.documentElement.dataset.nav, gl = nav === 'left' ? 276 : 24, gr = nav === 'right' ? 276 : 24;
+      const r = t.getBoundingClientRect(), cw = card.offsetWidth, ch = card.offsetHeight + 24, top = innerHeight - ch;
       const over = (x0) => Math.max(0, Math.min(r.right, x0 + cw) - Math.max(r.left, x0)) * Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, top));
-      const side = over(innerWidth - cw) <= over(0) ? 'r' : 'l';
-      if (side !== TOUR.side) { TOUR.side = side; card.classList.toggle('left', side === 'l'); card.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 300 }); }
+      const side = over(innerWidth - cw - gr) <= over(gl) ? 'r' : 'l';
+      if (side !== TOUR.side) { TOUR.side = side; tourPlace(false); }
     };
     // рамка плавно «перетекает» к нужному блоку и держится на нём при прокрутке; на телефоне не уходит под карточку
     const tourFrame = () => {
@@ -4514,12 +4523,18 @@
       const tick = () => { const el = [...document.querySelectorAll(sel)].find((x) => x.offsetParent !== null && !x.closest('.leaving')); if (el || performance.now() - t0 > ms) res(el || null); else setTimeout(tick, 80); };
       tick();
     });
+    // новый текст: высота карточки меняется плавно, а не рывком
     const tourShow = (n, chip, ok, h, t) => {
-      const card = TOUR.card;
+      const card = TOUR.card, h0 = card.offsetHeight;
+      card.getAnimations().filter((x) => x.id === 'tour-h').forEach((x) => x.cancel());
       card.querySelector('.tour-n').textContent = n;
       const c = card.querySelector('.tour-chip'); c.textContent = chip; c.classList.toggle('ok', ok > 0 && /✓/.test(chip));
       card.querySelector('h3').textContent = h; card.querySelector('p').textContent = t;
       card.querySelectorAll('.tour-checks span').forEach((x) => x.classList.toggle('on', +x.dataset.k <= ok));
+      const h1 = card.offsetHeight;
+      if (h0 && Math.abs(h1 - h0) > 2 && card.isConnected) {
+        const an = card.animate([{ height: h0 + 'px', overflow: 'hidden' }, { height: h1 + 'px', overflow: 'hidden' }], { duration: 480, easing: 'cubic-bezier(.16,1,.3,1)' }); an.id = 'tour-h';
+      }
     };
     const tourGo = async (i) => {
       let steps = tourSteps();
@@ -4560,9 +4575,10 @@
     const tourStart = async () => {
       if (TOUR.on) return;
       tourEl();
-      TOUR.on = true; TOUR.paused = false; TOUR.cur = null; TOUR.el = null; TOUR.i = 0;
+      TOUR.on = true; TOUR.paused = false; TOUR.cur = null; TOUR.el = null; TOUR.i = 0; TOUR.side = 'r';
       TOUR.card.getAnimations().forEach((a) => a.cancel()); TOUR.ring.getAnimations().forEach((a) => a.cancel());
       document.body.append(TOUR.ring, TOUR.card);
+      tourPlace(true);
       TOUR.card.querySelector('[data-t="pause"]').textContent = 'Пауза';
       TOUR.card.querySelectorAll('.tour-btns button').forEach((b) => { b.disabled = true; });
       TOUR.card.animate([{ opacity: 0, transform: 'translateY(20px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
@@ -4596,7 +4612,7 @@
       if (e.key === 'ArrowRight' && !nx.disabled) nx.click();
       if (e.key === 'ArrowLeft' && TOUR.i > 0 && !nx.disabled) tourGo(TOUR.i - 1);
     });
-    addEventListener('resize', () => { if (TOUR.on) tourSide(); });
+    addEventListener('resize', () => { if (TOUR.on) { tourPlace(true); tourSide(); } });
 
     // ---------- старт ----------
     const loadAll = async () => {
