@@ -172,7 +172,7 @@
     .nav { position: relative; display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--bg); }
     .nav a { position: relative; z-index: 1; padding: 8px 16px; border-radius: 10px; color: var(--muted); font-size: 15px; font-weight: 700; text-decoration: none; transition: color .3s ease; }
     .nav a[aria-current="page"] { color: #fff; }
-    .nav .pill { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 10px; background: var(--ink); transition: left .5s var(--ease), width .5s var(--ease); }
+    .nav .pill { position: absolute; z-index: 0; top: 4px; left: 0; width: 0; height: calc(100% - 8px); border-radius: 10px; background: var(--ink); transition: left .5s var(--ease), top .5s var(--ease), width .5s var(--ease), height .5s var(--ease); }
     .bar-r { display: flex; align-items: center; gap: 10px; }
     .qbtn { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 18px; font-weight: 800; cursor: pointer; transition: scale .5s var(--ease), border-color .3s ease, background .3s ease; }
     .qbtn:hover { scale: 1.08; border-color: var(--violet); background: var(--violet-soft); }
@@ -560,9 +560,9 @@
     @media (max-width: 760px) { .bar .wrap { flex-wrap: wrap; } }
     @media (max-width: 640px) {
       .nav .nl-long { display: none; } .nav .nl-short { display: inline; }
-      .bar .nav { width: 100%; gap: 2px; overflow-x: auto; scrollbar-width: none; }
-      .bar .nav::-webkit-scrollbar { display: none; }
-      .bar .nav a { flex: 1 0 auto; padding: 8px 5px; font-size: 13px; text-align: center; white-space: nowrap; }
+      /* на телефоне меню в две строки (3 + 2), все вкладки видны без прокрутки */
+      .bar .nav { width: 100%; flex-wrap: wrap; gap: 2px; }
+      .bar .nav a { flex: 1 1 30%; padding: 9px 4px; font-size: 13px; text-align: center; white-space: nowrap; }
     }
     .cg-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; counter-reset: cg; }
     .cg-steps button { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 14px 0 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--muted); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .3s ease, color .3s ease, border-color .3s ease; }
@@ -823,7 +823,7 @@
     <div class="wrap">
       <div class="brand"><span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 17.5 9.1 12l3.5 3.3L20 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.8 7H20v4.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <span>Учебная аналитика<small>Дашборд методиста · математика 5–11 класс</small></span></div>
-      <nav class="nav" id="nav" aria-label="Разделы сайта"><i class="pill" aria-hidden="true"></i><a href="#/" data-nav="home">Главная</a><a href="#/topics" data-nav="topics">Темы</a><a href="#/analysis" data-nav="analysis">Анализ</a><a href="#/schedule" data-nav="schedule" aria-label="Графики учителей"><span class="nl-long">Графики учителей</span><span class="nl-short" aria-hidden="true">Графики</span></a><a href="#/build" data-nav="build" aria-label="Новый график"><span class="nl-long">Новый график</span><span class="nl-short" aria-hidden="true">Новый</span></a><a href="./schedule.html" data-nav="calendar" id="nav-cal" hidden>Календарь</a></nav>
+      <nav class="nav" id="nav" aria-label="Разделы сайта"><i class="pill" aria-hidden="true"></i><a href="#/" data-nav="home">Главная</a><a href="#/topics" data-nav="topics">Мои темы</a><a href="#/analysis" data-nav="analysis">Сравнение</a><a href="#/schedule" data-nav="schedule" aria-label="Расписание учителей"><span class="nl-long">Расписание учителей</span><span class="nl-short" aria-hidden="true">Расписание</span></a><a href="#/build" data-nav="build" aria-label="Составить график"><span class="nl-long">Составить график</span><span class="nl-short" aria-hidden="true">Составить</span></a><a href="./schedule.html" data-nav="calendar" id="nav-cal" hidden>Календарь</a></nav>
       <div class="bar-r">
         <span class="src" id="src"><i></i><span id="src-t">Загружаем данные…</span></span>
         <button class="qbtn" id="help-btn" type="button" aria-haspopup="dialog" aria-label="Что означают обозначения на сайте" title="Что означают обозначения">?</button>
@@ -865,9 +865,9 @@
         <dt>Живые данные и локальная копия</dt>
         <dd>Значок вверху показывает, откуда цифры: прямо с сервера (API) или из копии в самой странице, если сервер недоступен. Цифры в копии те же.</dd>
         <dt>Оба издания</dt>
-        <dd>В «Анализе» у темы можно выбрать издание A, B или оба сразу. «Оба» — среднее по всем сопоставимым классам темы с учётом числа учеников.</dd>
+        <dd>В «Сравнении» у темы можно выбрать издание A, B или оба сразу. «Оба» — среднее по всем сопоставимым классам темы с учётом числа учеников.</dd>
         <dt>Мои темы</dt>
-        <dd>В разделе «Темы» видны только темы, которые вы включили. Остальные из 140 можно найти в поиске и нажать «Включить». Выбор сохраняется в этом браузере.</dd>
+        <dd>В разделе «Мои темы» видны только темы, которые вы включили. Остальные из 140 можно найти в поиске и нажать «Включить». Выбор сохраняется в этом браузере.</dd>
         <dt>Сортировка</dt>
         <dd>«По номеру» — по коду цели, «По сложности» — сначала темы с самой низкой долей освоивших, «По классам» — группами с 5 по 11 класс.</dd>
         <dt>График</dt>
@@ -922,7 +922,7 @@
    </div>
 
    <div class="view" id="v-topics" hidden>
-    <div class="page-h"><h1>Темы</h1>
+    <div class="page-h"><h1>Мои темы</h1>
       <p class="lead">Здесь только ваши темы. Всего в данных 140 тем математики с 5 по 11 класс: найдите нужную в поиске и нажмите «Включить» — она появится в списке. По каждой теме видно, сколько учеников её освоили, какой прирост дают издания A и B и сколько часов повторения отведено. Часы повторения пока распределены между четырьмя основными темами 5 класса, остальные темы добавлены для сравнения (данные синтетические, коды целей условные).</p></div>
     <div class="tbar"><label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="t-q" type="search" placeholder="Поиск темы: название или код" autocomplete="off" aria-label="Поиск темы"></label><div class="sortbar" id="t-sort"></div><span class="muted" id="t-count" aria-live="polite"></span></div>
     <div class="grades" id="grades" role="group" aria-label="Класс"></div>
@@ -942,7 +942,7 @@
    <div class="view" id="v-build" hidden></div>
 
    <div class="view" id="v-analysis" hidden>
-    <div class="page-h"><h1>Анализ</h1>
+    <div class="page-h"><h1>Сравнение</h1>
       <p class="lead">Выберите темы и издания учебника. Кнопка «+» добавляет ещё одну тему в сравнение, «Все темы» — сразу все. Ниже — общий результат, объяснение ИИ, совет и план часов повторения.</p></div>
     <div class="an-tools">
       <label class="search" id="an-sw"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="an-q" type="search" placeholder="Найти тему и добавить в сравнение" autocomplete="off" aria-label="Найти тему и добавить в сравнение" aria-haspopup="listbox"></label>
@@ -1339,7 +1339,7 @@
           tEds(x.goal_code) +
           '<div class="tc-foot"><a class="open" href="#/topic/' + esc(x.goal_code) + '">Открыть тему</a>' + myBtn(x.goal_code) + '</div></div>';
       }).join('') + custom.map((t) => '<div class="card tcard custom" data-code="' + esc(t.code) + '" data-q="' + esc(t.title) + '"><div class="top"><div><code>своя тема</code><h3>' + esc(t.title) + '</h3></div><div class="big">—</div></div>' +
-        '<p class="muted">Данных диагностики по этой теме нет, поэтому чисел нет. Её можно добавить в сравнение в «Анализе» и включить в график повторения.</p>' +
+        '<p class="muted">Данных диагностики по этой теме нет, поэтому чисел нет. Её можно добавить в сравнение в «Сравнении» и включить в график повторения.</p>' +
         '<div class="tc-act"><button type="button" class="btn" data-rm="' + esc(t.code) + '">Удалить тему</button></div></div>').join('');
       sortCards(false);
       tFilter();
@@ -1416,7 +1416,7 @@
       let add = list.querySelector('.tadd');
       if (k && !exact) {
         if (!add) { add = document.createElement('div'); add.className = 'card tadd'; list.appendChild(add); add.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' }); }
-        add.innerHTML = '<div><b>' + (shown ? 'Точной темы «' + esc(q) + '» нет' : 'Тема «' + esc(q) + '» не найдена') + '</b><small>В данных диагностики её нет. Можно добавить свою тему: чисел по ней не будет, но её можно сравнить в «Анализе» и включить в график повторения.</small></div>' +
+        add.innerHTML = '<div><b>' + (shown ? 'Точной темы «' + esc(q) + '» нет' : 'Тема «' + esc(q) + '» не найдена') + '</b><small>В данных диагностики её нет. Можно добавить свою тему: чисел по ней не будет, но её можно сравнить в «Сравнении» и включить в график повторения.</small></div>' +
           '<button type="button" class="btn dark" data-add>+ Добавить тему «' + esc(q.length > 40 ? q.slice(0, 40) + '…' : q) + '»</button>';
       } else if (add) add.remove();
       list.querySelectorAll('.tgrp').forEach((h) => { h.hidden = ![...list.querySelectorAll('.tcard')].some((c) => !c.hidden && (c.dataset.grade || 'own') === h.dataset.grade); });
@@ -1451,7 +1451,7 @@
 
     // ---------- страница одной темы ----------
     const LANG_S = { ru: 'рус.', kz: 'каз.' };
-    const backLink = '<a class="back" href="#/topics"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Все темы</a>';
+    const backLink = '<a class="back" href="#/topics"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Мои темы</a>';
     const planNote = (code) => {
       const p = state.plan, r = planRow(code);
       if (!p || !r) return '';
@@ -2071,7 +2071,7 @@
     const YM_SHORT = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
     const DOW = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'];
     const SEARCH_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
-    const yrBack = backLink.replace('#/topics', '#/schedule').replace('Все темы', 'Все учителя');
+    const yrBack = backLink.replace('#/topics', '#/schedule').replace('Мои темы', 'Все учителя');
     // одна карточка учителя для «Графиков учителей» и «Нового графика»
     const teacherCard = (t, o) => {
       const inner = '<span class="yr-ava" aria-hidden="true">' + esc(initials(t.name)) + '</span><b>' + esc(t.name) + '</b>' +
@@ -2127,8 +2127,8 @@
     };
     const renderYrList = () => {
       const v = $('v-schedule');
-      v.innerHTML = '<div class="page-h yr-ph"><div><h1>Графики учителей</h1><p class="lead">Посмотреть график учителя: выберите его — откроется график на месяц, по месяцам или на весь учебный год.</p></div>' +
-        '<a class="btn dark" href="#/build">Собрать новый график</a></div>' +
+      v.innerHTML = '<div class="page-h yr-ph"><div><h1>Расписание учителей</h1><p class="lead">Выберите учителя — откроется график на месяц, по месяцам или на весь учебный год.</p></div>' +
+        '<a class="btn dark" href="#/build">Составить новый график</a></div>' +
         '<div class="card yr-panel" id="yr-panel"><div class="yr-list-h"><label class="search">' + SEARCH_SVG + '<input id="yr-q" type="search" placeholder="Найти учителя или класс" autocomplete="off" aria-label="Найти учителя или класс"></label>' +
         '<span class="muted" id="yr-count" aria-live="polite"></span></div><div class="yr-grid" id="yr-grid">' + (YR.teachers ? '' : '<div class="sk" style="height:104px"></div>'.repeat(8)) + '</div>' +
         '<p class="yr-note">Учителя, классы и расписание условные (синтетические). Темы — коды целей из данных диагностики.</p></div>';
@@ -2298,7 +2298,7 @@
     const renderBuild = () => {
       const v = $('v-build');
       if (!CG.step) { CG.step = 1; CG.max = Math.max(CG.max, 1); }
-      v.innerHTML = '<div class="page-h"><h1>Новый график</h1><p class="lead">' + (CG.teacher && CG.cls ? esc(CG.teacher.name) + ' · класс ' + esc(clsRu(CG.cls)) + (CG.info ? ' · ' + esc(lessonsW(CG.info.total_lessons)) + ' в расписании за год' : '') : 'Собрать новый годовой график: учитель и класс, темы, сложность, часы — по шагам.') + '</p></div>' +
+      v.innerHTML = '<div class="page-h"><h1>Составить график</h1><p class="lead">' + (CG.teacher && CG.cls ? esc(CG.teacher.name) + ' · класс ' + esc(clsRu(CG.cls)) + (CG.info ? ' · ' + esc(lessonsW(CG.info.total_lessons)) + ' в расписании за год' : '') : 'Составить годовой график по шагам: учитель и класс, темы, сложность, часы.') + '</p></div>' +
         '<ol class="cg-steps" aria-label="Шаги">' + CG_STEPS.map((t, k) => '<li><button type="button" data-cgstep="' + (k + 1) + '"' + (k + 1 === CG.step ? ' aria-current="step"' : '') +
           (k + 1 < CG.step ? ' class="done"' : '') + (k + 1 <= Math.max(CG.max, CG.step + 1) && cgCanGo(k + 1) ? '' : ' disabled') + '>' + t + '</button></li>').join('') + '</ol>' +
         '<div id="cg-body"></div>';
@@ -2378,7 +2378,7 @@
           (t.small_sample ? '<span class="cg-flag">мало данных (n &lt; ' + r.small_sample + ')</span>' : '<span></span>') + '</div>').join('') + '</div>';
     };
 
-    // шаг 4: часы за год и распределение (как блок «Куда сколько часов повторения» в «Анализе»)
+    // шаг 4: часы за год и распределение (как блок «Куда сколько часов повторения» в «Сравнении»)
     const cgReset = () => {
       CG.total = CG.info.total_lessons;
       CG.draft = Object.fromEntries(cgSel().map((t) => [t.goal_code, Math.max(1, t.before)]));
@@ -2563,6 +2563,7 @@
       if (!act) return;
       if (instant) pill.style.transition = 'none';
       pill.style.left = act.offsetLeft + 'px'; pill.style.width = act.offsetWidth + 'px';
+      pill.style.top = act.offsetTop + 'px'; pill.style.height = act.offsetHeight + 'px';
       if (instant) { pill.offsetWidth; pill.style.transition = ''; }
     };
     // переход между разделами: уезжает сама старая страница (без копии всего DOM — нет фриза),
