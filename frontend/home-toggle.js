@@ -72,10 +72,7 @@
   early.textContent = 'html.no-home #nav a[data-nav="home"]{display:none}';
   document.head.appendChild(early);
 
-  // во время «Краткого экскурса» (html.touring) главную не прячем: на ней шаги про план часов
-  window.addEventListener('hashchange', function () {
-    if (!on && isHome() && !document.documentElement.classList.contains('touring')) location.replace(START);
-  });
+  window.addEventListener('hashchange', function () { if (!on && isHome()) location.replace(START); });
 
   function start() { addSettings(); apply(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
