@@ -1652,7 +1652,7 @@
       if (!c.pairs || !c.pairs.length) { box.innerHTML = '<p class="empty">По этой цели нет сопоставимых пар классов.</p>'; return; }
       const max = Math.max(...c.pairs.flatMap((p) => [p.A.mean_gain, p.B.mean_gain]), 1) * 1.1;
       box.innerHTML = '<div class="pairs">' + c.pairs.map((p) => pairCard(p, max)).join('') + '</div>' +
-        sayHTML(code, c.conclusion || '') + hoursEdge(c.summary) + robustHTML(c) + CAVEAT +
+        sayHTML(code, c.conclusion ? tidyReason(c.conclusion, state.goals) : '') + hoursEdge(c.summary) + robustHTML(c) + CAVEAT +
         (c.excluded_pairs && c.excluded_pairs.length ? '<p class="muted">Не сравниваем: ' + c.excluded_pairs.map((p) => esc(LANG[p.language] || p.language) + ' — ' + esc(p.note)).join('; ') + '.</p>' : '');
     };
     const loadTopicCompare = async (code) => {
