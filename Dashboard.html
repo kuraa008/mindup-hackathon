@@ -314,10 +314,12 @@
     .page-h h1 { font-size: clamp(34px, 4.6vw, 56px); line-height: 1.04; font-weight: 800; letter-spacing: -.045em; }
     .page-h .gname { margin-bottom: 12px; }
     .grades { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
-    .grades button { min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .3s ease, color .3s ease, border-color .3s ease; }
-    .grades button:hover { border-color: var(--violet); }
-    .grades button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
-    .grades button:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+    .gsel { display: inline-flex; align-items: center; gap: 10px; padding: 4px 6px 4px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--muted); font-size: 14px; font-weight: 700; }
+    .gsel select { min-height: 40px; padding: 0 34px 0 12px; border: 0; border-radius: 10px; background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center; color: #fff; font: inherit; font-weight: 800; cursor: pointer; appearance: none; -webkit-appearance: none; }
+    .gsel select:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+    .gsel:hover { border-color: var(--violet); }
+    .tgate { display: grid; gap: 8px; justify-items: start; padding: 28px; grid-column: 1 / -1; }
+    .tgate b { font-size: 20px; } .tgate p { margin: 0; color: var(--muted); max-width: 520px; }
     .tlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .tcard { display: grid; gap: 14px; color: inherit; text-decoration: none; cursor: pointer; transition: translate .5s var(--ease), box-shadow .5s var(--ease), border-color .3s ease; }
     .tcard:hover { translate: 0 -4px; border-color: #cfc8f2; box-shadow: 0 20px 40px rgba(32,26,56,.09); }
@@ -1176,7 +1178,7 @@
     :where(html[data-theme="dark"]) dialog.help { box-shadow: 0 40px 90px rgba(0,0,0,0.66); }
     :where(html[data-theme="dark"]) dialog.help::backdrop { background: rgba(0,0,0,0.67); }
     :where(html[data-theme="dark"]) .help dd { color: #d7d4e3; }
-    :where(html[data-theme="dark"]) .grades button[aria-pressed="true"] { background: var(--solid); border-color: var(--solid-b); }
+    :where(html[data-theme="dark"]) .gsel select { background-color: var(--solid); }
     :where(html[data-theme="dark"]) .tcard:hover { border-color: #342b64; box-shadow: 0 20px 40px rgba(0,0,0,0.20); }
     :where(html[data-theme="dark"]) .tcard .mini { background: #2e2638; }
     :where(html[data-theme="dark"]) .tcard.mine:not(.custom) { border-color: #352b64; }
@@ -1828,15 +1830,16 @@
       const grades = [...new Set((state.goals || []).map((x) => gradeOf(x.goal_code)))].sort((a, b) => a - b);
       const box = $('grades');
       if (grades.length < 2) { box.innerHTML = ''; return; }
-      box.innerHTML = grades.map((gr) => '<button type="button" data-grade="' + esc(gr) + '" aria-pressed="' + (gr === topicGrade) + '">' + esc(gr) + ' класс</button>').join('') +
-        '<button type="button" data-grade="all" aria-pressed="' + (topicGrade === 'all') + '">Все классы</button>';
+      box.innerHTML = '<label class="gsel"><span>Выбрать класс</span><select id="grade-sel" aria-label="Выбрать класс">' +
+        '<option value="" hidden>Выберите класс</option><option value="all"' + (topicGrade === 'all' ? ' selected' : '') + '>Все классы</option>' +
+        grades.map((gr) => '<option value="' + esc(gr) + '"' + (gr === topicGrade ? ' selected' : '') + '>' + esc(gr) + ' класс</option>').join('') + '</select></label>';
     };
-    $('grades').addEventListener('click', (e) => {
-      const b = e.target.closest('button[data-grade]'); if (!b) return;
-      if (b.dataset.grade === topicGrade && !$('t-q').value) return;
-      // без полной перерисовки 140 карточек: только переключаем видимость и мягко проявляем новые
-      topicGrade = b.dataset.grade; $('t-q').value = '';
-      $('grades').querySelectorAll('button[data-grade]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.grade === topicGrade));
+    // в «Всех темах» список не выводим сразу: сначала выбор класса или кнопка «Показать все темы»
+    let allShown = false;
+    $('grades').addEventListener('change', (e) => {
+      const sel = e.target.closest('#grade-sel'); if (!sel || !sel.value) return;
+      topicGrade = sel.value; $('t-q').value = '';
+      if (topicGrade === 'all' && TVIEW === 'all') allShown = true;
       tFilter();
       [...$('topics-list').querySelectorAll('.tcard:not([hidden])')].slice(0, 12).forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: i * 30, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
     });
@@ -1915,11 +1918,19 @@
       // с поиском ищем во всех классах, без поиска показываем выбранный класс
       // с поиском ищем среди всех 140 тем, без поиска показываем только «мои темы» (и класс, если он выбран)
       let mine = 0;
+      const gate = TVIEW === 'all' && topicGrade === 'all' && !allShown && !k;
       list.querySelectorAll('.tcard').forEach((c) => {
         const m = isMine(c.dataset.code); c.classList.toggle('mine', m);
-        const on = k ? norm(c.dataset.q).includes(k) : ((m || TVIEW === 'all') && (topicGrade === 'all' || !c.dataset.grade || c.dataset.grade === topicGrade));
+        const on = gate ? false : k ? norm(c.dataset.q).includes(k) : ((m || TVIEW === 'all') && (topicGrade === 'all' || !c.dataset.grade || c.dataset.grade === topicGrade));
         c.hidden = !on; if (on) shown++; if (m) mine++;
       });
+      const gsel = $('grade-sel'); if (gsel) gsel.value = gate ? '' : topicGrade;
+      let gt = list.querySelector('.tgate');
+      if (gate) {
+        if (!gt) { gt = document.createElement('div'); gt.className = 'card tgate'; list.appendChild(gt); }
+        gt.innerHTML = '<b>Сначала выберите класс</b><p>В данных ' + list.querySelectorAll('.tcard').length + ' тем. Выберите класс в списке выше, чтобы увидеть его темы, или откройте все сразу.</p>' +
+          '<div class="row"><button type="button" class="btn dark" data-showall>Показать все темы</button></div>';
+      } else if (gt) gt.remove();
       let emp = list.querySelector('.tempty');
       if (!k && !shown && TVIEW === 'my') {
         if (!emp) { emp = document.createElement('div'); emp.className = 'card tempty'; list.appendChild(emp); }
@@ -1936,9 +1947,9 @@
           '<button type="button" class="btn dark" data-add>+ Добавить тему «' + esc(q.length > 40 ? q.slice(0, 40) + '…' : q) + '»</button>';
       } else if (add) add.remove();
       list.querySelectorAll('.tgrp').forEach((h) => { h.hidden = ![...list.querySelectorAll('.tcard')].some((c) => !c.hidden && (c.dataset.grade || 'own') === h.dataset.grade); });
-      $('t-count').textContent = k ? 'Найдено во всех классах: ' + shown : TVIEW === 'all' ? 'Показано: ' + shown + ', из них моих: ' + [...list.querySelectorAll('.tcard.mine')].filter((c) => !c.hidden).length : '';
+      $('t-count').textContent = k ? 'Найдено во всех классах: ' + shown : gate ? '' : TVIEW === 'all' ? 'Показано: ' + shown + ', из них моих: ' + [...list.querySelectorAll('.tcard.mine')].filter((c) => !c.hidden).length : '';
       $('tv-my').textContent = mine; $('tv-all').textContent = list.querySelectorAll('.tcard').length;
-      list.classList.toggle('allv', TVIEW === 'all' && !k);
+      list.classList.toggle('allv', TVIEW === 'all' && !k && !gate);
       tvPill();
       $('grades').style.opacity = k ? '.45' : '';
     };
@@ -1946,6 +1957,7 @@
     $('topics-list').addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.hasAttribute('data-add')) { const code = addCustom($('t-q').value); $('t-q').value = ''; tFilter(); const c = [...$('topics-list').querySelectorAll('.tcard.custom')].pop(); if (c && code) c.animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)' }); }
+      if (b.hasAttribute('data-showall')) { allShown = true; tFilter(); [...$('topics-list').querySelectorAll('.tcard:not([hidden])')].slice(0, 24).forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: i * 25, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' })); return; }
       if (b.dataset.rm) removeCustom(b.dataset.rm);
       if (b.dataset.mine) toggleMine(b.dataset.mine, b);
       if (b.dataset.mineGrade) { const set = new Set(mySet()); (state.goals || []).forEach((x) => { if (gradeOf(x.goal_code) === b.dataset.mineGrade) set.add(x.goal_code); }); saveMy(set); renderTopics(); }
@@ -1984,7 +1996,7 @@
     };
     const setTView = (v) => {
       if (v === TVIEW) return;
-      TVIEW = v; $('t-q').value = '';
+      TVIEW = v; $('t-q').value = ''; if (v === 'all') allShown = false;
       $('t-view').querySelectorAll('[data-tview]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tview === v));
       const list = $('topics-list'), was = new Set([...list.querySelectorAll('.tcard')].filter((c) => !c.hidden));
       tFilter();
