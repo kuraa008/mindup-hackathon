@@ -147,6 +147,8 @@
     .say { display: flex; gap: 16px; align-items: center; margin-top: 16px; padding: clamp(20px, 2.6vw, 30px); border-radius: 24px; background: var(--night); color: #fff; }
     .say .ic { width: 46px; height: 46px; border-radius: 14px; }
     .say p { margin: 0; font-size: clamp(18px, 1.9vw, 22px); line-height: 1.45; font-weight: 600; }
+    .say p.ci-note { margin-top: 6px; font-size: 14px; font-weight: 500; opacity: .72; }
+    .teds .ted-ci { font-weight: 500; }
 
     /* ---------- 3. план часов ---------- */
     .prow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 130px); gap: 10px 28px; align-items: center; padding: 18px 0; border-top: 1px solid var(--line); }
@@ -860,8 +862,10 @@
         <dd>Сколько часов класс фактически потратил на тему по учебнику.</dd>
         <dt>Часы повторения и перенос часа</dt>
         <dd>Время на повторение тем. Час забираем у темы, которую освоили лучше всех, и отдаём самой трудной. Общее число часов не меняется. На линиях «После» линия темы плавно удлиняется, если ей добавили час, и укорачивается, если забрали.</dd>
-        <dt><code>≈ +3,5</code>Ожидаемый прирост</dt>
-        <dd>Прикидка: средний прирост за 1 час по теме, умноженный на число добавленных часов. Считаем, что каждый час даёт одинаково (линейное допущение), поэтому это оценка, а не обещание.</dd>
+        <dt><code>≈ +3,5</code>Гипотеза о приросте</dt>
+        <dd>Гипотеза для проверки на следующей диагностике: если каждый час даёт средний прирост темы за 1 ч, то добавленные часы изменят прирост примерно на это число. Из данных это не следует — их нужно проверить.</dd>
+        <dt><code>95 %</code>Разница изданий</dt>
+        <dd>Рядом с разницей B − A показан 95-процентный интервал. Если он включает 0, разница в пределах случайности и лучшее издание не называем.</dd>
         <dt>Живые данные и локальная копия</dt>
         <dd>Значок вверху показывает, откуда цифры: прямо с сервера (API) или из копии в самой странице, если сервер недоступен. Цифры в копии те же.</dd>
         <dt>Оба издания</dt>
@@ -993,7 +997,10 @@
         .replace(/\d+(?:\.\d+){2,}/g, (c) => T[c] ? '«' + T[c] + '»' : c)
         .replace(/\s*\(n\s*=\s*\d+\)/g, '')
         .replace(/(\d+\.\d+) ч/g, (m, v) => hrs(+v))
-        .replace(/(\d)\.(\d)/g, '$1,$2');
+        .replace(/(\d)\.(\d)/g, '$1,$2')
+        // прирост за доп. час из данных не следует — подаём его как гипотезу
+        .replace(/По данным, 1 час работы над (.+?) в среднем даёт около ([+−-]?\d+(?:,\d+)?) балла, поэтому дополнительный час — это ориентировочно ([+−-]?\d+(?:,\d+)?) балла\./,
+          'Гипотеза для проверки на следующей диагностике: если каждый час даёт средний прирост темы за 1 ч ($2 балла по $1), дополнительный час добавит около $3 балла.');
     };
     // число плавно меняется от прежнего значения к новому, формат текста сохраняется
     const tween = (el, from) => {
@@ -1031,7 +1038,28 @@
       }
     };
 
-    const state = { goals: null, plan: null, compare: {}, goal: FOCUS };
+    const state = { goals: null, plan: null, compare: {}, goal: FOCUS, ci: null };
+
+    // 95 % интервал разницы изданий B − A по теме: строки /api/analysis → matrix (грузим лениво вместе с compare_all).
+    // null — интервал ещё не загружен или его нет; тогда показываем всё как раньше.
+    const sn1 = (x) => (Math.round(x * 10) < 0 ? '−' : '') + n1(Math.abs(x));
+    const edCI = (code) => {
+      const r = state.ci && state.ci[code];
+      if (!r) return null;
+      const w = r.better === 'A' || r.better === 'B' ? r.better : null, has = r.ci_low != null && r.ci_high != null;
+      // если лучше A, показываем интервал разницы A − B, чтобы числа читались как «лучше на …»
+      const lo = w === 'A' ? -r.ci_high : r.ci_low, hi = w === 'A' ? -r.ci_low : r.ci_high;
+      const iv = has ? ' (95 %: от ' + sn1(lo) + ' до ' + sn1(hi) + ')' : '';
+      const text = w ? 'Издание ' + w + ' лучше на ' + n1(Math.abs(r.gain_diff_B_minus_A)) + ' балла' + iv
+        : has ? 'Разница между изданиями в пределах случайности' + iv : 'Данных мало, чтобы назвать лучшее издание';
+      return { better: w, text, iv: has ? '95 %: от ' + sn1(lo) + ' до ' + sn1(hi) : '', note: r.note || '' };
+    };
+    // вывод под парами классов: интервал вместо текста сервера, если интервал есть
+    const sayHTML = (code, fallback) => {
+      const v = edCI(code);
+      if (!v) return fallback ? '<div class="say"><p>' + esc(fallback) + '</p></div>' : '';
+      return '<div class="say"><div><p>' + esc(v.text) + '</p>' + (v.note ? '<p class="ci-note">' + esc(v.note) + '</p>' : '') + '</div></div>';
+    };
 
     const setSource = () => {
       const el = $('src');
@@ -1062,7 +1090,7 @@
       $('stage').innerHTML =
         '<div class="board" title="Наведите, чтобы увидеть перенос ещё раз"><h3>Перенос часа повторения</h3><p>Всего часов: ' + esc(p.total_hours) + ' до и ' + esc(p.total_hours) + ' после</p>' +
           row(from, true) + row(to, false) +
-          '<div class="verdict"><b>+' + esc(p.moved.hours) + ' ч</b><span>на самую трудную тему; ожидаем около ' + esc(sgn((p.evidence || {}).expected_extra_gain || 0)) + ' балла</span></div></div>' +
+          '<div class="verdict"><b>+' + esc(p.moved.hours) + ' ч</b><span>на самую трудную тему; гипотеза для проверки: около ' + esc(sgn((p.evidence || {}).expected_extra_gain || 0)) + ' балла</span></div></div>' +
         '<div class="note n1"><span class="ic">!</span><span>Освоили ' + esc(pct(hard.mastery_share)) + '<small>цель ' + esc(hard.goal_code) + ', n = ' + esc(hard.n) + '</small></span></div>' +
         (s ? '<div class="note n2"><span class="ic">' + w + '</span><span>Издание ' + w + ': ' + esc(sgn(s[w].mean_gain)) + '<small>против ' + esc(sgn(s[l].mean_gain)) + ' у издания ' + l + '</small></span></div>' : '');
       // полоса разделов с ключевыми цифрами
@@ -1125,7 +1153,7 @@
       if (!c.pairs || !c.pairs.length) { body.innerHTML = '<p class="empty">По этой цели нет сопоставимых пар классов.</p>'; return; }
       const max = Math.max(...c.pairs.flatMap((p) => [p.A.mean_gain, p.B.mean_gain]), 1) * 1.1;
       let h = '<div class="pairs">' + c.pairs.map((p) => pairCard(p, max)).join('') + '</div>';
-      if (c.conclusion) h += '<div class="say"><p>' + esc(tidyReason(c.conclusion, state.goals)) + '</p></div>';
+      h += sayHTML(state.goal, c.conclusion ? tidyReason(c.conclusion, state.goals) : '');
       h += CAVEAT;
       if (c.excluded_pairs && c.excluded_pairs.length) h += '<p class="muted">Не сравниваем: ' + c.excluded_pairs.map((p) => esc(LANG[p.language] || p.language) + ' — ' + esc(p.note)).join('; ') + '.</p>';
       body.innerHTML = h;
@@ -1180,7 +1208,7 @@
         (ev.from_mastery_share != null ? '<div class="from"><b>' + esc(pct(ev.from_mastery_share)) + '</b><span>освоили «' + esc(from ? from.title : '') + '», n = ' + esc(ev.from_n) + '</span></div>' : '') +
         (ev.to_mastery_share != null ? '<div class="to"><b>' + esc(pct(ev.to_mastery_share)) + '</b><span>освоили «' + esc(to ? to.title : '') + '», n = ' + esc(ev.to_n) + '</span></div>' : '') +
         (ev.to_gain_per_hour != null ? '<div><b>' + esc(sgn(ev.to_gain_per_hour)) + '</b><span>балла в среднем за 1 час по этой теме</span></div>' : '') +
-        (ev.expected_extra_gain != null ? '<div><b>≈ ' + esc(sgn(ev.expected_extra_gain)) + '</b><span>балла ожидаем от доп. часа (линейное допущение)</span></div>' : '') +
+        (ev.expected_extra_gain != null ? '<div><b>≈ ' + esc(sgn(ev.expected_extra_gain)) + '</b><span>гипотеза для проверки на следующей диагностике: столько даст доп. час, если каждый час даёт средний прирост темы за 1 ч</span></div>' : '') +
       '</div></div>';
       body.innerHTML = h;
       $('ai-btn').onclick = explain;
@@ -1196,18 +1224,20 @@
         'Порог ' + THRESHOLD + ' баллов по первой теме достигли ' + pct(frm.mastery_share) + ' учеников' + best +
           ', а по второй только ' + pct(to.mastery_share) + ' — это самая трудная тема.'
       ];
-      const s = c && c.summary;
-      if (s && s.A && s.B) {
+      const s = c && c.summary, v = edCI(p.moved.to);
+      if (v && !v.better) out.push('По этой теме: ' + v.text[0].toLowerCase() + v.text.slice(1) + ', поэтому лучшее издание не называем.' + (v.note ? ' ' + v.note[0].toUpperCase() + v.note.slice(1) + '.' : ''));
+      else if (s && s.A && s.B) {
         const d = s.B.mean_gain - s.A.mean_gain, bt = d > 0 ? 'B' : 'A', wr = d > 0 ? 'A' : 'B';
         out.push('По этой теме издание ' + bt + ' даёт прирост больше на ' + n1(Math.abs(d)) + ' балла (+' + n1(s[bt].mean_gain) + ' против +' + n1(s[wr].mean_gain) +
-          ') при близком числе часов (A: ' + hrs(s.A.hours) + ', B: ' + hrs(s.B.hours) + '), поэтому стоит посмотреть, как тема объясняется в издании ' + bt + '.');
+          ') при близком числе часов (A: ' + hrs(s.A.hours) + ', B: ' + hrs(s.B.hours) + ')' + (v && v.iv ? '; ' + v.iv : '') + ', поэтому стоит посмотреть, как тема объясняется в издании ' + bt + '.' +
+          (v && v.note ? ' ' + v.note[0].toUpperCase() + v.note.slice(1) + '.' : ''));
       }
       ((c && c.pairs) || []).filter((x) => x.small_sample).forEach((x) => {
         out.push('В классах ' + (LANG_IN[x.language] || x.language) + ' одна из групп маленькая (n = ' + Math.min(x.A.n, x.B.n) + '), поэтому вывод по ним предварительный.');
       });
       if (c && c.excluded_pairs && c.excluded_pairs.length) out.push('Несопоставимых пар исключено: ' + c.excluded_pairs.length + '.');
       if (ev.expected_extra_gain != null) {
-        out.push('Дополнительный час по трудной теме ориентировочно даёт +' + n1(ev.expected_extra_gain) + ' балла (линейное допущение), на «' + frm.title +
+        out.push('Гипотеза для проверки на следующей диагностике: если каждый час даёт средний прирост темы за 1 ч, дополнительный час по трудной теме добавит около +' + n1(ev.expected_extra_gain) + ' балла. На «' + frm.title +
           '» остаётся ' + frm.after + ' ч, а всего часов повторения по-прежнему ' + p.total_hours + '.');
       }
       out.push('Данные синтетические, поэтому это оценка для обсуждения, а не окончательный вывод.');
@@ -1282,8 +1312,10 @@
     const tEds = (code) => {
       const c = state.compare[code], s = c && c.summary;
       if (!s || !s.A || !s.B) return '<div class="teds"><div class="sk" style="height:58px"></div></div>';
-      const max = Math.max(s.A.mean_gain, s.B.mean_gain, 1) * 1.1, w = s.B.mean_gain >= s.A.mean_gain ? 'B' : 'A';
-      return '<div class="teds"><small>Прирост по изданиям учебника</small>' + ['A', 'B'].map((e) => '<div class="ted' + (e === w ? ' win' : '') + '"><span>Издание ' + e + '</span><div class="bar2"><i style="width:' + Math.max(3, s[e].mean_gain / max * 100) + '%"></i></div><b>' + esc(sgn(s[e].mean_gain)) + '</b></div>').join('') + '</div>';
+      // лучшее издание выделяем, только если 95 % интервал разницы не включает 0
+      const v = edCI(code), max = Math.max(s.A.mean_gain, s.B.mean_gain, 1) * 1.1, w = v ? v.better : s.B.mean_gain >= s.A.mean_gain ? 'B' : 'A';
+      return '<div class="teds"><small>Прирост по изданиям учебника</small>' + ['A', 'B'].map((e) => '<div class="ted' + (e === w ? ' win' : '') + '"><span>Издание ' + e + '</span><div class="bar2"><i style="width:' + Math.max(3, s[e].mean_gain / max * 100) + '%"></i></div><b>' + esc(sgn(s[e].mean_gain)) + '</b></div>').join('') +
+        (v && !v.better ? '<small class="ted-ci">' + esc(v.text) + '</small>' : '') + '</div>';
     };
     // класс темы = первое число кода цели (5.1.2.16 -> 5)
     const gradeOf = (code) => String(code).split('.')[0];
@@ -1495,7 +1527,7 @@
       if (!c.pairs || !c.pairs.length) { box.innerHTML = '<p class="empty">По этой цели нет сопоставимых пар классов.</p>'; return; }
       const max = Math.max(...c.pairs.flatMap((p) => [p.A.mean_gain, p.B.mean_gain]), 1) * 1.1;
       box.innerHTML = '<div class="pairs">' + c.pairs.map((p) => pairCard(p, max)).join('') + '</div>' +
-        (c.conclusion ? '<div class="say"><p>' + esc(c.conclusion) + '</p></div>' : '') +
+        sayHTML(code, c.conclusion || '') +
         (c.excluded_pairs && c.excluded_pairs.length ? '<p class="muted">Не сравниваем: ' + c.excluded_pairs.map((p) => esc(LANG[p.language] || p.language) + ' — ' + esc(p.note)).join('; ') + '.</p>' : '');
     };
     const loadTopicCompare = async (code) => {
@@ -1774,10 +1806,10 @@
         const A = st.find((x) => x.ed === 'A'), B = st.find((x) => x.ed === 'B'), L = st[0];
         if (new Set(st.map((x) => x.ed)).size === 1) { head = 'Выбрано одно и то же'; text = 'Везде одна тема и одно издание. Поменяйте издание или тему, чтобы сравнить.'; }
         else if (A && B) {
-          const w = B.gain >= A.gain ? B : A, l = w === B ? A : B, d = w.gain - l.gain;
-          head = 'Издание ' + w.ed + ' даёт прирост больше на ' + n1(d) + ' балла';
+          const w = B.gain >= A.gain ? B : A, l = w === B ? A : B, d = w.gain - l.gain, v = edCI(L.code);
+          head = v ? v.text : 'Издание ' + w.ed + ' даёт прирост больше на ' + n1(d) + ' балла';
           text = 'По теме «' + L.title + '»: ' + sgn(w.gain) + ' против ' + sgn(l.gain) + ' при ' + hrs(w.hours) + ' и ' + hrs(l.hours) + ' на тему. Освоили ' + pct(w.mastery) + ' и ' + pct(l.mastery) + '. ' +
-            (A.small || B.small ? 'В одной из групп мало данных, вывод предварительный.' : 'Обе выборки достаточного размера.');
+            (A.small || B.small ? 'В одной из групп мало данных, вывод предварительный.' : 'Обе выборки достаточного размера.') + (v && v.note ? ' ' + v.note[0].toUpperCase() + v.note.slice(1) + '.' : '');
         } else {
           const w = st.reduce((a, x) => (x.gain > a.gain ? x : a));
           head = 'Больше всего прирост: ' + ED_N[w.ed] + ', ' + sgn(w.gain);
@@ -1790,9 +1822,9 @@
           : 'Хуже всех освоили «' + hard.title + '» (' + pct(hard.mastery) + '), лучше всех — «' + easy.title + '» (' + pct(easy.mastery) + ')';
         const both = codes.filter((c) => st.some((x) => x.code === c && x.ed === 'A') && st.some((x) => x.code === c && x.ed === 'B'));
         const gp = per.filter((x) => x.gph != null).sort((a, b) => b.gph - a.gph), f = (x) => '«' + x.title + '» ' + sgn(x.gph);
-        text = 'Доля освоивших — по всем классам темы. ' + (gp.length > 5 ? 'Больше всего прирост за 1 час: ' + gp.slice(0, 3).map(f).join(', ') + '; меньше всего: ' + gp.slice(-2).map(f).join(', ') + '. '
+        text = 'Доля освоивших — по всем классам темы. Прирост за 1 час ниже — это прирост темы, делённый на её часы, а не доказанный эффект часа. ' + (gp.length > 5 ? 'Больше всего прирост за 1 час: ' + gp.slice(0, 3).map(f).join(', ') + '; меньше всего: ' + gp.slice(-2).map(f).join(', ') + '. '
           : 'Прирост за 1 час: ' + per.map((x) => '«' + x.title + '» ' + (x.gph != null ? sgn(x.gph) : 'нет данных')).join(', ') + '. ') +
-          (both.length ? both.map((c) => { const a = edStats(c, 'A'), b = edStats(c, 'B'), w = b.gain >= a.gain ? b : a, l = w === b ? a : b; return 'По теме «' + a.title + '» издание ' + w.ed + ' даёт больше на ' + n1(w.gain - l.gain) + ' балла.'; }).join(' ')
+          (both.length ? both.map((c) => { const a = edStats(c, 'A'), b = edStats(c, 'B'), w = b.gain >= a.gain ? b : a, l = w === b ? a : b, v = edCI(c); return 'По теме «' + a.title + '» ' + (v ? v.text[0].toLowerCase() + v.text.slice(1) : 'издание ' + w.ed + ' даёт больше на ' + n1(w.gain - l.gain) + ' балла') + '.'; }).join(' ')
             : 'Издания сравниваем внутри одной темы: добавьте ту же тему с другим изданием.');
       }
       if (cust.length) text += ' Свои темы без данных (' + cust.map((x) => '«' + x.title + '»').join(', ') + ') в сравнение не входят.';
@@ -1839,15 +1871,16 @@
       codes.forEach((code) => {
         const eds = st.filter((x) => x.code === code).map((x) => x.ed);
         if (!eds.includes('A') || !eds.includes('B')) return;
-        const L = edStats(code, 'A'), R = edStats(code, 'B'), w = R.gain >= L.gain ? R : L, l = w === R ? L : R, d = w.gain - l.gain;
-        if (d >= 3) out.push('Посмотреть, как тема «' + L.title + '» объясняется в издании ' + w.ed + ': прирост там больше на ' + n1(d) + ' балла при похожем числе часов. Эти приёмы можно перенести в уроки по изданию ' + l.ed + '.');
+        const L = edStats(code, 'A'), R = edStats(code, 'B'), w = R.gain >= L.gain ? R : L, l = w === R ? L : R, d = w.gain - l.gain, v = edCI(code);
+        if (v && !v.better) out.push('По теме «' + L.title + '» ' + v.text[0].toLowerCase() + v.text.slice(1) + ', поэтому лучшее издание не называем. Смотреть стоит на часы и методику.');
+        else if (d >= 3) out.push('Посмотреть, как тема «' + L.title + '» объясняется в издании ' + w.ed + ': прирост там больше на ' + n1(d) + ' балла' + (v && v.iv ? ' (' + v.iv + ')' : '') + ' при похожем числе часов. Эти приёмы можно перенести в уроки по изданию ' + l.ed + '.');
         else out.push('Разница между изданиями по теме «' + L.title + '» небольшая (' + n1(d) + ' балла). Здесь издание учебника — не главное, смотреть стоит на часы и методику.');
         (state.compare[code].pairs || []).filter((p) => p.small_sample).forEach((p) => out.push('По теме «' + L.title + '» в классах ' + (LANG_IN[p.language] || p.language) + ' мало учеников, вывод по ним предварительный.'));
       });
       const gs = codes.map(goalBy).filter(Boolean), low = gs.filter((g) => g.mastery_share < .6).sort((x, y) => x.mastery_share - y.mastery_share), high = gs.filter((g) => g.mastery_share >= .85);
       const nm = (g) => '«' + g.title + '» (' + pct(g.mastery_share) + ')';
       if (low.length > 2) out.push('Освоили меньше 60% учеников по ' + low.length + ' ' + plural(low.length, 'теме', 'темам', 'темам') + ', хуже всего: ' + low.slice(0, 4).map(nm).join(', ') + '. Им нужны дополнительные часы повторения.');
-      else low.forEach((g) => out.push('Тему «' + g.title + '» освоили только ' + pct(g.mastery_share) + ' учеников (n = ' + g.n + '). Ей нужны дополнительные часы повторения' + (topicGph(g.goal_code) ? ': по данным, 1 час даёт около ' + sgn(topicGph(g.goal_code)) + ' балла.' : '.')));
+      else low.forEach((g) => out.push('Тему «' + g.title + '» освоили только ' + pct(g.mastery_share) + ' учеников (n = ' + g.n + '). Ей нужны дополнительные часы повторения' + (topicGph(g.goal_code) ? '. Гипотеза для проверки на следующей диагностике: если каждый час даёт средний прирост темы за 1 ч, дополнительный час добавит около ' + sgn(topicGph(g.goal_code)) + ' балла.' : '.')));
       if (high.length > 2) out.push('Хорошо освоены (85% и выше) ' + high.length + ' ' + plural(high.length, 'тема', 'темы', 'тем') + ': ' + high.slice(0, 4).map(nm).join(', ') + '. С них можно забрать часы для трудных тем.');
       else high.forEach((g) => out.push('Тему «' + g.title + '» освоили ' + pct(g.mastery_share) + ' учеников. С неё можно забрать час повторения для трудной темы.'));
       all.filter((x) => x && x.custom).forEach((x) => out.push('По теме «' + x.title + '» нет данных диагностики. Чтобы её сравнить, нужны результаты входной и итоговой работы.'));
@@ -2014,8 +2047,8 @@
       pl.classList.toggle('free', pool > 0);
       const moved = p.rows.filter((r) => d[r.goal_code] !== r.before);
       box.querySelector('.hp-gain').textContent = !moved.length ? 'Часы как в исходном плане, изменений нет.'
-        : (known ? 'По сравнению с исходными часами ожидаемый прирост, если сложить по темам, меняется примерно на ' + sgn(gain) + ' балла' : 'Для части тем нет данных о приросте за час') +
-          '. Считаем, что каждый час по теме даёт её средний прирост за 1 ч.' + (pool > 0 ? ' Ещё ' + pool + ' ч не распределены.' : '');
+        : (known ? 'Гипотеза для проверки на следующей диагностике: если каждый час даёт средний прирост темы за 1 ч, сумма приростов по темам изменится примерно на ' + sgn(gain) + ' балла по сравнению с исходными часами. Из данных это не следует' : 'Для части тем нет данных о приросте за час, поэтому гипотезу о приросте не считаем') +
+          '.' + (pool > 0 ? ' Ещё ' + pool + ' ч не распределены.' : '');
     };
     // кнопка «Добавить в месячный график»: план из блока выше меняет календарь учителей (frontend/schedule.html)
     $('nav-cal').href = withApi('./schedule.html');
@@ -2047,8 +2080,14 @@
       } finally { clearTimeout(t); btn.disabled = false; }
     };
     // сравнение изданий по всем темам одним запросом (тем больше сотни); если не вышло — по одной теме, как раньше
-    let allCmp = null;
+    // грузим лениво: только когда открыты «Мои темы», «Сравнение» или страница темы (или через пару секунд после главной),
+    // чтобы первый экран не ждал 190 КБ; вместе с ними — 95 % интервалы разницы изданий из /api/analysis
+    let allCmp = null, ciReq = null, cmpDone = false;
+    const fetchCI = () => ciReq || (ciReq = getJSON(API + '/api/analysis', 25000)
+      .then((a) => { const m = {}; (a.matrix || []).forEach((r) => { m[r.goal_code] = r; }); state.ci = m; if (cmpDone) refreshEd(); })
+      .catch(() => { /* без интервалов: показываем как раньше */ }));
     const fetchAllCompares = () => allCmp || (allCmp = (async () => {
+      fetchCI();
       try {
         const all = await getJSON(API + '/api/compare_all', 25000);
         for (const [code, c] of Object.entries(all)) if (!state.compare[code]) state.compare[code] = c;
@@ -2057,6 +2096,9 @@
         await Promise.all((state.goals || []).map((g) => state.compare[g.goal_code] ? null :
           fetchBoth('/api/compare?goal=' + encodeURIComponent(g.goal_code), 'compare_' + g.goal_code + '.json').then((c) => { state.compare[g.goal_code] = c; }).catch(() => {})));
       }
+      // интервалы ждём недолго: если /api/analysis медленный, они дорисуются сами, когда придут
+      await Promise.race([fetchCI(), new Promise((r) => setTimeout(r, 4000))]);
+      cmpDone = true;
     })());
     const loadAnalysis = async () => {
       renderAnalysis();
@@ -2634,6 +2676,7 @@
       toEl.hidden = false;
       if (r.name === 'topic') renderTopic(r.code);
       if (r.name === 'analysis') loadAnalysis();
+      if (state.goals && needCompares(r.name)) preloadCompares();
       if (r.name === 'schedule') renderYear(r);
       if (r.name === 'build') renderBuild();
       run();
@@ -3171,10 +3214,20 @@
     const doExport = (kind) => { if (SB.plan) exportPlan(SB.plan, kind); };
     window.__mindupExport = { toXlsx, toDocx, planHTML, allocate, spread };
 
-    const preloadCompares = async () => {
+    let preloaded = null;
+    const preloadCompares = () => preloaded || (preloaded = (async () => {
       await fetchAllCompares();
-      setSource(); renderTopics();
+      setSource(); refreshEd();
+    })());
+    // перерисовать всё, где видна разница изданий
+    const refreshEd = () => {
+      if (!state.goals) return;
+      renderTopics(); renderCompare();
+      if (route.name === 'topic') renderTopicCompare(route.code);
+      if (route.name === 'analysis' && AN.wired) renderAnalysis();
     };
+    // разделы, которым нужно сравнение изданий по всем темам
+    const needCompares = (name) => name === 'topics' || name === 'topic' || name === 'analysis';
     // ---------- шапка: при прокрутке вниз уезжает, при прокрутке вверх возвращается ----------
     (() => {
       const bar = document.querySelector('header.bar'); let y0 = window.scrollY, raf = 0;
@@ -3198,7 +3251,9 @@
         setSource(); renderSeg(); renderPlan(); renderTop(); renderTopics();
         if (route.name === 'topic') renderTopic(route.code);
         if (route.name === 'analysis') loadAnalysis();
-        loadCompare(); preloadCompares();
+        loadCompare();
+        if (needCompares(route.name)) preloadCompares();
+        else setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => preloadCompares(), { timeout: 3000 }) : preloadCompares()), 1500);
       } catch (e) {
         $('src-t').textContent = 'Нет связи с API';
         $('finding').textContent = 'Не удалось загрузить данные диагностики.';
