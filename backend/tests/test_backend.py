@@ -363,3 +363,16 @@ def _run():
 
 if __name__ == "__main__":
     sys.exit(_run())
+
+
+def test_staff_name_and_class_labels():
+    import staff
+    assert staff.clean_name("  Асель   Нурланова ") == "Асель Нурланова"
+    assert staff.clean_name("Әсел Құрманова-Ли") == "Әсел Құрманова-Ли"
+    for bad in ["", "А", "X1", "<script>", "a" * 61]:
+        try:
+            staff.clean_name(bad)
+            assert False, bad
+        except staff.StaffError:
+            pass
+    assert [staff.ru(c) for c in ["5A", "6B", "10V", "11G"]] == ["5А", "6Б", "10В", "11Г"]

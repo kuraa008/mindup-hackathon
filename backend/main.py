@@ -23,6 +23,7 @@ import analytics
 import recommend
 import schedule
 import builder
+import staff
 import yearplan
 
 warnings.filterwarnings("ignore", message="pandas only supports SQLAlchemy")
@@ -51,12 +52,12 @@ def _client_ip(request: Request) -> str:
 
 
 def _rate_group(request: Request) -> Optional[str]:
-    if request.method != "POST":
+    if request.method not in ("POST", "DELETE"):
         return None
     p = request.url.path
     if p == "/api/explain":
         return "explain"
-    if p.startswith("/api/schedule/") or p.startswith("/api/build/"):
+    if p.startswith("/api/schedule/") or p.startswith("/api/build/") or p.startswith("/api/year/teachers"):
         return "write"
     return None
 
@@ -278,9 +279,43 @@ def _year_db(fn):
 
 @app.get("/api/year/teachers")
 def year_teachers():
-    """Учителя математики (условные) и их классы на 2026/2027 учебный год."""
-    res = _year_db(yearplan.db_teachers)
+    """Учителя математики (условные) и их классы на 2026/2027 учебный год. added = добавлен методистом на сайте."""
+    def run(c):
+        rows = yearplan.db_teachers(c)
+        ids = staff.added_ids(c)
+        c.commit()
+        return [{**t, "added": t["id"] in ids} for t in rows]
+    res = _year_db(run)
     return res if res else yearplan.teachers_list()
+
+
+class TeacherIn(BaseModel):
+    name: str = Field(min_length=2, max_length=60)
+    classes: list[str] = Field(default_factory=list, max_length=staff.MAX_CLASSES)
+
+
+def _staff_db(fn):
+    if not os.getenv("DATABASE_URL"):
+        raise HTTPException(503, "Добавлять учителей можно только с базой данных (DATABASE_URL)")
+    try:
+        with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+            return fn(conn)
+    except staff.StaffError as e:
+        raise HTTPException(400, str(e))
+    except (staff.StaffConflict, psycopg.errors.IntegrityError) as e:
+        raise HTTPException(409, str(e) if isinstance(e, staff.StaffConflict) else CONFLICT_MSG)
+
+
+@app.post("/api/year/teachers")
+def year_teacher_add(body: TeacherIn):
+    """Новый учитель забирает выбранные классы у прежних учителей вместе с их годовым графиком."""
+    return _staff_db(lambda c: staff.add_teacher(c, body.name, body.classes))
+
+
+@app.delete("/api/year/teachers/{teacher_id}")
+def year_teacher_remove(teacher_id: int):
+    """Удаляет учителя, добавленного на сайте; классы возвращаются прежним учителям."""
+    return _staff_db(lambda c: staff.remove_teacher(c, teacher_id))
 
 
 @app.get("/api/year/schedule")

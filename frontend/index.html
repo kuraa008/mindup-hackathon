@@ -762,6 +762,35 @@
     button.yr-t { width: 100%; font: inherit; text-align: left; cursor: pointer; }
     button.yr-t[aria-pressed="true"] { border-color: var(--ink); background: var(--violet-soft); box-shadow: inset 0 0 0 1px var(--ink); }
     .yr-ph { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+    .yr-new { margin-left: 4px; padding: 1px 7px; border-radius: 7px; background: var(--ok-soft); color: var(--ok); font-size: 11px; font-style: normal; font-weight: 800; vertical-align: 2px; }
+    .yr-t.hl { border-color: var(--violet); box-shadow: 0 0 0 3px var(--violet-soft); }
+    .yr-ph-b { display: flex; flex-wrap: wrap; gap: 10px; }
+    .yr-del { margin-left: auto; }
+    .yr-del.sure { border-color: var(--coral); background: var(--coral-soft); color: #8a2f1f; }
+    .cg-whobar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .cg-whobar .search { flex: 1 1 260px; }
+    dialog.tdlg { width: min(620px, calc(100% - 24px)); max-height: calc(100dvh - 40px); padding: 0; border: 0; border-radius: 26px; background: transparent; color: var(--ink); overflow: visible; }
+    dialog.tdlg::backdrop { background: rgba(32,26,56,.38); }
+    .tdlg-in { display: grid; gap: 10px; max-height: calc(100dvh - 40px); overflow: auto; padding: 22px 24px 20px; border-radius: 26px; background: var(--card); box-shadow: 0 30px 80px rgba(32,26,56,.3); }
+    .tdlg-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .tdlg-h h2 { font-size: 26px; }
+    .tdlg-l { margin-top: 6px; font-size: 14px; font-weight: 800; }
+    .tdlg-l small { display: block; color: var(--muted); font-weight: 600; }
+    #tdlg-name { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); font: inherit; }
+    #tdlg-name:focus { outline: 3px solid var(--violet-soft); border-color: var(--violet); }
+    .tdlg-cls { display: grid; gap: 8px; }
+    .tdlg-g { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px; align-items: start; }
+    .tdlg-g > span { padding-top: 10px; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .tdlg-g > div { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tdlg-g button { display: grid; min-width: 86px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); text-align: left; cursor: pointer; transition: background .3s ease, border-color .3s ease, color .3s ease; }
+    .tdlg-g button b { font-size: 15px; }
+    .tdlg-g button small { color: var(--muted); font-size: 11px; font-weight: 600; }
+    .tdlg-g button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
+    .tdlg-g button[aria-pressed="true"] small { color: #cfc9e8; }
+    .tdlg-sum { margin: 4px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--violet-soft); font-size: 14px; line-height: 1.5; }
+    .tdlg-err { margin: 0; color: #b2432f; font-size: 14px; font-weight: 700; }
+    .tdlg-err:empty { display: none; }
+    .tdlg-f { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
     .yr-t:hover { translate: 0 -3px; border-color: #cfc8f2; box-shadow: 0 16px 32px rgba(32,26,56,.08); }
     .yr-t:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
     .yr-ava { grid-row: span 2; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--violet-soft); color: var(--violet); font-size: 16px; font-weight: 800; }
@@ -999,6 +1028,19 @@
       </dl>
     </div>
     </div>
+  </dialog>
+
+  <dialog class="tdlg" id="tdlg" aria-labelledby="tdlg-h">
+    <form class="tdlg-in" id="tdlg-f" novalidate>
+      <div class="tdlg-h"><h2 id="tdlg-h">Новый учитель</h2><button class="qbtn" type="button" id="tdlg-x" aria-label="Закрыть">✕</button></div>
+      <label class="tdlg-l" for="tdlg-name">Имя и фамилия</label>
+      <input class="inp" id="tdlg-name" maxlength="60" autocomplete="off" placeholder="Например, Асель Нурланова">
+      <div class="tdlg-l">Классы <small>новый учитель заберёт их у прежних учителей вместе с годовым графиком</small></div>
+      <div class="tdlg-cls" id="tdlg-cls"></div>
+      <p class="tdlg-sum" id="tdlg-sum" aria-live="polite"></p>
+      <p class="tdlg-err" id="tdlg-err" role="alert"></p>
+      <div class="tdlg-f"><button class="btn" type="button" id="tdlg-cancel">Отмена</button><button class="btn dark" type="submit" id="tdlg-ok">Добавить учителя</button></div>
+    </form>
   </dialog>
 
   <div class="pop" id="pop" role="dialog" aria-label="Выбор темы" hidden><input class="inp" type="search" placeholder="Найти тему или ввести свою" autocomplete="off" aria-label="Поиск темы"><div class="sortbar" id="pop-sort"></div><div class="pop-l" role="listbox"></div></div>
@@ -2357,7 +2399,7 @@
     const yrBack = backLink.replace('#/topics', '#/schedule').replace('Мои темы', 'Все учителя');
     // одна карточка учителя для «Графиков учителей» и «Нового графика»
     const teacherCard = (t, o) => {
-      const inner = '<span class="yr-ava" aria-hidden="true">' + esc(initials(t.name)) + '</span><b>' + esc(t.name) + '</b>' +
+      const inner = '<span class="yr-ava" aria-hidden="true">' + esc(initials(t.name)) + '</span><b>' + esc(t.name) + (t.added ? ' <em class="yr-new">новый</em>' : '') + '</b>' +
         '<small>' + esc(t.subject || 'Математика') + (t.lessons_per_week ? ' · ' + esc(lessonsW(t.lessons_per_week)) + ' в неделю' : '') + '</small>' +
         '<span class="yr-cls" aria-label="Классы">' + t.classes.map((c) => '<span>' + esc(clsRu(c)) + '</span>').join('') + '</span>';
       return o.href ? '<a class="yr-t" href="' + o.href + '">' + inner + '</a>'
@@ -2408,10 +2450,74 @@
       if (anim) grid.querySelectorAll('.yr-t').forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(16px) scale(.97)' }, { opacity: 1, transform: 'none' }],
         { duration: 600, delay: anim + i * 35, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
     };
+    // ---------- новый учитель: имя и классы, которые он забирает у прежних учителей (общая база, /api/year/teachers) ----------
+    const TD = { sel: new Set(), busy: false };
+    const tdShort = (n) => { const w = String(n).split(/\s+/); return w.length > 1 ? w[0] + ' ' + w[1][0] + '.' : n; };
+    const tdOwners = () => { const o = {}; (YR.teachers || []).forEach((t) => t.classes.forEach((c) => { o[c] = t; })); return o; };
+    const tdRender = () => {
+      const own = tdOwners(), cls = Object.keys(own).sort((a, b) => parseInt(a) - parseInt(b) || a.slice(-1).localeCompare(b.slice(-1)));
+      const gr = [...new Set(cls.map((c) => parseInt(c)))];
+      $('tdlg-cls').innerHTML = gr.map((g) => '<div class="tdlg-g"><span>' + g + ' класс</span><div>' + cls.filter((c) => parseInt(c) === g).map((c) =>
+        '<button type="button" data-tc="' + esc(c) + '" aria-pressed="' + TD.sel.has(c) + '"><b>' + esc(clsRu(c)) + '</b><small>' + esc(tdShort(own[c].name)) + '</small></button>').join('') + '</div></div>').join('');
+      const picked = [...TD.sel];
+      $('tdlg-sum').innerHTML = picked.length ? 'Заберёт: ' + picked.map((c) => '<b>' + esc(clsRu(c)) + '</b> у ' + esc(own[c] ? own[c].name : '—')).join(', ') + '. Уроки и темы класса сохранятся.' : 'Выберите хотя бы один класс.';
+    };
+    const tdOpen = async (from) => {
+      const dlg = $('tdlg');
+      TD.sel = new Set(); TD.from = from; $('tdlg-name').value = ''; $('tdlg-err').textContent = '';
+      $('tdlg-cls').innerHTML = '<div class="sk" style="height:180px"></div>';
+      dlg.showModal();
+      dlg.querySelector('.tdlg-in').animate([{ opacity: 0, transform: 'translateY(18px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
+      setTimeout(() => $('tdlg-name').focus(), 60);
+      try { await yrTeachers(); tdRender(); } catch (e) { $('tdlg-err').textContent = 'Не удалось загрузить классы: API недоступен.'; }
+    };
+    const tdClose = () => {
+      const dlg = $('tdlg'); if (!dlg.open) return;
+      dlg.querySelector('.tdlg-in').animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(12px) scale(.97)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).onfinish = (a) => { dlg.close(); dlg.querySelector('.tdlg-in').getAnimations().forEach((x) => x.cancel()); };
+    };
+    const tdRefresh = async () => { YR.teachers = null; YR.cache = {}; await yrTeachers(); };
+    $('tdlg-cls').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-tc]'); if (!b) return;
+      const c = b.dataset.tc; TD.sel.has(c) ? TD.sel.delete(c) : TD.sel.add(c);
+      b.setAttribute('aria-pressed', TD.sel.has(c)); b.animate([{ scale: .92 }, { scale: 1 }], { duration: 300, easing: 'cubic-bezier(.16,1,.3,1)' });
+      $('tdlg-err').textContent = ''; tdRender();
+    });
+    $('tdlg-x').addEventListener('click', tdClose); $('tdlg-cancel').addEventListener('click', tdClose);
+    $('tdlg').addEventListener('cancel', (e) => { e.preventDefault(); tdClose(); });
+    $('tdlg-f').addEventListener('submit', async (e) => {
+      e.preventDefault(); if (TD.busy) return;
+      const name = $('tdlg-name').value.trim().replace(/\s+/g, ' '), err = $('tdlg-err');
+      if (name.length < 2) { err.textContent = 'Введите имя и фамилию.'; $('tdlg-name').focus(); return; }
+      if (!TD.sel.size) { err.textContent = 'Выберите хотя бы один класс.'; return; }
+      const ok = $('tdlg-ok'); TD.busy = true; ok.disabled = true; ok.textContent = 'Добавляем…';
+      try {
+        const j = await cgPost('/api/year/teachers', { name, classes: [...TD.sel] });
+        await tdRefresh();
+        tdClose(); toast('Учитель «' + j.name + '» добавлен: ' + j.classes.map(clsRu).join(', '));
+        const t = YR.teachers.find((x) => x.id === j.id);
+        if (TD.from === 'build' && t) { CG.teacher = t; CG.cls = null; CG.info = null; CG.max = 1; cgSetSel([]); CG.mode = null; if (t.classes.length === 1) await cgPickClass(t.classes[0]); else cgStep(0); const c = document.querySelector('#cg-who .yr-t[aria-pressed="true"]'); if (c) { c.scrollIntoView({ block: 'center', behavior: 'smooth' }); c.animate([{ boxShadow: '0 0 0 6px var(--violet-soft)' }, { boxShadow: '0 0 0 0 transparent' }], { duration: 1400 }); } }
+        else if (route.name === 'schedule' && !route.teacher) { yrCards(1); const c = document.querySelector('#yr-grid a[href="#/schedule/' + j.id + '"]'); if (c) { c.scrollIntoView({ block: 'center', behavior: 'smooth' }); c.classList.add('hl'); } }
+      } catch (er) { err.textContent = er.message; }
+      TD.busy = false; ok.disabled = false; ok.textContent = 'Добавить учителя';
+    });
+    document.addEventListener('click', async (e) => {
+      if (e.target.closest('[data-tadd]')) { tdOpen(route.name === 'build' ? 'build' : 'list'); return; }
+      const b = e.target.closest('[data-tdel]'); if (!b || b.disabled) return;
+      const id = +b.dataset.tdel;
+      // второе нажатие подтверждает удаление
+      if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Точно удалить? Классы вернутся прежним учителям'; setTimeout(() => { if (b.isConnected && !b.disabled) { b.classList.remove('sure'); b.textContent = 'Удалить учителя'; } }, 4000); return; }
+      b.disabled = true; b.textContent = 'Удаляем…';
+      try {
+        const j = await cgPost('/api/year/teachers/' + id, null, 'DELETE');
+        await tdRefresh(); if (CG.teacher && CG.teacher.id === id) { CG.teacher = null; CG.cls = null; CG.info = null; CG.max = 1; }
+        toast('Учитель удалён' + (j.returned && j.returned.length ? ', классы ' + j.returned.map((x) => clsRu(x.class)).join(', ') + ' вернулись прежним учителям' : ''));
+        location.hash = '#/schedule';
+      } catch (er) { toast(er.message); b.disabled = false; b.classList.remove('sure'); b.textContent = 'Удалить учителя'; }
+    });
     const renderYrList = () => {
       const v = $('v-schedule');
       v.innerHTML = '<div class="page-h yr-ph"><div><h1>Расписание учителей</h1><p class="lead">Выберите учителя — откроется график на месяц, по месяцам или на весь учебный год.</p></div>' +
-        '<a class="btn dark" href="#/build">Составить новый график</a></div>' +
+        '<div class="yr-ph-b"><button class="btn" type="button" data-tadd>+ Добавить учителя</button><a class="btn dark" href="#/build">Составить новый график</a></div></div>' +
         '<div class="card yr-panel" id="yr-panel"><div class="yr-list-h"><label class="search">' + SEARCH_SVG + '<input id="yr-q" type="search" placeholder="Найти учителя или класс" autocomplete="off" aria-label="Найти учителя или класс"></label>' +
         '<span class="muted" id="yr-count" aria-live="polite"></span></div><div class="yr-grid" id="yr-grid">' + (YR.teachers ? '' : '<div class="sk" style="height:104px"></div>'.repeat(8)) + '</div>' +
         '<p class="yr-note">Учителя, классы и расписание условные (синтетические). Темы — коды целей из данных диагностики.</p></div>';
@@ -2439,7 +2545,8 @@
       const t = d.teacher, mk = todayISO().slice(0, 7);
       if (!d.months.some((m) => m.key === YR.month)) YR.month = d.months.some((m) => m.key === mk) ? mk : d.months[0].key;
       v.innerHTML = yrBack + '<div class="yr-head"><span class="yr-ava" aria-hidden="true">' + esc(initials(t.name)) + '</span><div><h1>' + esc(t.name) + '</h1>' +
-        '<p>' + esc(t.subject) + ' · ' + plural(t.classes.length, 'класс', 'классы', 'классы') + ' ' + esc(t.classes.map(clsRu).join(', ')) + ' · ' + esc(lessonsW(t.lessons_per_week)) + ' в неделю · ' + esc(d.year) + ' учебный год</p></div></div>' +
+        '<p>' + esc(t.subject) + ' · ' + plural(t.classes.length, 'класс', 'классы', 'классы') + ' ' + esc(t.classes.map(clsRu).join(', ')) + ' · ' + esc(lessonsW(t.lessons_per_week)) + ' в неделю · ' + esc(d.year) + ' учебный год</p></div>' +
+        ((YR.teachers || []).some((x) => x.id === t.id && x.added) ? '<button class="btn yr-del" type="button" data-tdel="' + t.id + '">Удалить учителя</button>' : '') + '</div>' +
         '<div class="yr-seg" id="yr-seg" role="group" aria-label="Период графика"><i aria-hidden="true"></i>' + YMODES.map(([k, l]) => '<button type="button" data-ymode="' + k + '" aria-pressed="' + (YR.mode === k) + '">' + l + '</button>').join('') + '</div>' +
         '<div class="yr-body" id="yr-body"></div>';
       yrSeg(true); yrRender(0);
@@ -2548,10 +2655,10 @@
                  total: 0, draft: {}, variant: 0, prev: null, saved: null, msg: null };
     const CG_STEPS = ['Для кого', 'Темы', 'Сложность', 'Время', 'График'];
     const CG_COL = ['#5b4bd6', '#e2604c', '#3b82c4', '#2f9e6e', '#9a8ff0', '#b5509a', '#8a6d3b', '#1f9aa5', '#c2577a', '#6c5fa8'];
-    const cgPost = async (path, body) => {
+    const cgPost = async (path, body, method = 'POST') => {
       const c = new AbortController(), t = setTimeout(() => c.abort(), 30000);
       try {
-        const r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: c.signal });
+        const r = await fetch(API + path, method === 'POST' ? { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: c.signal } : { method, signal: c.signal });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'Сервер ответил ошибкой ' + r.status);
         return j;
@@ -2619,7 +2726,7 @@
       if (!YR.teachers) { yrTeachers().then(() => { setSource(); if (CG.step === 1) cgStep(0); }).catch(() => { const b = $('cg-body'); if (b && CG.step === 1) b.querySelector('.cg-card').innerHTML = '<div class="cg-err"><b>Не удалось загрузить учителей.</b> <button class="btn" type="button" data-cgretry="1">Попробовать ещё раз</button></div>'; }); return '<h2>Для кого график</h2><div class="sk" style="height:220px;margin-top:14px"></div>'; }
       const k = norm(CG.q), list = YR.teachers.filter((t) => t.classes.length && (!k || teacherQ(t).includes(k)));
       return '<h2>Для кого график</h2><p class="sub">Выберите учителя, затем класс, для которого строим график.</p>' +
-        '<label class="search">' + SEARCH_SVG + '<input id="cg-q" type="search" placeholder="Найти учителя или класс" autocomplete="off" aria-label="Найти учителя или класс" value="' + esc(CG.q) + '"></label>' +
+        '<div class="cg-whobar"><label class="search">' + SEARCH_SVG + '<input id="cg-q" type="search" placeholder="Найти учителя или класс" autocomplete="off" aria-label="Найти учителя или класс" value="' + esc(CG.q) + '"></label><button class="btn" type="button" data-tadd>+ Добавить учителя</button></div>' +
         '<div class="yr-grid" id="cg-who">' + cgWhoCards(list) + '</div>' +
         (CG.teacher ? '<div class="cg-sel"><h3>Класс учителя ' + esc(CG.teacher.name) + '</h3><div class="cg-cls" role="group" aria-label="Класс">' +
           CG.teacher.classes.map((c) => '<button type="button" data-cgcls="' + esc(c) + '" aria-pressed="' + (c === CG.cls) + '">' + esc(clsRu(c)) + '</button>').join('') + '</div></div>' : '');
