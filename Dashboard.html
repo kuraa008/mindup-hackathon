@@ -3384,10 +3384,18 @@
         setTimeout(() => { if (leaving === me) endLeave(); }, 900);
       };
     };
-    // кнопка «Назад»: всегда ведёт на понятный уровень выше, а не по истории браузера:
-    // со страницы темы — в «Мои темы», из любого раздела — на главную (если главная скрыта в настройках — в «Мои темы»)
+    // кнопка «Назад»: возвращает на предыдущий экран. Из «Готового КТП» — в «Составить график»;
+    // иначе на ту страницу сайта, откуда пришли; если пришли сразу на раздел — на главную (со страницы темы — в «Мои темы»)
     const syncBack = (name) => { $('backrow').hidden = !name || name === 'home'; };
+    const trail = [location.hash || '#/']; let skipTrail = false;
+    window.addEventListener('hashchange', () => {
+      const h = location.hash || '#/';
+      if (skipTrail) { skipTrail = false; return; }
+      if (trail[trail.length - 2] === h) trail.pop(); else if (trail[trail.length - 1] !== h) trail.push(h);
+    });
     $('back-btn').addEventListener('click', () => {
+      if (route.name === 'build' && UP.on) { UP.on = false; renderBuild(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      if (trail.length > 1) { trail.pop(); skipTrail = true; location.hash = trail[trail.length - 1]; return; }
       const homeOff = document.documentElement.classList.contains('no-home');
       location.hash = route.name === 'topic' || homeOff ? '#/topics' : '#/';
     });
